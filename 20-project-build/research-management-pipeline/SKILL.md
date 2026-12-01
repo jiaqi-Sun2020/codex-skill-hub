@@ -1,6 +1,6 @@
 ---
 name: research-management-pipeline
-description: Coordinate a research project's post-onboarding lifecycle through explicit SCI, STAT, ENG, and GOV contracts, evidence gaps, amendments, independent claim review, and delivery routing. Use for repeated research management after project onboarding; do not use it to create Agent scaffolding, execute experiments or adapters, choose a domain method, or grant authority.
+description: Coordinate a research project's post-onboarding lifecycle through explicit SCI, STAT, ENG, and GOV contracts, evidence gaps, amendments, independent claim review, and delivery routing. Use for repeated research management, including hand-written experiment notes, timestamped progress updates, and tracked research questions; do not use it to create Agent scaffolding, execute experiments or adapters, choose a domain method, or grant authority.
 ---
 
 # Research Management Pipeline
@@ -56,6 +56,9 @@ one-time `research-project-pipeline` or `project-agent-generator-skill`.
    allowed and forbidden actions, residual uncertainty, and the smallest action
    that advances the current decision. A complete handoff or delivery is not
    scientific support or permission to publish.
+   For a requested experiment diary update or a research question (including a
+   pre-experiment derivation), use the [research log](references/lifecycle-interface.md#after-a-research-round).
+   Routine progress does not need a question ID or an engineering incident.
 
 ## Deterministic read-only interface
 

@@ -66,6 +66,13 @@ Do not begin in the middle of a derivation. If a coefficient appears through
 normalization, show the proportional relation first, state the normalization
 condition, calculate the coefficient, and only then write the equality.
 
+When the operation itself is the sticking point, show exactly what it acts on.
+Name what varies and what stays fixed where relevant; bracket the whole operand
+if its scope is in doubt. For instance, adding a constant to a curve shifts its
+height without changing its slope; adding `cx` adds `c` to the slope with
+respect to `x` (with `c` fixed). Use the picture if it explains that step;
+if parentheses suffice, skip the diagram.
+
 ## Technical formula repair
 
 Use this when the learner is stuck on one operator, term, matrix transformation,
@@ -282,6 +289,9 @@ order:
 
 ## Adaptive checkpoint
 
+For a transfer check, keep the familiar setup and change one condition that
+separates the learner's reasoning from a plausible alternative. A worked
+example can expose an error; agreement in one case is not a general proof.
 Choose one:
 
 - “如果把条件 X 改成 Y，你预测哪一步先变化？为什么？”

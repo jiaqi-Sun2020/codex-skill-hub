@@ -84,6 +84,18 @@ Note the **original claim and where it appears** (draft version, paragraph, figu
 
 **Return to the claim, not the old page number.** If the sentence moved from P4 to P6, use the claim in context, a figure label or a review ID to establish that P6 is the unique match. If there is no match or two plausible ones, ask the author; do not edit or close the issue. Even at P6, check the returned evidence version, finding and scope. If they establish only “same rule,” keep “same locations” open or propose narrower wording to the author.
 
+### Using research notes to build the manuscript argument
+
+When outlining, drafting or arranging figure reading order, consult the project's authorized research log if available. Handwritten experiment notes need no RQ ID. Read only relevant entries; if there is no log, continue with the supplied evidence without creating one or searching other projects. Build-only and formatting work needs no log.
+
+- Use notes to explain a control choice, a revised interpretation or the meaning of a negative result. Organize the argument by research question rather than diary chronology. Distinguish discovery, recording and execution times.
+- Separate ideas, plans, observations and verified findings. Check numbers, performance, significance and causal claims against derivations, data, figures or run records. A diary-only observation stays attributed or pending; it is not independent validation.
+- A writing handoff may locate an entry by heading, timestamp, identifying phrase or RQ. The published manuscript cites supporting evidence without automatically exposing private log paths, question IDs or personal remarks.
+
+See the [manuscript diary-use rules](workflow-tools/latex-paper-build-skill/references/paper-pipeline.md#using-a-research-diary-in-the-manuscript), the [fillable template](../20-project-build/research-management-pipeline/references/research_log.md), and the [generic teaching examples](../20-project-build/research-management-pipeline/references/research-log-examples-public.md).
+
+Example: “Use `latex-paper-build-skill` to explain this passage's control choice from the existing research log. Distinguish the original idea from verified evidence; do not copy the diary chronology or edit the log.”
+
 ## Repeatable goal-clarification loop
 
 Enter as needed at any stage: existing material/decisions → current blockers → smallest next action → return to the requested stage. Start with a light check; clear goals do not require an interview. This adds neither a stage nor a Skill.

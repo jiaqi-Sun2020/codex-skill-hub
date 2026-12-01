@@ -53,7 +53,7 @@ neat-freak：重复维护项目信息与加载一致性
 - 需要把现有机器学习训练代码整理为可复用模板：使用 `training-code-architecture`。
 - 需要寻找、检查或比较外部 Skill：使用 `find-skills`；它读取本机、AI Roasting 目录、skills.sh 与 GitHub，安装候选前必须取得明确授权。
 - 任务暂停、压缩上下文或交给后续会话：使用 `handoff`。
-- 学习陌生概念、符号、公式或论文方法：使用 `logic-chain-tutor`；它无需先生成项目框架。
+- 学习陌生概念、符号、公式或论文方法：使用 `logic-chain-tutor`；它无需先生成项目框架。明确请求完整推导时，一次讲完并解释每一步；引导练习则只提示尚缺的一步。判断答案时同时检查结论与理由，不把未展示的推理判错或当作已掌握。
 - 设计或改进公开网页：读取 `taste-skill/SKILL.md`，调用名为 `design-taste-frontend`；准备、许可和固定版本见 [来源记录](taste-skill/UPSTREAM.md)。本仓库只保存中央源码，与 `find-skills` 一样不自动全局加载。
 - 解释系统、流程、关系、状态或代码架构，或明确要求一页解释：读取 `archify/SKILL.md`；固定版本、运行边界及许可见 [来源记录](archify/UPSTREAM.md)。不替代论文分类的 `academic-figure-workflow`。
 - 需要检查、发布或同步 Registry 管理的版本：使用 `skill-registry` 工具。

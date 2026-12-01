@@ -24,6 +24,8 @@
 
 **选入口，看你要交付什么。** 要判断实验结果是否可信、是否需要补对照，用 [20：研究项目管理](20-project-build/README.md#如何接收论文端的补证请求)；要判断现有证据能让论文写到哪一步，用 [10：论文写作与交付](10-paper-build/README.md#写稿时如何交回证据缺口)。两套都能独立使用。写稿发现缺口时，只把**原主张、位置和缺什么证据**交给实验端；结果回来后对照当前稿件的同一主张，不因换了流程就重做分析。
 
+**从研究日志接到论文。** `research-management-pipeline` 可按明确请求复用项目已有日志，或创建一份手动可编辑的 `.agents/research_log.md`：日常随记不用编号，持续追踪的问题使用稳定 RQ 编号。[日志模板与案例入口](20-project-build/README.md#如何接收论文端的补证请求)解释具体用法；`latex-paper-build-skill` 则按需参考日志来组织研究动机、对照与图表阅读顺序，科学主张仍须核对原始证据。日志不是 Agent 指令、授权或实验执行证明，构建与排版任务不要求提供日志。
+
 三层文档各有唯一职责：
 
 1. 本 README 解释仓库级框架、分类和入口选择。
@@ -57,7 +59,7 @@
 | 论文构建 | `data-analysis` | 检查数据完整性并给出统计、区间和可复核解释 |
 | 论文构建 | `research-html-report` | 将研究逻辑与证据计划整理为独立 HTML 报告 |
 | 论文构建 | `academic-figure-workflow` | 制作可编辑、可追溯并经过渲染 QA 的学术图件 |
-| 论文构建 | `latex-paper-build-skill` | 构建和维护以 LaTeX 为中心的论文交付 Pipeline |
+| 论文构建 | `latex-paper-build-skill` | 编排 LaTeX 论文交付，按需参考研究日志组织论证并核对证据 |
 | 论文构建 | `paper-audit` | 独立进行整稿模拟审稿与修订回审，只交付有依据的报告 |
 | 论文构建 | `paper-polishing-skill` | 在内容获批后完成翻译、结构修订和期刊风格润色 |
 | 论文构建 | `prl-manuscript-polisher` | 对技术完整稿件进行 PRL 适配、压缩和证据校准 |
@@ -65,7 +67,7 @@
 | 项目构建 | `project-agent-generator-skill` | 一次性创建缺失的 `.agents` 框架与启动加载 |
 | 项目构建 | `research-project-pipeline` | 一次性编排项目发现、接入、验证和交接 |
 | 项目构建 | `research-workspace-governance` | 管理研究合同、状态、证据、迁移和追踪关系 |
-| 项目构建 | `research-management-pipeline` | 接入后重复汇总状态并路由一个最小下一动作 |
+| 项目构建 | `research-management-pipeline` | 接入后汇总状态、路由最小下一动作，并按请求维护研究随记与问题日志 |
 | 项目构建 | `experiment-protocol-audit` | 只读审核显式 Profile、Protocol、清单和运行证据 |
 | 项目构建 | `project-submission-audit` | 在提交或交付前只读审核实际变更面 |
 | 核心工具 | `neat-freak` | 重复维护 README、Agent 文档和长期知识的一致性 |
@@ -73,7 +75,7 @@
 | 核心工具 | `skill-audit-refactor` | 审核、精简、拆分或重构已有 Skill |
 | 核心工具 | `training-code-architecture` | 将训练脚本提炼为配置驱动的可复用工程架构 |
 | 核心工具 | `find-skills` | 从本机、受管目录与公开生态发现候选 Skill，先审查，再在用户许可时协助安装 |
-| 核心工具 | `logic-chain-tutor` | 从当前卡点建立前置知识到目标概念的逻辑链 |
+| 核心工具 | `logic-chain-tutor` | 从当前卡点补齐逻辑链，按请求完整推导或引导练习 |
 | 核心工具 | `design-taste-frontend` | Taste v2：为公开网页提供艺术方向、版式、配图、动效与视觉检查 |
 | 核心工具 | `archify` | 将描述或代码证据转为可交互的独立 HTML 图解及按需的一页解释 |
 | 核心工具 | `humanizer` | 在保留原意和事实的前提下减少模板化表达，按授权润色文本 |

@@ -45,6 +45,7 @@ then return to the requested stage, not automatically to Stage 0. Do not run the
 generator to update old goal records; generator changes affect new templates only.
 
 1. Discover the paper context before editing.
+   - When outlining or drafting a passage, or deciding how its figures or tables should be read, use the [research diary in manuscript writing](references/paper-pipeline.md#using-a-research-diary-in-the-manuscript) if available. Build-only and formatting requests do not need a diary.
    - Find the main `.tex`, `.bib`, figure directories, compiled PDFs/logs, and venue class.
    - Prefer `rg --files`, then inspect `\documentclass`, packages, `\title`, `\section`, `\includegraphics`, `\bibliographystyle`, and `\bibliography`.
    - Treat the existing active `.bib` as the manuscript citation-key source, not the sole source of literature evidence. Source passages and review protocols remain separate. Plan to consolidate manuscript images under one `figures/` folder.

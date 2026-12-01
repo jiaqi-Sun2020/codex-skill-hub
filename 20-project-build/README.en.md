@@ -77,6 +77,8 @@ explicit external integration points, not contract owners in this directory.
 
 See the [after-round decision rules](research-management-pipeline/references/lifecycle-interface.md#after-a-research-round).
 
+**Keeping a research log by question?** In an onboarded project, ask: “Use `$research-management-pipeline` to record this question. Reuse the existing log, or create `.agents/research_log.md` for me to edit by hand.” Start with a theoretical finding before an experiment if appropriate. Append dated evidence and its implications for the paper under the same question ID, not in a new file per round. [Fillable template](research-management-pipeline/references/research_log.md) · [Two generic teaching examples](research-management-pipeline/references/research-log-examples-public.md).
+
 ### Engineering repair loop
 
 This directory does not add a `project-engineering-repair` Skill. Workspace

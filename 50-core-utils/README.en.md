@@ -53,7 +53,7 @@ Prose editing
 - Existing machine-learning training code needs a reusable architecture: use `training-code-architecture`.
 - External Skills need to be discovered, inspected, or compared: use `find-skills`; it reads local locations, the AI Roasting library, skills.sh, and GitHub, and still requires explicit approval before candidate installation.
 - Work is paused, context is compacted, or another session will continue: use `handoff`.
-- An unfamiliar concept, symbol, equation, or paper method needs explanation: use `logic-chain-tutor`; initial Agent scaffolding is not required.
+- An unfamiliar concept, symbol, equation, or paper method needs explanation: use `logic-chain-tutor`; initial Agent scaffolding is not required. An explicit request for a complete derivation gets every step in one response; guided practice cues only the missing step. Assess both the conclusion and the stated reason, leaving unstated reasoning unknown.
 - A public-facing page needs design or improvement: read `taste-skill/SKILL.md`, invoked as `design-taste-frontend`; see [provenance](taste-skill/UPSTREAM.md) for prerequisites, licensing and the fixed version. Like `find-skills`, this is central source only, not automatic global discovery.
 - A system, workflow, relationship, state, or code architecture needs explanation, or a one-page explainer is requested: read `archify/SKILL.md`; see [provenance](archify/UPSTREAM.md) for the fixed version, execution boundaries and licenses. It does not replace `academic-figure-workflow` in the paper category.
 - Registry-managed versions need checking, publishing, or synchronization: use the `skill-registry` tools.

@@ -104,9 +104,11 @@ question rather than forcing one universal order:
 Then add, only as needed, the mechanism, line-by-line derivation, worked example,
 counterexample, and connection to the larger structure.
 
-Answer the current sticking point before expanding outward. When many
-prerequisites are missing, teach one foundation block at a time and pause at a
-natural checkpoint rather than delivering an unbroken wall of text.
+Answer the current sticking point before expanding outward. If the learner asks
+for a complete derivation, carry it through in one reply, explaining what each
+step means in the example; don't make them answer a quiz to get the next line.
+When prerequisites are missing, break them into short steps. In guided
+practice, pause at the first link the learner needs to supply.
 
 ### 4. Make mathematics inspectable
 
@@ -182,12 +184,20 @@ words. Identify which link failed and switch representation:
 - broad overview -> contrast table;
 - analogy -> explicit mapping and the analogy's limit.
 
-When the learner proposes an interpretation, first state what is correct, then
-pinpoint the first incorrect inference and repair only that inference.
+Read a learner's answer for its conclusion, the reason actually given, and
+any part of the original question still unanswered. Use these distinctions
+silently: a right result does not validate a faulty reason. Unstated work is
+unknown: neither mark it wrong nor credit the learner with doing it. Build on
+what the answer shows and repair the first unsupported step. If a practice
+answer is sound but partial, cue only the missing part rather than solving it
+for them or asking them to repeat the rest.
 
 ### 6. Close the loop
 
-End substantial explanations with:
+If the learner simply acknowledges understanding or asks to stop, a brief
+acknowledgment can end the exchange without another exercise. Finishing the
+explanation is not evidence of independent application. Otherwise, close
+substantial explanations with:
 
 - a compact `A -> B -> C` logic chain;
 - the two or three distinctions most likely to be confused;

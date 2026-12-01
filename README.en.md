@@ -24,6 +24,8 @@ Unreviewed and historical material         → 98-inbox / 99-archive
 
 **Choose by what you need to deliver.** To decide whether to trust an experimental result or add a control, use [20: research project management](20-project-build/README.en.md#handling-an-evidence-request-from-a-manuscript). To decide what the manuscript can say on the available evidence, use [10: writing and paper delivery](10-paper-build/README.en.md#returning-an-evidence-gap-from-a-manuscript). Either works on its own. If writing exposes a gap, send the **original claim, its location and the missing evidence** to the research team. Match the finding to the same claim in the current draft; changing workflows is not a reason to repeat an analysis.
 
+**From research notes to a manuscript.** On an explicit request, `research-management-pipeline` reuses the project's existing log or creates one manually editable `.agents/research_log.md`: routine notes need no ID, while tracked questions retain stable RQ IDs. The [log template and examples entry](20-project-build/README.en.md#handling-an-evidence-request-from-a-manuscript) explains the workflow. `latex-paper-build-skill` may use relevant notes to organize rationale, comparisons and figure reading order; scientific claims still require source evidence. A log is neither Agent instructions, authorization nor proof of execution. Build-only and formatting work needs no log.
+
 The three documentation layers have distinct responsibilities:
 
 1. This README explains the repository-wide framework, categories, and entry selection.
@@ -57,7 +59,7 @@ The three documentation layers have distinct responsibilities:
 | Paper build | `data-analysis` | Check data integrity and produce statistics, intervals, and reviewable interpretation |
 | Paper build | `research-html-report` | Package research logic and evidence plans as a standalone HTML report |
 | Paper build | `academic-figure-workflow` | Produce editable, traceable academic figures with rendered QA |
-| Paper build | `latex-paper-build-skill` | Build and maintain a LaTeX-centered paper-delivery pipeline |
+| Paper build | `latex-paper-build-skill` | Orchestrate LaTeX paper delivery, consulting research notes as needed while checking claim evidence |
 | Paper build | `paper-audit` | Independently mock-review completed manuscripts and revisions, returning one grounded report |
 | Paper build | `paper-polishing-skill` | Translate, restructure, and polish approved content for a target venue |
 | Paper build | `prl-manuscript-polisher` | Adapt, compress, and evidence-calibrate a technically complete manuscript for PRL |
@@ -65,7 +67,7 @@ The three documentation layers have distinct responsibilities:
 | Project build | `project-agent-generator-skill` | Create missing `.agents` scaffolding and startup loading once |
 | Project build | `research-project-pipeline` | Orchestrate project discovery, onboarding, verification, and handoff once |
 | Project build | `research-workspace-governance` | Manage research contracts, state, evidence, migration, and traceability |
-| Project build | `research-management-pipeline` | Repeatedly summarize state and route one smallest next action after onboarding |
+| Project build | `research-management-pipeline` | Summarize state, route the smallest next action and maintain research notes or question logs on request |
 | Project build | `experiment-protocol-audit` | Read-only audit explicit Profiles, Protocols, manifests, and runtime evidence |
 | Project build | `project-submission-audit` | Read-only audit the actual change surface before submission or delivery |
 | Core utility | `neat-freak` | Repeatedly reconcile README, Agent documents, and durable project knowledge |
@@ -73,7 +75,7 @@ The three documentation layers have distinct responsibilities:
 | Core utility | `skill-audit-refactor` | Audit, simplify, split, or refactor an existing Skill |
 | Core utility | `training-code-architecture` | Turn training scripts into reusable, configuration-driven architecture |
 | Core utility | `find-skills` | Find candidate Skills from local, curated, and public sources; inspect them before helping install with user approval |
-| Core utility | `logic-chain-tutor` | Build a logical chain from the learner's current gap to the target concept |
+| Core utility | `logic-chain-tutor` | Bridge the learner's current gap with full derivations or guided practice on request |
 | Core utility | `design-taste-frontend` | Taste v2: art direction, layout, imagery, motion, and visual checks for public-facing pages |
 | Core utility | `archify` | Turn descriptions or repository evidence into interactive standalone HTML diagrams and on-demand one-page explainers |
 | Core utility | `humanizer` | Reduce formulaic prose while preserving meaning and facts, with edits limited to authorized text |

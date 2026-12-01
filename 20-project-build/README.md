@@ -70,6 +70,8 @@ Management Pipeline 重复读取事实并路由下一步，但不执行 Adapter�
 
 具体判断见[一轮研究结束后的规则](research-management-pipeline/references/lifecycle-interface.md#after-a-research-round)。
 
+**想按问题留研究日志？** 在已接入的项目中说：“用 `$research-management-pipeline` 记录这个研究问题。复用已有日志；没有就创建 `.agents/research_log.md`，我以后手动更新。”理论发现可以在实验前记；以后用同一问题编号追加日期、证据和论文可写范围，不为每轮另开文件。[可直接填写的模板](research-management-pipeline/references/research_log.md) · [两份通用教学案例](research-management-pipeline/references/research-log-examples-public.md)。
+
 ### 工程修复闭环
 
 本目录不新增 `project-engineering-repair` Skill。Workspace Governance 通过

@@ -232,6 +232,20 @@
   Governance writers, preserving replacement, no-clobber and rollback checks.
   Require two external-directory runs of their Python 3.12 suites in Windows CI.
 
+- 2026-11-30: Add the requested research-log workflow and fillable reference under
+  Research Management, preserving one manually editable project log, unnumbered
+  diary notes and stable research-question IDs. Appends need a unique, unchanged,
+  authorized target and must preserve prior entries. Distinguish discovery from
+  recording time. Paper writing reads relevant authorized entries as research
+  data; claims cite source evidence. Logs are never loaded as Agent instructions,
+  approvals or execution records. No Skill, CLI or automatic log writer is added.
+
+- 2026-12-01: Publish separate generic research-log teaching examples while retaining
+  the real-project case locally, excluded by `.gitignore` pending explicit public
+  scope. Preserve its contents. Align Tutor guidance with complete derivations on
+  request, reasoning-based feedback and minimal cues for partial practice answers;
+  unstated work remains unknown and acknowledgment need not trigger another exercise.
+
 ## Open Questions
 
 - Should central utilities later be registered once at user scope for automatic
