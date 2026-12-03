@@ -148,6 +148,10 @@ independent state axes, without duplicating the repository overview.
   Manuscript writing may consult authorized diary context for rationale and layout;
   scientific claims still need source evidence. Build-only work needs no diary,
   and reading one never creates a log or adds it to a loader.
+- `research-html-report` presents evidence with sourced conditions and optional
+  process diagrams. Scoped revisions preserve untouched content and existing
+  navigation or notes; interaction claims need applicable isolated-copy checks.
+  Teaching examples, derivations, observations and proposals remain distinct.
 - `paper-audit` routes applicable technical claims to its technical-consistency
   reference and figure evidence to its figure-review reference. It checks supplied
   language versions for scientific meaning and returns evidence-anchored concerns
@@ -180,6 +184,9 @@ independent state axes, without duplicating the repository overview.
   Complete requested derivations are delivered without a quiz gate. Practice
   feedback checks stated reasons, leaves unstated work unknown and cues only the
   missing part; acknowledgment or a stop request need not trigger another exercise.
+  Accepted context stays read-only in a localized request. Beginner walkthroughs
+  follow one concrete input through the real operation before naming the concept;
+  selection rules and the conclusions supported by selected evidence stay distinct.
 - `design-taste-frontend` is the fixed MIT-licensed Taste Skill v2 snapshot under
   `50-core-utils/taste-skill/`. It covers public-facing page art direction and
   visual checks, not dashboard or app-screen defaults; importing it neither

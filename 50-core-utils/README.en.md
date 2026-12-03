@@ -58,6 +58,8 @@ Prose editing
 - A system, workflow, relationship, state, or code architecture needs explanation, or a one-page explainer is requested: read `archify/SKILL.md`; see [provenance](archify/UPSTREAM.md) for the fixed version, execution boundaries and licenses. It does not replace `academic-figure-workflow` in the paper category.
 - Registry-managed versions need checking, publishing, or synchronization: use the `skill-registry` tools.
 
+`logic-chain-tutor` preserves an opening the learner already accepts and resumes at the named passage or first missing inference. Beginner walkthroughs give each subsection one question, follow a concrete input to its output, then introduce terminology. Selection tables use the actual rule without inventing scores or confusing what was selected with what the observations establish.
+
 When `.agents` is missing, use `20-project-build/project-agent-generator-skill` rather than asking Neat-Freak to regenerate a framework. Auditing the final change surface belongs to `20-project-build/project-submission-audit`, not Handoff.
 
 - For redundant or formulaic prose, read `humanizer/SKILL.md`, invoked as `humanizer`; see [provenance](humanizer/UPSTREAM.md). This is central source, not a global installation.

@@ -246,6 +246,14 @@
   request, reasoning-based feedback and minimal cues for partial practice answers;
   unstated work remains unknown and acknowledgment need not trigger another exercise.
 
+- 2026-12-03: Publish scoped HTML-report and Tutor guidance. Local revisions keep
+  accepted context and existing report interaction intact; shared changes disclose
+  their reach, and interaction claims need applicable isolated-copy checks.
+  Explain key visuals and comparisons under sourced conditions, retaining null
+  results and separating examples, derivations, observations and proposals.
+  Beginner teaching follows the actual input-to-output operation and distinguishes
+  selection from the conclusions its observations support.
+
 ## Open Questions
 
 - Should central utilities later be registered once at user scope for automatic

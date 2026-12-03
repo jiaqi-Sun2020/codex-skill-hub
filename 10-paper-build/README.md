@@ -132,7 +132,7 @@ flowchart TD
 | `research-cycle` | [`literature-triage-matrix`](research-cycle/literature-triage-matrix/SKILL.md) | 已知集合的跨论文矩阵、来源与待核验项 | 宣称搜索完整或把相关性当成研究质量 |
 | `research-cycle` | [`experiment-design`](research-cycle/experiment-design-skill/SKILL.md) | 研究问题、证据缺口、对照、消融、指标和 claim boundary | 执行实验、实现运行器或授予执行权限 |
 | `research-cycle` | [`data-analysis`](research-cycle/data-analysis/SKILL.md) | 数据完整性、统计检验、效应量、区间、不确定性和可复核解释 | 把缺失或不可靠数据包装成肯定结论 |
-| `figures-and-reports` | [`research-html-report`](figures-and-reports/research-html-report/SKILL.md) | 独立 HTML 研究简报、证据计划和风险展示 | 替代研究设计或制造证据 |
+| `figures-and-reports` | [`research-html-report`](figures-and-reports/research-html-report/SKILL.md) | 独立 HTML 简报、证据与风险展示，以及指定范围修订 | 替代研究设计或制造证据 |
 | `figures-and-reports` | [`academic-figure-workflow`](figures-and-reports/academic-figure-workflow/SKILL.md) | 图件论点、可编辑源、样式、导出、图注、证据追踪和渲染 QA | 虚构数据、机制、模块或科学支持 |
 | `manuscript-review` | [`paper-audit`](manuscript-review/paper-audit/SKILL.md) | 完整稿件的模拟审稿与修订回审，一份证据定位报告 | 自动改稿、执行研究、替代作者批准或真实编辑决定 |
 | `manuscript-review` | [`paper-polishing-skill`](manuscript-review/paper-polishing-skill/SKILL.md) | 获批内容的翻译、结构修订和 Nature/PRL/PRA 风格润色 | 发明数据、引用或更强主张 |
@@ -156,6 +156,14 @@ flowchart TD
 | 7 英文润色与投稿检查 | 作者已批准科学内容 | polishing / PRL Skill | 英文稿、构建与投稿检查 | PDF、引用、图件、匿名和期刊约束通过或列明缺口 |
 
 阶段完成只表示该阶段的合同满足。工作完成、数据可信、图件合格、稿件编译、主张获支持和获得发布授权必须分别判断。
+
+## HTML 报告与局部修订
+
+`research-html-report` 可独立呈现研究计划、推导或已有结果。口头汇报按每屏一个问题和视觉焦点组织；流程图只在确实需要解释过程时使用。比较图说明共同条件、差异、尺度和单位，区分教学例子、理论计算、观测结果与待核方案；负结果仍可报告，缺失值不借用示例数值。
+
+只修改某一段或图时，保留其余内容、导航和已有笔记功能。若改动涉及共享样式或脚本，先说明影响范围；交互仍正常的结论须通过适用的导航、保存、重载、汇总和导出检查，不能仅凭 HTML 标记判断。正式执行边界见 [Skill 的输出要求](figures-and-reports/research-html-report/SKILL.md#output-requirements)。
+
+调用示例：“只修改报告中的这幅比较图，标明可比条件和证据来源；保留其他段落与笔记功能，并在隔离副本中检查受影响的交互。”
 
 ## 整稿模拟审稿与修订回审
 

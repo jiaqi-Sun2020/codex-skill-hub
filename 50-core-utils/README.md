@@ -59,6 +59,8 @@ neat-freak：重复维护项目信息与加载一致性
 - 需要检查、发布或同步 Registry 管理的版本：使用 `skill-registry` 工具。
 - 文本需要减少冗余或模板化表达：读取 `humanizer/SKILL.md`，调用名 `humanizer`；版本及写入边界见 [来源记录](humanizer/UPSTREAM.md)。仅收录中央源码，不自动全局安装。
 
+`logic-chain-tutor` 会保留学习者已确认清楚的开头，从指定段落或第一处缺失推理继续。初学者讲解每小节围绕一个问题，带一个具体输入走到输出，再引入术语；选择表按实际规则演示，不强行编造分数，也不把“选中了什么”混同于“观测能证明什么”。
+
 首次缺失 `.agents` 框架时，应使用 `20-project-build/project-agent-generator-skill`，而不是让 Neat-Freak 重新生成框架。提交前变更面审核属于 `20-project-build/project-submission-audit`，不属于 Handoff。
 
 ## 边界与安全

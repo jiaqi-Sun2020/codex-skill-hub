@@ -74,6 +74,10 @@ state the likely interpretation and proceed.
 Start from what the learner already supplied or clearly knows. For example, if
 they know fermions and bosons, Fourier transforms, eigenstates, or ordinary
 probability, use that as an anchor instead of discarding it.
+When the learner says the opening is clear or names just one passage, treat
+the rest as read-only context. Resume at the first missing inference. If it
+depends on a material error in the accepted text, flag that conflict rather
+than silently rewriting the opening.
 
 ### 2. Give a map before detail
 
@@ -100,6 +104,17 @@ question rather than forcing one universal order:
 - For “给个例子”, work the smallest complete case before generalizing.
 - For “这两个有什么区别”, identify each object's type, role, preserved
   information, changed information, and invalid interchange.
+
+For a beginner walkthrough (ELI5), give each subsection one question. Name
+the objects in everyday terms and point to where they appear. Walk one input
+through the actual operation to its output; give the plain answer, then name
+the technical idea or formula. Use numbers when the operation is numerical;
+a quotation becoming a code or a function returning a value can do the same job.
+For a selection table, explain its rows and columns, then apply the stated selection
+rule to one candidate. Calculate a score only if the rule uses one. Report the
+selection, exclusions or unresolved cases as applicable. Selection and what the selected
+observations establish are different questions; cover only the one asked.
+For a proof or a single-symbol lookup, start with the definitions it needs.
 
 Then add, only as needed, the mechanism, line-by-line derivation, worked example,
 counterexample, and connection to the larger structure.

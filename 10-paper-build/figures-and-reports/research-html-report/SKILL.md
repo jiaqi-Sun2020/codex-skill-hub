@@ -9,7 +9,7 @@ description: Use when Codex needs to synthesize research logic, innovation point
 
 Turn research reasoning into a polished standalone HTML report. The page must help the reader inspect the paper idea at once: motivation, claim, mechanism, innovation, experiment evidence, risks, and next steps.
 
-Use this flow:
+For a research plan with a proposed mechanism, a useful flow is:
 
 ```text
 research idea -> claim -> innovation -> mechanism -> experiment evidence -> risk boundary -> HTML report
@@ -38,7 +38,7 @@ Do not copy either project's source text, branding, or stylesheet wholesale.
 
 ## Required Structure
 
-Generate a complete `.html` file with embedded CSS. Use semantic HTML such as:
+For a new report, generate a complete `.html` file with embedded CSS. Use semantic HTML such as:
 
 ```html
 <header>, <main>, <article>, <section>, <figure>, <figcaption>, <table>, <caption>, <aside>
@@ -60,6 +60,14 @@ Recommended sections:
 
 ## Report Modes
 
+For a paged oral briefing, give each screen one question and one visual focus:
+a conclusion, a key figure, or a comparison (several aligned panels can be one
+comparison). Lead the eye from the question to the relevant mark to the answer.
+Keep decisive limitations visible; put calculations and lookup tables below
+the focus. Use labels, shapes or line patterns as well as color; if everything
+is bold, nothing stands out. Do not add speaker notes to an ordinary report
+just to satisfy this presentation convention.
+
 ### Research Brief
 
 Use for shareable planning reports and visual research summaries.
@@ -68,7 +76,7 @@ Must include:
 
 - dual-zone hero with central claim and 2-4 status cards;
 - section kickers such as `Claim`, `Innovation Map`, `Method Logic`, `Experiment Design`, `Evidence Matrix`, `Risk Ledger`;
-- at least one mechanism or model flow diagram;
+- a flow diagram when the reader needs to understand a mechanism or process;
 - evidence-aware TODOs;
 - risk ledger;
 - next-step ledger such as `P0`, `P1`, `P2`.
@@ -121,9 +129,8 @@ Rules:
 
 ## Diagram Rules
 
-For model or algorithm reports, include a model flow diagram near the method section.
-
-It should show:
+If a model or algorithm's process needs a flow diagram, place it near the method
+section. Trace the steps that actually apply; for example:
 
 ```text
 input / event / graph
@@ -188,17 +195,27 @@ inline definition -> abbreviations
 
 Explain status cards, badges, colors, variables, formulas, abbreviations, method names, table fields, figure nodes, TODO markers, risks, and priority labels. Remove decorative-only elements that cannot be explained.
 
+For a key visual, point to the marks that answer the question and show how to
+read them. In a process diagram, follow one input through an operation to its
+output; in a distribution, read the pattern against the axes or map legend.
+For a comparison, identify what differs, what is held in common and which
+values to compare. Use comparable scales, units and denominator definitions; disclose
+unmatched conditions rather than attributing a difference to just one change.
+
+Distinguish a teaching example, a theoretical calculation, an observed result
+and an unchecked proposal. Give the source and conditions beside the claim.
+If several real configurations matter, put a compact lookup table below the
+visual with the sourced settings, selections and results; mark missing entries
+unverified instead of borrowing example values. State what the comparison
+establishes and what it leaves open; agreement in one pair is not universal agreement.
+
 ## Content Rules
 
 ### Central Claim
 
-Rewrite vague ideas as:
-
-```text
-This paper claims that ___ improves/changes ___ because ___.
-```
-
-Place the claim near the top and state its boundary.
+Near the top, say what was derived, observed or is being proposed, under which
+conditions. A null result is still a result. Give a causal explanation only
+when the evidence supports it; otherwise label it as a hypothesis or omit it.
 
 ### Innovation Cards
 
@@ -248,6 +265,17 @@ If results show ___, we must weaken the claim to ___.
 
 ## Output Requirements
 
+For a local revision, change only the named passage or figure; full-report
+requirements below are not a reason to rebuild. Flag a conflicting premise
+outside the edit instead of silently changing it. Preserve existing anchors,
+navigation, keyboard controls, note text and placement, storage keys, summaries and exports
+where present. Compare untouched regions before/after. For style or event
+changes, also check that selectors and handlers affect only the
+target, even if declared inside it. If a shared rule or script must change,
+explain its reach and get confirmation first. To claim interaction still works,
+test navigation and a note's save, reload, summary and export as
+applicable in an isolated copy; markup alone does not verify persistence.
+
 1. Choose a clear path, usually `reports/<topic-name>.html`.
 2. Create parent directories if needed.
 3. Write a complete standalone HTML file.
@@ -272,7 +300,7 @@ Before finishing, verify:
 9. Tags are closed and anchors work.
 10. Figures, tables, equations, and references are numbered when in publication mode.
 11. Formulas are bright, readable, LaTeX-style when needed, and symbol-explained.
-12. Model reports include a model flow diagram.
+12. Where a flow diagram is needed, its steps match the process being explained.
 13. Table headers use normal letter spacing and readable casing.
 14. Every meaningful visible element has a caption, legend, note, or nearby explanation.
 15. Chart and SVG labels do not overlap bars, axes, values, nodes, captions, or nearby text.

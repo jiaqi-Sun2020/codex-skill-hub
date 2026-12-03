@@ -57,7 +57,7 @@ The three documentation layers have distinct responsibilities:
 | Paper build | `research-logic` | Form questions, challenge reasoning, and analyze method integration when applicable |
 | Paper build | `experiment-design` | Derive evidence gaps, controls, ablations, and claim boundaries from a claim |
 | Paper build | `data-analysis` | Check data integrity and produce statistics, intervals, and reviewable interpretation |
-| Paper build | `research-html-report` | Package research logic and evidence plans as a standalone HTML report |
+| Paper build | `research-html-report` | Present standalone HTML reports with evidence boundaries and support scoped local revisions |
 | Paper build | `academic-figure-workflow` | Produce editable, traceable academic figures with rendered QA |
 | Paper build | `latex-paper-build-skill` | Orchestrate LaTeX paper delivery, consulting research notes as needed while checking claim evidence |
 | Paper build | `paper-audit` | Independently mock-review completed manuscripts and revisions, returning one grounded report |
@@ -75,7 +75,7 @@ The three documentation layers have distinct responsibilities:
 | Core utility | `skill-audit-refactor` | Audit, simplify, split, or refactor an existing Skill |
 | Core utility | `training-code-architecture` | Turn training scripts into reusable, configuration-driven architecture |
 | Core utility | `find-skills` | Find candidate Skills from local, curated, and public sources; inspect them before helping install with user approval |
-| Core utility | `logic-chain-tutor` | Bridge the learner's current gap with full derivations or guided practice on request |
+| Core utility | `logic-chain-tutor` | Bridge the specified gap through full derivations, beginner walkthroughs or guided practice |
 | Core utility | `design-taste-frontend` | Taste v2: art direction, layout, imagery, motion, and visual checks for public-facing pages |
 | Core utility | `archify` | Turn descriptions or repository evidence into interactive standalone HTML diagrams and on-demand one-page explainers |
 | Core utility | `humanizer` | Reduce formulaic prose while preserving meaning and facts, with edits limited to authorized text |

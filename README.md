@@ -57,7 +57,7 @@
 | 论文构建 | `research-logic` | 形成研究问题、挑战逻辑并按需分析方法融合 |
 | 论文构建 | `experiment-design` | 从主张推导证据缺口、对照、消融和结论边界 |
 | 论文构建 | `data-analysis` | 检查数据完整性并给出统计、区间和可复核解释 |
-| 论文构建 | `research-html-report` | 将研究逻辑与证据计划整理为独立 HTML 报告 |
+| 论文构建 | `research-html-report` | 生成标明证据边界的独立 HTML 报告，支持指定范围的局部修订 |
 | 论文构建 | `academic-figure-workflow` | 制作可编辑、可追溯并经过渲染 QA 的学术图件 |
 | 论文构建 | `latex-paper-build-skill` | 编排 LaTeX 论文交付，按需参考研究日志组织论证并核对证据 |
 | 论文构建 | `paper-audit` | 独立进行整稿模拟审稿与修订回审，只交付有依据的报告 |
@@ -75,7 +75,7 @@
 | 核心工具 | `skill-audit-refactor` | 审核、精简、拆分或重构已有 Skill |
 | 核心工具 | `training-code-architecture` | 将训练脚本提炼为配置驱动的可复用工程架构 |
 | 核心工具 | `find-skills` | 从本机、受管目录与公开生态发现候选 Skill，先审查，再在用户许可时协助安装 |
-| 核心工具 | `logic-chain-tutor` | 从当前卡点补齐逻辑链，按请求完整推导或引导练习 |
+| 核心工具 | `logic-chain-tutor` | 从指定卡点补齐逻辑链，支持完整推导、初学者演示和引导练习 |
 | 核心工具 | `design-taste-frontend` | Taste v2：为公开网页提供艺术方向、版式、配图、动效与视觉检查 |
 | 核心工具 | `archify` | 将描述或代码证据转为可交互的独立 HTML 图解及按需的一页解释 |
 | 核心工具 | `humanizer` | 在保留原意和事实的前提下减少模板化表达，按授权润色文本 |

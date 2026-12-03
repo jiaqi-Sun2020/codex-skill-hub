@@ -132,7 +132,7 @@ The four directories locate Skill packages; they are not four workflow stages. I
 | `research-cycle` | [`literature-triage-matrix`](research-cycle/literature-triage-matrix/SKILL.md) | Compare a known set with source levels and unresolved checks | Certify coverage or equate relevance with quality |
 | `research-cycle` | [`experiment-design`](research-cycle/experiment-design-skill/SKILL.md) | Research questions, evidence gaps, controls, ablations, metrics, and claim boundaries | Experiment execution, runners, or execution authority |
 | `research-cycle` | [`data-analysis`](research-cycle/data-analysis/SKILL.md) | Data integrity, statistical tests, effect sizes, intervals, uncertainty, and reviewable interpretation | Presenting missing or unreliable data as a confident conclusion |
-| `figures-and-reports` | [`research-html-report`](figures-and-reports/research-html-report/SKILL.md) | Standalone HTML research briefs, evidence plans, and risk displays | Replacing research design or manufacturing evidence |
+| `figures-and-reports` | [`research-html-report`](figures-and-reports/research-html-report/SKILL.md) | Standalone HTML briefs, evidence and risk displays, and scoped revisions | Replacing research design or manufacturing evidence |
 | `figures-and-reports` | [`academic-figure-workflow`](figures-and-reports/academic-figure-workflow/SKILL.md) | Figure arguments, editable sources, style, exports, captions, evidence trace, and rendered QA | Inventing data, mechanisms, modules, or scientific support |
 | `manuscript-review` | [`paper-audit`](manuscript-review/paper-audit/SKILL.md) | Completed-manuscript mock review and revision re-review, one evidence-anchored report | Automatic edits, research execution, author approval or real editorial decisions |
 | `manuscript-review` | [`paper-polishing-skill`](manuscript-review/paper-polishing-skill/SKILL.md) | Translation, structural revision, and Nature/PRL/PRA polishing of approved content | Inventing data, citations, or stronger claims |
@@ -156,6 +156,14 @@ The four directories locate Skill packages; they are not four workflow stages. I
 | 7 English polishing and submission checks | Scientific content is author-approved | Polishing / PRL Skill | English manuscript and build/submission report | PDF, citations, figures, anonymity, and venue checks pass or expose gaps |
 
 Completing a stage means only that its contract is satisfied. Work completion, data trustworthiness, figure quality, manuscript compilation, claim support, and publication authorization remain independent judgments.
+
+## HTML reports and local revisions
+
+`research-html-report` can independently present research plans, derivations or existing results. Oral briefings give each screen one question and visual focus; flow diagrams appear when they help explain a process. Comparisons identify common conditions, differences, scales and units, distinguishing teaching examples, theoretical calculations, observations and unchecked proposals. Null results remain reportable, and missing values are not borrowed from examples.
+
+For a named passage or figure, preserve the rest of the report, navigation and existing notes. Explain the reach of shared style or script changes before proceeding. Claims that interaction still works require applicable navigation, save, reload, summary and export checks, rather than markup inspection alone. See the [Skill's output requirements](figures-and-reports/research-html-report/SKILL.md#output-requirements) for execution boundaries.
+
+Example: “Revise only this comparison figure, showing comparable conditions and evidence sources. Preserve other passages and notes, and check affected interactions in an isolated copy.”
 
 ## Whole-manuscript mock review and revision re-review
 
