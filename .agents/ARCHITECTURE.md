@@ -220,15 +220,15 @@ My_skills/
   root README pair remains the repository-wide overview.
   `50-core-utils/` owns the nine reusable core Skills plus the non-Skill
   `skill-registry` infrastructure and `.pipeline-interface-backups/` rollback directory.
-  `find-skills` is a fixed MIT-licensed upstream snapshot: it discovers and
+  `find-skills` uses a fixed MIT-licensed upstream base with local adaptations: it discovers and
   inspects external candidates but does not install them without explicit user
-  approval or create a user-level Codex copy. `taste-skill` is a fixed
-  MIT-licensed snapshot for public-page art direction and visual checks; its
+  approval or create a user-level Codex copy. `taste-skill` uses a fixed
+  MIT-licensed base with local review/capture and output-safety adaptations; its
   source-only import does not authorize its future asset, browser, or local-server actions.
-  `archify` is a fixed Apache-2.0 snapshot for interactive HTML diagrams and optional
+  `archify` uses a fixed Apache-2.0 base with locally adapted authority rules for interactive HTML diagrams and optional
   explainers; it does not authorize a global installation, browser launch, update check,
   or global-rule change.
-  `humanizer` is a fixed MIT-licensed prose-editing snapshot; its source-only import
+  `humanizer` uses a fixed MIT-licensed base with scoped file-edit authority rules; its source-only import
   does not authorize file edits, detector-evasion claims, or scientific review.
 - `60-visual-computing/` owns `celestial-body-formation-skill` plus eight
   GreenSock GSAP Skill contracts for core animation, timelines, scroll, plugins,
@@ -257,6 +257,10 @@ My_skills/
   applicable analysis, and request only the missing analysis or evidence. The paper
   side uniquely locates the claim in the current draft and checks returned support;
   completing research does not close the manuscript issue or grant execution authority.
+  Management selects simple diary, tracked-question or formal-governance routes
+  independently; a diary append needs no registry unless project rules require it.
+  Append safety covers the resulting Markdown structure and stable question identity,
+  not just preservation of old bytes.
 - `50-core-utils/logic-chain-tutor/` is the centrally stored logic-chain teaching
   Skill; its former external source, personal category, and personal shortcut are retired.
 - The fifteen direct project-build and reusable core Skills are used from their

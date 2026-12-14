@@ -2,57 +2,40 @@
 
 Use this reference when creating or updating a paper pipeline that needs stable author, affiliation, correspondence, venue, abstract, keyword, funding, or acknowledgment metadata.
 
-## File Name
+## When a configuration is needed
 
-Use a root-level `paper_config.json` file in every generated pipeline. Prefer JSON over YAML so the pipeline script can parse it with the Python standard library and no extra dependency.
+| Task | Source of metadata |
+|---|---|
+| Discuss an idea or call `research-logic` independently | None required. |
+| Edit part of an existing draft or request `paper-audit` | Read the supplied sources; do not scaffold to satisfy a checklist. |
+| Minimal initialization | `00_research_logic/intake.md` and `pipeline_context.md` or equivalents only. |
+| Explicit full workspace | Use the single root `paper_config.json` (schema 1); the generator accepts partial input. |
+| Adapt to a venue or build | Confirm required facts and class against the actual manuscript and venue; reuse the existing config where applicable. |
 
-## Required Shape
+## Example partial input
 
 ```json
 {
   "schema_version": 1,
-  "project_key": "qct-sparse-coin-tomography",
-  "title": "Sparse-position quantum-walk coin-state tomography",
-  "short_title": "Sparse QW Coin-State Tomography",
-  "venue": "PRA",
+  "title": "Study of seasonal variation",
   "language": "zh-CN",
-  "date": "\\today",
-  "authors": [
-    {
-      "name": "Author One",
-      "affiliations": ["aff1"],
-      "email": "corresponding.author@example.edu",
-      "corresponding": true,
-      "orcid": "TODO"
-    }
-  ],
-  "affiliations": [
-    {
-      "id": "aff1",
-      "name": "TODO: Department or Institute",
-      "address": "TODO: University, City, Country"
-    }
-  ],
-  "correspondence": {
-    "name": "Author One",
-    "email": "corresponding.author@example.edu",
-    "address": "TODO: full correspondence address"
-  },
-  "keywords": ["quantum walk", "coin-state tomography"],
-  "abstract": "TODO: Chinese author-review abstract.",
-  "acknowledgments": "TODO: funding and acknowledgments"
+  "venue": "",
+  "authors": [],
+  "affiliations": [],
+  "correspondence": {},
+  "abstract": "",
+  "keywords": []
 }
 ```
 
-## Rules
+## Authority and preservation
 
-- Treat `paper_config.json` as the source of truth for title, authors, affiliations, correspondence email/address, keywords, and acknowledgments.
-- Generate `frontmatter.tex` from the config when creating a new template pipeline.
-- When scaffolding from an existing manuscript, preserve the manuscript body and render newly created `frontmatter.tex` from `paper_config.json`. If output frontmatter/preamble already exists, the Pipeline generator preserves it without `--force`; preview replacement and explicitly authorize `--force` for a config refresh instead of silently overwriting owner edits.
-- Keep private or uncertain information as `TODO` rather than inventing names, addresses, funding, or emails.
-- Do not store secrets in `paper_config.json`; contact email and public affiliation are acceptable manuscript metadata.
-- For APS/REVTeX output, map authors to repeated `\author`, optional `\email`, and `\affiliation` commands.
-- For Chinese author-review manuscripts, keep title/abstract editable in Chinese while preserving PRL/PRA logic.
+- The full generator takes `--title` and optionally `--project-key` and `--paper-config`. Supply matching values. An existing project config wins over equivalent input and retains its original bytes. Reconcile conflicting fields explicitly or use a fresh destination. `--force` overwrites generated outputs; it does not arbitrate input conflicts or replace the config.
+- New drafts render author names, affiliation IDs (mapped to name/address), optional email, abstract and keywords from that effective config. Preserve existing short title, correspondence, author identifiers, date and acknowledgments; do not infer unknowns or store secrets. Verify public contact details before release.
+- Only explicit PRA or PRL (including the full English journal name) selects its APS/REVTeX layout. All other venues, including missing or undecided ones, get a neutral article draft, not a venue compliance claim. Existing physics configurations remain valid.
+- An imported manuscript keeps its own preamble and title material, wherever declared. Compare supplied metadata against the source; ambiguous macros, affiliation mappings and missing values need author confirmation. Never regenerate an import's front matter from defaults. An unfilled config field does not erase a manuscript fact.
+- Preserve user edits on ordinary reruns. Preview replacement separately: `--force` may refresh generated files but cannot claim an existing manuscript without a project config or turn a recognized import into an empty draft. Prefer a fresh output for reimport; compare with the original before adoption.
+
 
 ## Borrowed Writing-Workflow Principle
 

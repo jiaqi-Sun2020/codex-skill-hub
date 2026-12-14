@@ -30,10 +30,10 @@
 | `python -X utf8 -B ".\tests\test_manage_project_knowledge.py"` and `python -X utf8 -B ".\tests\test_audit_memory_index.py"` | run from `50-core-utils/neat-freak`; 29 tests verified | verified |
 | `python -X utf8 -B ".\tests\test_research_pipeline.py"` | run from `20-project-build/research-project-pipeline`; 49 tests verified | verified |
 | `python -X utf8 -B ".\tests\test_audit_experiment_protocol.py"` | run from `20-project-build/experiment-protocol-audit`; 19 tests verified | verified |
-| `python -X utf8 -B ".\tests\test_research_management_pipeline.py"` | run from `20-project-build/research-management-pipeline`; 2 tests verified | verified |
+| `python -X utf8 -B ".\tests\test_research_management_pipeline.py"` | run from `20-project-build/research-management-pipeline`; shortest-route and research-log contracts | verified |
 | `python -X utf8 -B ".\tests\test_inventory_workspace.py"` | run from `20-project-build/research-workspace-governance`; 22 tests verified | verified |
 | `python -X utf8 -B ".\tests\test_equivalence_records.py"` | run from `20-project-build/research-workspace-governance`; 14 tests verified | verified |
-| `python -X utf8 -B ".\tests\test_contract_registry.py"` | run from `20-project-build/research-workspace-governance`; 15 tests verified | verified |
+| `python -X utf8 -B ".\tests\test_contract_registry.py"` | run from `20-project-build/research-workspace-governance`; evidence, decision, state and amendment-impact boundaries | verified |
 | `python -X utf8 -B ".\scripts\validate_contract_registry.py" validate "<project-root>" --registry ".agents\governance\contract_registry.json"` | run from `20-project-build/research-workspace-governance`; read-only stdout validation | verified |
 | `powershell -ExecutionPolicy Bypass -File ".\.agents\scripts\start-codex.ps1"` | run from the project root; validates Bootstrap files before launching Codex | verified |
 
@@ -55,8 +55,10 @@
 7. Escalate to full builds, training, migrations, deployment, or network calls only with user approval.
 8. Do not open, print, copy, summarize, upload, or modify suspected credential files.
 9. Treat `.github/workflows/ci.yml` as the executable CI contract: keep action
-   references pinned to reviewed commit SHAs and keep repository-integrity checks
-   inline unless a real reusable test module is later justified.
+   references pinned to reviewed commit SHAs. Repository integrity invokes the
+   existing `RepositoryNavigationTests` for Skill discovery, each language's root
+   index and local links; do not create a duplicate root test framework. Its
+   content-hash guards detect worktree changes during the guarded checks.
    Windows requires the Python 3.11 core checks and two Python 3.12 runs of the
    Generator, Onboarding and Governance file-safety suites from an external directory.
 

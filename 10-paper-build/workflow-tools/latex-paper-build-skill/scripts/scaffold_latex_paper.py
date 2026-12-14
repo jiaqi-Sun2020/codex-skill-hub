@@ -6,6 +6,7 @@ from __future__ import annotations
 import argparse
 import re
 import shutil
+import stat
 import sys
 from dataclasses import dataclass
 from pathlib import Path
@@ -21,6 +22,7 @@ class DocumentParts:
     frontmatter: str
     sections_text: str
     backmatter: str
+    trailing: str
 
 
 @dataclass
@@ -36,62 +38,44 @@ def read_text(path: Path) -> tuple[str, str]:
             return path.read_text(encoding=encoding), encoding
         except UnicodeDecodeError:
             continue
-    return path.read_text(encoding="utf-8", errors="replace"), "utf-8-replace"
+    raise ValueError(f"Cannot decode {path} safely; confirm its encoding and convert a copy to UTF-8")
 
 
-def normalize_newlines(text: str) -> str:
-    return text.replace("\r\n", "\n").replace("\r", "\n")
+def visible(text: str) -> str:
+    """Mask ordinary TeX comments without changing source offsets."""
+    return re.sub(r"\\.|%[^\n]*", lambda m: " " * len(m[0]) if m[0][0] == "%" else m[0], text)
 
 
-def write_text(path: Path, text: str, force: bool) -> None:
-    if path.exists() and not force:
-        raise FileExistsError(f"{path} exists; pass --force to overwrite it")
-    path.parent.mkdir(parents=True, exist_ok=True)
-    clean = normalize_newlines(text).strip() + "\n"
-    path.write_text(clean, encoding="utf-8")
+def checked_path(path: Path) -> Path:
+    """Check each lexical component before resolving aliases, including link/.. ."""
+    path = path.absolute()
+    for part in (*reversed(path.parents), path):
+        try:
+            meta = part.lstat()
+        except FileNotFoundError:
+            continue
+        if stat.S_ISLNK(meta.st_mode) or getattr(meta, "st_file_attributes", 0) & 0x400:
+            raise ValueError(f"Linked/reparse path: {part}; use an unlinked local path")
+        if part != path and not stat.S_ISDIR(meta.st_mode):
+            raise ValueError(f"Not a directory: {part}")
+    return path.resolve()
 
 
 def split_document(text: str) -> DocumentParts:
-    text = normalize_newlines(text)
-    begin = re.search(r"\\begin\{document\}", text)
-    if not begin:
-        raise ValueError("Could not find \\begin{document}")
-
-    end = re.search(r"\\end\{document\}", text)
-    preamble = text[: begin.start()].strip()
-    document_body = text[begin.end() : end.start() if end else len(text)]
-
-    maketitle = re.search(r"\\maketitle\b", document_body)
-    if maketitle:
-        frontmatter = document_body[: maketitle.end()].strip()
-        body = document_body[maketitle.end() :].strip()
-    else:
-        frontmatter = ""
-        body = document_body.strip()
-
-    backmatter_start = None
-    for pattern in (
-        r"(?m)^\s*\\bibliographystyle\b",
-        r"(?m)^\s*\\bibliography\b",
-        r"(?m)^\s*\\printbibliography\b",
-    ):
-        match = re.search(pattern, body)
-        if match and (backmatter_start is None or match.start() < backmatter_start):
-            backmatter_start = match.start()
-
-    if backmatter_start is None:
-        sections_text = body.strip()
-        backmatter = ""
-    else:
-        sections_text = body[:backmatter_start].strip()
-        backmatter = body[backmatter_start:].strip()
-
-    return DocumentParts(
-        preamble=preamble,
-        frontmatter=frontmatter,
-        sections_text=sections_text,
-        backmatter=backmatter,
-    )
+    active = visible(text)
+    begins = list(re.finditer(r"\\begin\{document\}", active))
+    ends = list(re.finditer(r"\\end\{document\}", active))
+    if len(begins) != 1 or len(ends) != 1 or begins[0].end() > ends[0].start():
+        raise ValueError("Expected one complete document; split manually")
+    begin, end = begins[0], ends[0]
+    preamble = text[:begin.start()]
+    body = text[begin.end():end.start()]
+    mask = active[begin.end():end.start()]
+    title = re.search(r"\\maketitle\b", mask)
+    cut = title.end() if title else 0
+    bib = re.search(r"(?m)^[ \t]*\\bibliography(?:style)?\b", mask[cut:])
+    tail = cut + bib.start() if bib else len(body)
+    return DocumentParts(preamble, body[:cut], body[cut:tail], body[tail:], text[end.end():])
 
 
 def clean_title(title: str) -> str:
@@ -123,7 +107,7 @@ def slug_for_title(title: str, index: int) -> str:
 
 def split_sections(sections_text: str) -> list[SectionFile]:
     section_re = re.compile(r"(?m)^\\section\*?\{([^}]*)\}")
-    matches = list(section_re.finditer(sections_text))
+    matches = list(section_re.finditer(visible(sections_text)))
 
     if not matches:
         return [SectionFile("Body", "01_body.tex", sections_text.strip())]
@@ -153,37 +137,28 @@ def extract_packages(text: str) -> list[str]:
     return packages
 
 
-def extract_graphics(text: str) -> list[str]:
-    return [m.group(1).strip() for m in re.finditer(r"\\includegraphics(?:\[[^\]]*\])?\{([^}]+)\}", text)]
+GRAPHIC = re.compile(r"\\includegraphics\*?\s*(?:\[[^\]]*\]\s*)?\{([^{}]+)\}")
+BIB = re.compile(r"\\bibliography\s*\{([^{}]*)\}")
 
 
 def extract_bibliographies(text: str) -> list[str]:
-    names: list[str] = []
-    for match in re.finditer(r"\\bibliography\{([^}]+)\}", text):
-        names.extend(part.strip() for part in match.group(1).split(",") if part.strip())
-    return names
+    return [part.strip() for m in BIB.finditer(visible(text)) for part in m[1].split(",")]
 
 
-def extract_style(text: str) -> str:
-    match = re.search(r"\\bibliographystyle\{([^}]+)\}", text)
-    return match.group(1).strip() if match else "apsrev4-2"
-
-
-def inspect_report(source: Path, text: str, encoding: str, bib_path: Path | None) -> str:
+def inspect_report(source: Path, text: str, encoding: str, databases: list[Path]) -> str:
+    text = visible(text)
     docclass = re.search(r"\\documentclass(?:\[[^\]]*\])?\{([^}]+)\}", text)
     class_line = docclass.group(0) if docclass else "(not found)"
     packages = extract_packages(text)
     sections = [clean_title(m.group(1)) for m in re.finditer(r"(?m)^\\section\*?\{([^}]*)\}", text)]
-    graphics = extract_graphics(text)
+    graphics = [m[1].strip() for m in GRAPHIC.finditer(text)]
     bibliographies = extract_bibliographies(text)
     labels = re.findall(r"\\label\{([^}]+)\}", text)
     duplicate_labels = sorted({label for label in labels if labels.count(label) > 1})
 
     warnings: list[str] = []
-    if bib_path and bibliographies and bib_path.stem not in bibliographies:
-        warnings.append(
-            f"Bibliography command uses {', '.join(bibliographies)}, but available bib is {bib_path.name}."
-        )
+    if databases and bibliographies and len(databases) != len(bibliographies):
+        warnings.append("Check the explicit --bib mapping against all declared databases.")
     if duplicate_labels:
         warnings.append(f"Duplicate labels: {', '.join(duplicate_labels)}")
     if "ctex" in packages or "fontspec" in packages:
@@ -197,7 +172,7 @@ def inspect_report(source: Path, text: str, encoding: str, bib_path: Path | None
         f"- Document class: `{class_line}`",
         f"- Packages: {', '.join(f'`{p}`' for p in packages) if packages else '(none found)'}",
         f"- Bibliography commands: {', '.join(f'`{b}`' for b in bibliographies) if bibliographies else '(none found)'}",
-        f"- Bibliography file used for framework: `{bib_path.name}`" if bib_path else "- Bibliography file used for framework: (none)",
+        "- Resolved or supplied databases: " + (", ".join(map(str, databases)) or "(none checked)"),
         "",
         "## Top-Level Sections",
         "",
@@ -219,96 +194,130 @@ def inspect_report(source: Path, text: str, encoding: str, bib_path: Path | None
     return "\n".join(lines) + "\n"
 
 
-def choose_bib_path(source: Path, text: str, provided: str | None) -> Path | None:
+def literal_path(folder: Path, name: str) -> Path:
+    if (not name or re.search(r"[\\{}%#$^~&:*?<>|\x00-\x1f]", name)
+            or Path(name).anchor or name.endswith((".", " "))):
+        raise ValueError(f"Unsupported path {name!r}; resolve manually to a literal relative path")
+    path = checked_path(folder / name)
+    if not path.is_relative_to(folder):
+        raise ValueError(f"Source escape: {name} outside {folder}; provide a local copy")
+    return path
+
+
+def resolve_graphic_path(folder: Path, name: str) -> Path:
+    path = literal_path(folder, name)
+    candidates = [path]
+    if not path.suffix:
+        candidates.extend(checked_path(path.with_suffix(ext)) for ext in FIGURE_EXTENSIONS)
+    found = [p for p in candidates if p.is_file()]
+    if len(found) != 1:
+        raise ValueError(f"Missing or ambiguous graphic {path}: {found}; specify one existing filename")
+    return found[0]
+
+
+def bibliography_paths(source: Path, active: str, provided: str | None) -> list[Path]:
+    names = extract_bibliographies(active)
+    count = len(re.findall(r"\\bibliography\b", active))
+    if (count > 1 or count != len(BIB.findall(active)) or any(not n for n in names)
+            or re.search(r"\\(?:addbibresource|printbibliography|addglobalbib|addsectionbib)\b", active)
+            or "biblatex" in extract_packages(active)):
+        raise ValueError(f"{source}: unsupported bibliography; review manually (one literal BibTeX list)")
+    if provided and len(names) > 1:
+        raise ValueError(f"{source}: single --bib cannot replace {names}; supply all declared sources")
+    if any(re.search(r"[\\{}%#$^~\n]", n) for n in names):
+        raise ValueError(f"{source}: dynamic bibliography {names}; resolve manually")
     if provided:
-        return Path(provided).resolve()
-
-    source_dir = source.parent
-    for name in extract_bibliographies(text):
-        candidate = source_dir / f"{name}.bib"
-        if candidate.exists():
-            return candidate.resolve()
-
-    bib_files = sorted(source_dir.glob("*.bib"))
-    if len(bib_files) == 1:
-        return bib_files[0].resolve()
-    return None
+        paths = [checked_path(Path(provided))]
+    else:
+        paths = [literal_path(source.parent, n if n.endswith(".bib") else n + ".bib") for n in names]
+    for path in paths:
+        if not path.is_file() or path.suffix != ".bib" or not re.fullmatch(r"[\w.+-]+", path.name):
+            raise ValueError(f"{source}: missing or unsafe BibTeX database {path}; supply the exact .bib")
+    return paths
 
 
-def resolve_graphic_path(source_dir: Path, raw_path: str) -> Path | None:
-    normalized = raw_path.strip().replace("\\", "/")
-    candidates = [source_dir / normalized]
-    if normalized.startswith("./"):
-        candidates.append(source_dir / normalized[2:])
+def check_keys(databases: list[Path]) -> None:
+    # A conservative check of ordinary entry headers, not validation of arbitrary BibTeX.
+    seen = {}
+    for db in databases:
+        text = re.sub(r"(?m)^[ \t]*%.*$", "", read_text(db)[0])
+        entries = re.compile(r"@([a-zA-Z]+)\s*([{(])")
+        pos = 0
+        while entry := entries.search(text, pos):
+            pos = entry.end()
+            if entry[1].lower() in ("string", "comment", "preamble"):
+                # An inactive block can contain entire old entries, including nested braces.
+                opening = entry[2]
+                closing = "}" if opening == "{" else ")"
+                depth = 1
+                while pos < len(text) and depth:
+                    if text[pos] == "\\":
+                        pos += 2
+                        continue
+                    if text[pos] == opening:
+                        depth += 1
+                    elif text[pos] == closing:
+                        depth -= 1
+                    pos += 1
+                if depth:
+                    raise ValueError(f"{db}: check unterminated @{entry[1]} block manually")
+                continue
+            header = re.compile(r"\s*([^,\s{}()]+)\s*,").match(text, entry.end())
+            if not header:
+                raise ValueError(f"{db}: check ambiguous entry manually near offset {entry.start()}")
+            key = header[1].casefold()
+            if key in seen:
+                raise ValueError(f"Duplicate citation key {key}: {seen[key]} and {db}; reconcile manually")
+            seen[key] = db
 
-    for candidate in candidates:
-        if candidate.exists():
-            return candidate.resolve()
 
-    if not Path(normalized).suffix:
-        for ext in FIGURE_EXTENSIONS:
-            for candidate in candidates:
-                with_ext = Path(str(candidate) + ext)
-                if with_ext.exists():
-                    return with_ext.resolve()
-    return None
+def plan_resources(source: Path, text: str, out: Path, provided: str | None, copy_figures: bool):
+    """One source map for the entire document. Never execute TeX to infer a filename."""
+    active = visible(text)
+    if re.search(r"\\(?:(?:input|include|subfile|import|verb)\b|begin\{verbatim\})", active):
+        raise ValueError(f"{source}: review includes/verbatim manually; supply a monolithic manuscript")
+    copies = {}
+    origins = {}
 
+    def register(path, folder, match):
+        dest = out / folder / path.name
+        at = f"{source}:{1 + text.count(chr(10), 0, match.start())}" if match else "--bib"
+        key = (folder, path.name.casefold())
+        if key in origins:
+            prior, location = origins[key]
+            if folder == "references" or not path.samefile(copies[prior]):
+                raise ValueError(f"Target collision {prior}: {copies[prior]} ({location}) vs "
+                                 f"{path} ({at}); disambiguate source names before import")
+            return prior
+        origins[key] = (dest, at)
+        copies[dest] = path
+        return dest
 
-def rewrite_and_copy_graphics(text: str, source_dir: Path, out_dir: Path, force: bool) -> str:
-    copied: dict[str, str] = {}
+    edits = []
+    if copy_figures:
+        matches = list(GRAPHIC.finditer(active))
+        if (len(matches) != len(re.findall(r"\\includegraphics\b", active))
+                or re.search(r"\\(?:graphicspath|DeclareGraphicsExtensions|DeclareGraphicsRule)\b", active)):
+            raise ValueError(f"{source}: resolve graphic lookup manually; use explicit literal paths")
+        for match in matches:
+            path = resolve_graphic_path(source.parent, match[1].strip())
+            dest = register(path, "figures", match)
+            edits.append((*match.span(1), "figures/" + dest.name))
 
-    def replace(match: re.Match[str]) -> str:
-        prefix, raw_path, suffix = match.group(1), match.group(2).strip(), match.group(3)
-        if raw_path in copied:
-            return f"{prefix}{copied[raw_path]}{suffix}"
-
-        source_graphic = resolve_graphic_path(source_dir, raw_path)
-        if not source_graphic:
-            copied[raw_path] = raw_path
-            return match.group(0)
-
-        destination = out_dir / "figures" / source_graphic.name
-        destination.parent.mkdir(parents=True, exist_ok=True)
-        if not destination.exists() or force:
-            shutil.copy2(source_graphic, destination)
-
-        if Path(raw_path).suffix:
-            rewritten = f"figures/{source_graphic.name}"
+    databases = bibliography_paths(source, active, provided)
+    if databases:
+        bib = BIB.search(active)
+        names = ",".join("references/" + register(p, "references", bib).stem for p in databases)
+        check_keys(databases)
+        if bib:
+            edits.append((*bib.span(1), names))
         else:
-            rewritten = f"figures/{source_graphic.stem}"
-        copied[raw_path] = rewritten
-        return f"{prefix}{rewritten}{suffix}"
-
-    return re.sub(r"(\\includegraphics(?:\[[^\]]*\])?\{)([^}]+)(\})", replace, text)
-
-
-def normalize_backmatter(backmatter: str, bib_path: Path | None, out_dir: Path, force: bool) -> str:
-    if not bib_path:
-        return backmatter or "% Add bibliography commands here."
-
-    references_dir = out_dir / "references"
-    references_dir.mkdir(parents=True, exist_ok=True)
-    destination = references_dir / bib_path.name
-    if not destination.exists() or force:
-        shutil.copy2(bib_path, destination)
-
-    bib_stem = f"references/{bib_path.stem}"
-    style = extract_style(backmatter)
-
-    if not backmatter:
-        return f"\\bibliographystyle{{{style}}}\n\\bibliography{{{bib_stem}}}"
-
-    updated = re.sub(
-        r"\\bibliography\{[^}]+\}",
-        lambda _match: f"\\bibliography{{{bib_stem}}}",
-        backmatter,
-        count=1,
-    )
-    if updated == backmatter:
-        updated = updated.rstrip() + f"\n\\bibliography{{{bib_stem}}}"
-    if not re.search(r"\\bibliographystyle\{", updated):
-        updated = f"\\bibliographystyle{{{style}}}\n" + updated
-    return updated
+            end = active.rfind(r"\end{document}")
+            style = "" if r"\bibliographystyle" in active else "\\bibliographystyle{plain}\n"
+            edits.append((end, end, "\n" + style + "\\bibliography{" + names + "}\n"))
+    for start, stop, replacement in sorted(edits, reverse=True):
+        text = text[:start] + replacement + text[stop:]
+    return text, copies, databases
 
 
 def latexmkrc() -> str:
@@ -340,53 +349,84 @@ def main_tex(section_files: list[SectionFile]) -> str:
 """
 
 
-def ensure_output_dir(out_dir: Path, force: bool) -> None:
-    if out_dir.exists() and any(out_dir.iterdir()) and not force:
-        raise FileExistsError(f"{out_dir} is not empty; pass --force or choose a new --out")
-    out_dir.mkdir(parents=True, exist_ok=True)
-    for child in ("sections", "figures", "references", "notes", "build"):
-        (out_dir / child).mkdir(parents=True, exist_ok=True)
+def plan_scaffold(source: Path, out: Path, bib: str | None, copy_figures: bool, force: bool):
+    text, encoding = read_text(source)
+    rewritten, files, databases = plan_resources(source, text, out, bib, copy_figures)
+    parts = split_document(rewritten)
+    sections = split_sections(parts.sections_text)
+    if out.exists() and any(out.iterdir()) and not force:
+        raise FileExistsError(f"{out} is not empty; choose a fresh output or review before --force")
+    files.update({
+        out / "preamble.tex": parts.preamble,
+        out / "frontmatter.tex": parts.frontmatter,
+        out / "backmatter.tex": parts.backmatter,
+        out / "main.tex": main_tex(sections) + parts.trailing,
+        out / "latexmkrc": latexmkrc(),
+        out / "notes/paper_context.md": inspect_report(source, text, encoding, databases),
+    })
+    for section in sections:
+        files[out / "sections" / section.filename] = section.content
+    dirs = [out / name for name in ("sections", "references", "notes", "build")]
+    return files, dirs, visible(text)
+
+
+def publish(root: Path, files: dict[Path, str | Path], dirs: list[Path], inputs: list[Path], force: bool):
+    """Preflight all known writes, including the caller's stages. Not a transaction."""
+    sources = set(inputs) | {v for v in files.values() if isinstance(v, Path)}
+    preserved = set()
+    for dest in [root, *dirs, *files]:
+        resolved = checked_path(dest)
+        if not resolved.is_relative_to(root) or resolved in sources:
+            raise ValueError(f"Unsafe or overlapping destination {dest}; use a separate output")
+        if not dest.exists():
+            continue
+        if dest in files:
+            if not dest.is_file() or dest.stat().st_nlink > 1:
+                raise ValueError(f"Expected an unshared regular file at {dest}; use a fresh output")
+            if not force:
+                raise FileExistsError(f"Destination already exists: {dest}")
+            # A config is not proof of ownership. Even on a forced refresh or reimport,
+            # retain identical manuscript files and never replace divergent author work.
+            if dest.suffix in (".tex", ".bib") or dest.name == "latexmkrc":
+                value = files[dest]
+                current = dest.read_bytes()
+                if isinstance(value, Path):
+                    matches = current == value.read_bytes()
+                else:
+                    matches = current.replace(b"\r\n", b"\n") == (value.strip() + "\n").encode("utf-8")
+                if not matches:
+                    raise ValueError(f"Manuscript conflict at {dest}; --force cannot replace differing "
+                                     "content. Generate in a fresh directory and compare the files")
+                preserved.add(dest)
+        elif not dest.is_dir():
+            raise ValueError(f"Not a directory: {dest}")
+
+    for directory in dirs:
+        directory.mkdir(parents=True, exist_ok=True)
+    for dest, value in files.items():
+        if dest in preserved:
+            continue
+        dest.parent.mkdir(parents=True, exist_ok=True)
+        if isinstance(value, Path):
+            shutil.copy2(value, dest)
+        else:
+            with dest.open("w" if force else "x", encoding="utf-8") as stream:
+                stream.write(value.strip() + "\n")
 
 
 def scaffold(args: argparse.Namespace) -> None:
-    source = Path(args.source).resolve()
-    text, encoding = read_text(source)
-    bib_path = choose_bib_path(source, text, args.bib)
-    report = inspect_report(source, text, encoding, bib_path)
-
+    source = checked_path(Path(args.source))
     if args.inspect_only:
-        print(report, end="")
+        text, encoding = read_text(source)
+        print(inspect_report(source, text, encoding, [Path(args.bib)] if args.bib else []), end="")
         return
 
-    out_dir = Path(args.out).resolve()
-    ensure_output_dir(out_dir, args.force)
-
-    parts = split_document(text)
-    section_files = split_sections(parts.sections_text)
-
-    if args.copy_figures:
-        parts = DocumentParts(
-            preamble=parts.preamble,
-            frontmatter=rewrite_and_copy_graphics(parts.frontmatter, source.parent, out_dir, args.force),
-            sections_text=rewrite_and_copy_graphics(parts.sections_text, source.parent, out_dir, args.force),
-            backmatter=rewrite_and_copy_graphics(parts.backmatter, source.parent, out_dir, args.force),
-        )
-        section_files = split_sections(parts.sections_text)
-
-    backmatter = normalize_backmatter(parts.backmatter, bib_path, out_dir, args.force)
-
-    write_text(out_dir / "preamble.tex", parts.preamble, args.force)
-    write_text(out_dir / "frontmatter.tex", parts.frontmatter, args.force)
-    write_text(out_dir / "backmatter.tex", backmatter, args.force)
-    write_text(out_dir / "main.tex", main_tex(section_files), args.force)
-    write_text(out_dir / "latexmkrc", latexmkrc(), args.force)
-    write_text(out_dir / "notes" / "paper_context.md", report, args.force)
-
-    for section in section_files:
-        write_text(out_dir / "sections" / section.filename, section.content, args.force)
-
+    out_dir = checked_path(Path(args.out))
+    files, dirs, _ = plan_scaffold(source, out_dir, args.bib, args.copy_figures, args.force)
+    dirs.append(out_dir / "figures")  # Preserve the standalone scaffold's layout.
+    publish(out_dir, files, dirs, [source], args.force)
     print(f"Created LaTeX framework: {out_dir}")
-    print(f"Sections: {len(section_files)}")
+    print(f"Sections: {sum(p.parent == out_dir / 'sections' for p in files)}")
     print(f"Report: {out_dir / 'notes' / 'paper_context.md'}")
 
 

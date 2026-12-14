@@ -3,6 +3,8 @@ from __future__ import annotations
 import importlib.util
 import json
 import re
+import subprocess
+import sys
 import tempfile
 import unittest
 from pathlib import Path
@@ -21,6 +23,113 @@ def load_pipeline_module():
     module = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(module)
     return module
+
+
+class GraphicImportTests(unittest.TestCase):
+    def setUp(self):
+        space = tempfile.TemporaryDirectory()
+        self.addCleanup(space.cleanup)
+        self.root = Path(space.name)
+        self.source = self.root / "source.tex"
+        for folder in ("a", "b"):
+            (self.root / folder).mkdir()
+            (self.root / folder / "plot.pdf").write_bytes(b"identical bytes")
+
+    def invoke(self, out, lines, *args, full=False, success=False):
+        self.source.write_text("\\begin{document}\n" + "\n".join(lines) +
+                               "\n\\end{document}", encoding="utf-8")
+        cmd = ([SCRIPT_PATH, "--project", out, "--title", "Test", "--latex-source", self.source]
+               if full else [SCRIPT_PATH.with_name("scaffold_latex_paper.py"),
+                             "--source", self.source, "--out", out])
+        result = subprocess.run([sys.executable, "-X", "utf8", "-B", *cmd, *args],
+                                cwd=self.root, capture_output=True, encoding="utf-8")
+        self.assertEqual(result.returncode, 0 if success else 1, result.stderr)
+        return result.stderr
+
+    def test_global_collision_before_either_writer_even_with_force(self):
+        out = self.root / "new"
+        a, b = (r"\includegraphics{" + name + "/plot.pdf}" for name in ("a", "b"))
+        for full in (False, True):
+            for left, right in ((a, b), (b, a)):
+                for middle in ([], [r"\section{Next}"], [r"\maketitle"],
+                               [r"\bibliographystyle{plain}"]):
+                    with self.subTest(full=full, left=left, split=middle):
+                        msg = self.invoke(out, [left, *middle, right], "--copy-figures", full=full)
+                        self.assertFalse(out.exists())
+                        for fragment in ("a/plot.pdf", "b/plot.pdf", "figures/plot.pdf", "source.tex:"):
+                            self.assertIn(fragment, msg.replace("\\", "/"))
+        out = self.root / "existing"
+        out.mkdir()
+        (out / "keep").write_bytes(b"original")
+        for full in (False, True):
+            self.invoke(out, [a, b], "--copy-figures", "--force", full=full)
+            self.assertEqual(list(out.iterdir()), [out / "keep"])
+            self.assertEqual((out / "keep").read_bytes(), b"original")
+
+    def test_alias_reuse_options_comments_and_case_collision(self):
+        out = self.root / "out"
+        (self.root / "b/PLOT.PDF").write_bytes(b"different")
+        lines = [r"\includegraphics[width=3cm]{a/plot.pdf}", r"\includegraphics{b/PLOT.PDF}"]
+        self.invoke(out, lines, "--copy-figures")
+        self.assertFalse(out.exists())
+        alias = "a/PLOT.PDF" if sys.platform == "win32" else "a/plot.pdf"
+        self.invoke(out, [lines[0], "%" + lines[1], r"\includegraphics{a/../a/plot}",
+                          r"\includegraphics{" + alias + "}"], "--copy-figures", success=True)
+        self.assertEqual(len(list((out / "figures").iterdir())), 1)
+        body = (out / "sections/01_body.tex").read_text()
+        self.assertEqual(body.count("{figures/plot.pdf}"), 3)
+        self.assertIn("[width=3cm]", body)
+        self.assertIn("%" + lines[1], body)
+
+    def test_ambiguous_missing_dynamic_and_no_copy(self):
+        out = self.root / "out"
+        (self.root / "a/plot.png").write_bytes(b"other")
+        for name in ("a/plot", "missing", r"\folder/plot.pdf", "../escape"):
+            line = r"\includegraphics{" + name + "}"
+            self.invoke(out, [line], "--copy-figures")
+            self.assertFalse(out.exists())
+        self.invoke(out, [line], success=True)
+        self.assertIn(line, (out / "sections/01_body.tex").read_text())
+        self.assertFalse(list((out / "figures").iterdir()))
+
+    @unittest.skipUnless(sys.platform == "win32", "Windows junction semantics")
+    def test_graphic_junction_even_before_parent_alias_and_output_junction(self):
+        link = self.root / "junction"
+        created = subprocess.run(["cmd", "/d", "/c", "mklink", "/J", str(link), str(self.root / "b")],
+                                 text=True, capture_output=True)
+        self.assertEqual(created.returncode, 0, created.stderr)
+        for full in (False, True):
+            for name in ("junction/plot.pdf", "junction/../a/plot.pdf"):
+                out = self.root / "out"
+                self.assertIn("reparse", self.invoke(out, [r"\includegraphics{" + name + "}"],
+                                                     "--copy-figures", full=full))
+                self.assertFalse(out.exists())
+            self.assertIn("reparse", self.invoke(link, ["Body"], "--force", full=full))
+            self.assertEqual(list((self.root / "b").iterdir()), [self.root / "b/plot.pdf"])
+
+    def test_graphic_symlink_is_not_a_literal_source(self):
+        try:
+            (self.root / "link.pdf").symlink_to(self.root / "a/plot.pdf")
+        except OSError as exc:
+            self.skipTest(f"Native symlinks unavailable: {exc}")
+        out = self.root / "out"
+        self.assertIn("reparse", self.invoke(out, [r"\includegraphics{link.pdf}"], "--copy-figures"))
+        self.assertFalse(out.exists())
+
+    def test_source_destination_overlap_and_existing_non_directory(self):
+        out = self.root / "out"
+        (out / "figures").mkdir(parents=True)
+        graphic = out / "figures/same.pdf"
+        graphic.write_bytes(b"user input")
+        self.invoke(out, [r"\includegraphics{out/figures/same.pdf}"], "--force", "--copy-figures")
+        self.assertEqual(graphic.read_bytes(), b"user input")
+        self.assertFalse((out / "main.tex").exists())
+        out = self.root / "blocked"
+        out.mkdir()
+        (out / "sections").write_bytes(b"manual")
+        self.invoke(out, ["Body"], "--force")
+        self.assertFalse((out / "main.tex").exists())
+
 
 
 class FigurePipelineIntegrationTests(unittest.TestCase):

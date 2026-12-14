@@ -29,6 +29,29 @@ evidence_state | claim_state | authorization_state
 contradicted, rejected, or unsupported needs a current independent review
 reference. Work completion and evidence admission do not create claim support.
 
+Use one current reference per list: a sole record may omit `current`; explicit
+`false` is historical. With multiple records exactly one must declare boolean
+`true`. Never select by order or date. A supplied `state` must be non-blank
+text. Keep unfamiliar owner states verbatim for review, not as aliases for
+success. Missing states needed for a decision are gaps, not approvals.
+
+For a required contract, check implementation (`implemented`), verification
+(`pass`) and evidence (`admitted`) independently. A proof, interview record or
+review synthesis can be the implementation. A plan plus failed verification
+has both a missing implementation and a matrix `verification_not_passed` gap;
+`implemented_but_unverified` is reserved for an actual implementation. An
+admitted counterexample may contradict a claim. A structural pass never
+certifies the evidence, the method, or the truth of the claim.
+
+Read `affected_gates` in validation against each row's gaps. Required contract
+readiness gaps and unresolved applicability affect that contract's declared
+gates. A missing decision alone affects only its declared `claim_reviewed` or
+`execution_authorized` gate. Optional work does not acquire required completion
+checks, but explicit decision gates still apply. Justified `not_applicable`
+needs no fabricated work. Check reviewed outcomes even without a gate. Reject
+self-supporting decision chains; distinct record IDs alone cannot authenticate
+a reviewer, establish independence, or grant real permission.
+
 Engineering repair uses additive sidecar records and the existing registry
 fields: plans in `implementation_refs`, execution receipts in `work_refs`, local
 and CI checks in `verification_refs`, logs and failure material in
@@ -45,6 +68,18 @@ policy, revalidation, and next allowed action. The impact report walks reverse
 contract dependencies with a visited set. It preserves prior records and marks
 current applicability as stale in the report; it never edits historical PASS
 records.
+
+In `research-contract-impact/v1`, keep `affected_evidence` as the amendment's
+explicit list. Review it **together with** `additional_current_evidence`: the
+sorted current IDs from the direct and downstream contracts, excluding IDs
+already declared (case-insensitive). An explicit historical ID stays explicit;
+it does not become current. The dependency closure describes reachability;
+`stale_verification_scope` identifies contracts whose current verification
+needs review, excluding superseded and non-applicable contracts. Only current
+records contribute derived evidence, claims and deliverables. A blocker in
+`findings` means the scope is not certified complete; resolve ambiguous IDs
+or current records before relying on it. Review applicability, not scientific
+truth: no evidence is invalidated or decision executed by this command.
 
 Contract dependency cycles may represent scientific feedback and therefore do
 not by themselves establish or invalidate a result. Concrete evidence and

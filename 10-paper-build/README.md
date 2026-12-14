@@ -178,7 +178,9 @@ flowchart TD
 
 涉及公式或计算步骤时，通过[技术一致性](manuscript-review/paper-audit/references/technical-consistency.md)核对对象、参数归属、首次定义和正文／公式／算法之间的对应；图件承载方法或证据时，通过[图件审查](manuscript-review/paper-audit/references/figure-review.md)核对双向图文关系及最终 PDF 放置尺寸下的可读性。提供双语版本时核对科学含义。问题报告应给出定位、读者疑问、影响、最小修复及可观察的关闭条件；具体执行规则仍以 Skill 为准。
 
-Stage 6 接收报告后停在作者门禁。Stage 7 快捷路由及两个直接润色入口在最终整稿交付前检查适用预审或等价人工审查；局部修改、译文草稿和明确的待审核版本不强制整稿预审。润色后复核语义影响，方法、数据、证据、公式、图义或主张强度改变时重开相关部分。已有授权允许继续工作，但不会使未核事项自动通过。
+`paper-polishing-skill` 和 `prl-manuscript-polisher` 可按各自范围独立使用。局部修改、译文草稿和明确待审的版本无需整稿预审；PRL 纯语言模式仍以结构和证据达标为前提。
+
+Stage 6 把报告交回作者。Stage 7 快捷入口和两个润色入口交付最终整稿前，均核对预审版本、覆盖范围、未决项与作者意见。缺少 `paper-audit` 时可复用可核实的等价人工审查，否则保持待审。润色后复核语义影响，方法、数据、证据、公式、图义或主张强度改变时重开相关部分。授权继续工作不等于预审通过。
 
 结果写作和英文润色通过共享的[主张安全参考](manuscript-review/paper-polishing-skill/references/claim-safety.md)匹配证据类型、主张强度与必要条件。审稿交接区分已确认问题、待核风险与可选建议；可选实验留在报告或作者笔记中。局部润色默认在聊天中提出措辞，文件输出按实际授权执行，作者锁定文字原样保留。
 
@@ -231,11 +233,13 @@ Stage 6 接收报告后停在作者门禁。Stage 7 快捷路由及两个直接�
     └── manifest
 ```
 
-不得再创建根级 `figures/`，也不得向 `04_reports/` 或 `07_polished_submission/` 复制第二份图件包。独立调用图件 Skill 时仍可使用用户指定的 figure root。
+在 Pipeline 内，不得另建根级 `figures/`，也不向 `04_reports/` 或 `07_polished_submission/` 复制第二份图件包。独立调用 `academic-figure-workflow` 可自选图件根，无需论文工作区。按交付格式选用绘图、导出与检查工具；缺少所需工具可先给方案，未实际导出或核验的部分不得标为就绪。
 
 ## 最小初始化
 
 使用 [paper-project-initializer](workflow-tools/paper-project-initializer/SKILL.md) 处理开始、接入检查与同一计划续补。默认只有 `00_research_logic/intake.md`、`pipeline_context.md`，不生成配置或空阶段。已有规则与目标优先引用、不覆盖；Agent／记忆基线和持久 Hook 分别披露并取得授权，入口完成不代表研究授权。交接到选定阶段；普通修改留在当前阶段。
+
+单独使用时，`inspect` 可只读检查已有目录。`preview` 和 `apply` 都要读取相邻 `latex-paper-build-skill` 的 `scripts/create_paper_pipeline.py` 和 `references/goal-clarification.md`；缺任一项就停在检查结果。写入还需已核对的预览及明确授权。只有另需创建 Agent 框架时才调用 `project-agent-generator-skill`。
 
 ## 显式完整工作区
 

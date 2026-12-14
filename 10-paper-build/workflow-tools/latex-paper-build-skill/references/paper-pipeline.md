@@ -69,7 +69,7 @@ Inspect:
 
 Recommended artifacts:
 
-For complete manuscript work, not prerequisites for minimal initialization:
+For explicitly generated full workspaces only. Minimal initialization and standalone early-stage work do not require these artifacts:
 
 ```text
 paper_config.json
@@ -84,7 +84,7 @@ Minimum contents:
 - current source assets;
 - missing decisions;
 - target pipeline stage;
-- metadata TODOs that remain unresolved in `paper_config.json`.
+- unresolved metadata in the applicable source, if any.
 
 `intake.md` owns the work goal only when no existing formal contract owns it.
 The scientific question stays in `research_logic.md`; local decisions stay in
@@ -141,7 +141,7 @@ Only when activated, reuse or create the requested artifacts under:
 
 Do not create a second hidden literature system, duplicate a search ledger, or
 write three placeholders. Standalone Skills permit inline or owner-selected
-locations. Manuscript bibliography stays in the existing active .bib.
+locations. Keep all active manuscript bibliography databases separate from review evidence.
 
 Handoff states question/mode, actual source sections/versions checked, support
 and counterevidence, record/report/study links, appraisal limitations, unchecked
@@ -318,7 +318,7 @@ This skill owns this stage. By default in the hub's `10-paper-build` workflow, g
 
 Use the evidence version for each claim. An open research branch need not hold up unrelated drafting; return a substantive gap to the [after-analysis decision](#after-analysis), not to project initialization.
 
-Paper metadata config: read `references/paper-config.md`. Create or preserve root-level `paper_config.json` and use it as the source of truth for title, authors, affiliations, correspondence address/email, keywords, acknowledgments, venue, and author-review abstract.
+Follow [the config contract](paper-config.md). Full generation uses one root config; local edits, imports and venue/build checks reuse verified manuscript facts. Never replace imported authors, abstract or preamble with draft defaults.
 
 Artifacts:
 
@@ -337,21 +337,21 @@ paper_config.json
       caption.md
       manifest
   references/
-    references.bib
+    <declared databases, if any>
   notes/paper_context.md
 ```
 
-Use `scripts/scaffold_latex_paper.py` for existing monolithic papers. Use `scripts/create_paper_pipeline.py` for new config-driven workspaces. Use `assets/revtex-qwct-template/` for new REVTeX/QWCT-style manuscripts.
+Use `scripts/scaffold_latex_paper.py` for monolithic sources (`--inspect-only` writes nothing). The full generator uses the same preflight before creating stages. Check all copied figure paths, ordered databases, metadata conflicts and source/output separation first. Resolve ambiguity manually, not with `--force`. Use `scripts/create_paper_pipeline.py` only for explicit full generation. `--no-template` skips drafting when not importing; `assets/revtex-qwct-template/` is an optional domain example.
 
 Exit gate:
 
-- `paper_config.json` exists and has title, authors, affiliations, correspondence, and venue fields;
-- `frontmatter.tex` is generated from or manually checked against `paper_config.json`;
+- applicable metadata is confirmed or open items are identified; verify the single root config for full generated projects;
+- title material agrees with confirmed metadata, including declarations in the source preamble;
 - QCT/QWCT abstract and introduction follow `qct-writing-methodology.md`;
 - source manuscript is modular;
 - original source remains untouched unless explicitly requested;
 - figure and bibliography paths resolve;
-- manuscript bibliography uses the existing active `.bib`; source passages remain separate;
+- manuscript bibliography preserves the active databases and keys; source passages remain separate;
 - all manuscript images live under the single `figures/` folder;
 - labels and citation keys are preserved.
 - applicable figures come from the canonical figure packages and have caption,
@@ -396,7 +396,7 @@ Do not run whole-manuscript final English polishing before this gate unless the 
 Exit gate:
 
 - user approves the Chinese scientific content or gives an explicit override;
-- `paper_config.json` metadata has been checked by the author;
+- the author has checked the applicable metadata, including `paper_config.json` where used;
 - unresolved TODOs are either fixed or deliberately carried forward;
 - claims are marked as completed, partial, planned, or speculative.
 - for each applicable figure, the author has reviewed scientific consistency,
@@ -435,7 +435,7 @@ Required checks:
   exception, exports, caption, evidence trace, and final-size QA;
 - check page count and venue constraints if known;
 - check anonymity if double blind;
-- check that `paper_config.json` remains the source for final title, authors, affiliations, and correspondence.
+- confirm final metadata against the approved source and applicable config; compilation alone does not establish venue compliance.
 
 Artifact:
 
@@ -449,7 +449,7 @@ Exit gate:
 - unresolved references are listed or fixed;
 - warnings that affect submission are separated from harmless typography warnings.
 
-## Default Project Tree
+## Default Project Tree for Explicit Full Generation
 
 ```text
 paper_pipeline/
@@ -482,7 +482,7 @@ literature placeholders. Optional literature work creates only needed artifacts.
 - Unknown research context routes to literature-review; an explicit known set
   routes to literature-triage-matrix. A source check alone does not reopen Stage 1; use the return rule in the optional literature lane.
 
-- If the user asks "is this idea a paper?", start at Stage 1 after creating or checking `paper_config.json`.
+- For “is this idea a paper?” or independent `research-logic`, start at Stage 1 without requiring or generating config.
 - If the question is clear but a comparison is missing from the design, start at Stage 2. For an existing result, use the [after-analysis route](#after-analysis).
 - If the experiments exist but code/results are messy, start at Stage 3.
 - If quantitative evidence exists but its integrity, uncertainty, or

@@ -53,7 +53,7 @@ neat-freak：重复维护项目信息与加载一致性
 - 需要把现有机器学习训练代码整理为可复用模板：使用 `training-code-architecture`。
 - 需要寻找、检查或比较外部 Skill：使用 `find-skills`；它读取本机、AI Roasting 目录、skills.sh 与 GitHub，安装候选前必须取得明确授权。
 - 任务暂停、压缩上下文或交给后续会话：使用 `handoff`。
-- 学习陌生概念、符号、公式或论文方法：使用 `logic-chain-tutor`；它无需先生成项目框架。明确请求完整推导时，一次讲完并解释每一步；引导练习则只提示尚缺的一步。判断答案时同时检查结论与理由，不把未展示的推理判错或当作已掌握。
+- 学习陌生概念、符号、公式或论文方法：`logic-chain-tutor` 可独立讲解，无需项目框架或论文流水线。缺原文时可讲一般原理，涉及该文的判断等补充相关片段后再做。明确请求完整推导时，一次讲完并解释每一步；引导练习则只提示尚缺的一步。判断答案时同时检查结论与理由，不把未展示的推理判错或当作已掌握。
 - 设计或改进公开网页：读取 `taste-skill/SKILL.md`，调用名为 `design-taste-frontend`；准备、许可和固定版本见 [来源记录](taste-skill/UPSTREAM.md)。本仓库只保存中央源码，与 `find-skills` 一样不自动全局加载。
 - 解释系统、流程、关系、状态或代码架构，或明确要求一页解释：读取 `archify/SKILL.md`；固定版本、运行边界及许可见 [来源记录](archify/UPSTREAM.md)。不替代论文分类的 `academic-figure-workflow`。
 - 需要检查、发布或同步 Registry 管理的版本：使用 `skill-registry` 工具。
@@ -71,11 +71,11 @@ neat-freak：重复维护项目信息与加载一致性
 - 项目拥有的 fork 不从中央历史发布静默覆盖。
 - Handoff 默认写到系统临时目录，不把敏感信息或完整聊天复制进去。
 - 训练架构只抽取稳定接口；具体数据、损失、形状和领域规则留在项目 Adapter。
-- Find Skills 的网络检索只收集候选和证据；不因发现结果修改本机 Skill、用户级 Codex 配置或本 Hub。
-- Taste 的完整检查需要 Node 22+ 和浏览器；未来运行会产生项目工作文件、截图，并可能下载素材。导入源码不代表批准这些操作；保持用户和项目规范优先。
-- Archify 将来运行可生成 `.archify/`、HTML 和审核回执，部分命令会启动浏览器并检查上游更新；导入不授权这些动作，不自动启用主动解释模式或改写全局规则。
+- Find Skills 区分检索、推荐、项目安装和用户全局安装。未明确安装范围时不默认全局安装。
+- Taste 的纯审核使用现有材料，未见的视觉效果标为未验。实际截图需要授权、Node 22+ 和浏览器；按本次报告定位输出，保留历史。截图不授权改页面。
+- Archify 生成页面、浏览器检查与联网各受实际权限约束。主动模式偏好、拒绝建议和项目授权均不批准修改全局规则。
 
-Humanizer 的原版文件模式会写回文本，使用时必须有对应编辑授权。其标点和措辞偏好不是通用科学标准；保留论文限定、数字、术语和引用，不将润色当作 `paper-audit` 的科学预审。
+Humanizer 仅在明确授权的范围内写回；给路径、征求意见或请求候选只返回建议。其标点和措辞偏好不是通用科学标准；保留论文限定、数字、术语和引用，不将润色当作 `paper-audit` 的科学预审。
 
 ## 验证
 
@@ -92,10 +92,10 @@ python -X utf8 -B ".\50-core-utils\skill-registry\tests\test_skill_registry.py"
 
 ## 来源与许可
 
-[`Humanizer`](https://github.com/blader/humanizer) 由 Siqi Chen（blader）维护，MIT 许可，版本 `3.1.0`，固定提交 `8c307f367c91bd974002f10f2be2965d642c13df`。从用户提供的本地副本选取9个执行、说明、许可及离线校验文件，全部与固定提交比对；本地仅清理 README 两处行尾空格并添加 [来源记录](humanizer/UPSTREAM.md)。保留插件 JSON 供原版校验器读取，不安装插件、全局 Skill 或导入外部论文材料。
+[`Humanizer`](https://github.com/blader/humanizer) 由 Siqi Chen（blader）维护，MIT 许可，版本 `3.1.0`，固定提交 `8c307f367c91bd974002f10f2be2965d642c13df`。从用户提供的本地副本选取9个执行、说明、许可及离线校验文件，全部与固定提交比对；本地清理 README 行尾空格并适配文件写回规则，详见 [来源记录](humanizer/UPSTREAM.md)。保留插件 JSON 供原版校验器读取，不安装插件、全局 Skill 或导入外部论文材料。
 
-[`Archify`](https://github.com/tt-a1i/archify) 是 tt-a1i 维护、源自 Cocoon AI 的图解 Skill，固定提交 `81c6be8d87090670c45d08a8f97f9d29c5af0bec`（v3.2.0）。完整保留单个 `archify/` 目录的206个文件；采用 Apache-2.0，历史 MIT 授权、字体与图标的独立许可继续有效。许可证、NOTICE 和第三方声明均保留，详见 [UPSTREAM.md](archify/UPSTREAM.md)。未导入网站、仓库开发工具或全局集成。
+[`Archify`](https://github.com/tt-a1i/archify) 是 tt-a1i 维护、源自 Cocoon AI 的图解 Skill，固定提交 `81c6be8d87090670c45d08a8f97f9d29c5af0bec`（v3.2.0）。保留单个 `archify/` 目录的206个文件，本地适配持久化授权规则；采用 Apache-2.0，历史 MIT 授权、字体与图标的独立许可继续有效。许可证、NOTICE 和第三方声明均保留，详见 [UPSTREAM.md](archify/UPSTREAM.md)。未导入网站、仓库开发工具或全局集成。
 
-[`Taste Skill`](https://github.com/Leonxlnx/taste-skill) 是 Leonxlnx 的 MIT 许可默认 v2 Skill，固定提交 `f624f37a8c650b9cc550253104925efe4c8de246`。完整导入其单个 Skill 目录，保留原契约与资源；许可证和纳入范围见 [UPSTREAM.md](taste-skill/UPSTREAM.md)。未导入其他风格 Skill、插件或桌面应用。
+[`Taste Skill`](https://github.com/Leonxlnx/taste-skill) 是 Leonxlnx 的 MIT 许可默认 v2 Skill，固定提交 `f624f37a8c650b9cc550253104925efe4c8de246`。完整导入其单个 Skill 目录，本地适配只读审核与截图保护；许可证和纳入范围见 [UPSTREAM.md](taste-skill/UPSTREAM.md)。未导入其他风格 Skill、插件或桌面应用。
 
-本地 `neat-freak` 借鉴了 KKKKhazix 的 [`neat-freak`](https://github.com/KKKKhazix/khazix-skills/blob/main/neat-freak/SKILL.md)（MIT）对知识整理和工作区一致性的思路，并扩展了 `.agents/memory/`、哈希绑定更新和 Codex 启动加载审计。本地 `handoff` 借鉴了 Matt Pocock 的 [`handoff`](https://github.com/mattpocock/skills/tree/main/skills/productivity/handoff)（MIT）关于临时目录、现有证据引用和敏感信息清理的原则。[`find-skills`](https://github.com/airoasting/find-skills) 是 AI ROASTING 的 MIT 许可固定快照（v1.2.1，提交 `55aba1789fe0504734964d98ae1ccd39e2fefea0`），保留其原始执行契约、许可证和来源记录；本地只纳入 Codex 所需的执行与离线回归文件。借鉴不表示原作者对本项目背书，第三方义务继续有效。
+本地 `neat-freak` 借鉴了 KKKKhazix 的 [`neat-freak`](https://github.com/KKKKhazix/khazix-skills/blob/main/neat-freak/SKILL.md)（MIT）对知识整理和工作区一致性的思路，并扩展了 `.agents/memory/`、哈希绑定更新和 Codex 启动加载审计。本地 `handoff` 借鉴了 Matt Pocock 的 [`handoff`](https://github.com/mattpocock/skills/tree/main/skills/productivity/handoff)（MIT）关于临时目录、现有证据引用和敏感信息清理的原则。[`find-skills`](https://github.com/airoasting/find-skills) 是 AI ROASTING 的 MIT 许可固定快照（v1.2.1，提交 `55aba1789fe0504734964d98ae1ccd39e2fefea0`），本地适配安装范围和终端说明，保留许可证和来源记录；本地只纳入 Codex 所需的执行与离线回归文件。借鉴不表示原作者对本项目背书，第三方义务继续有效。

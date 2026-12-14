@@ -16,9 +16,9 @@ This is a central source snapshot, not a global installation, submodule or auto-
 
 保留 `SKILL.md`、`README.md`、`CHANGELOG.md`、`LICENSE`、`agents/openai.yaml`、`scripts/validate-package.py` 和三份插件 JSON。插件 JSON 仅用于保留可核验的包元数据，并满足原版离线校验器；没有运行插件安装、注册或全局发现。
 
-不导入上游 `.github/`、维护用 `AGENTS.md`、Git 元数据或本地论文文件。来源目录保持不变。本地新增本来源记录；README 两处行尾空格被清理以适配 Hub 差异检查，其余导入文件保持原字节，包括完整执行规则。
+不导入上游 `.github/`、维护用 `AGENTS.md`、Git 元数据或本地论文文件。来源目录保持不变。导入时新增本记录并清理 README 两处行尾空格。阶段 C 另对 `SKILL.md` 做本地适配：文件路径、审阅与候选不授权写回，仅在明确范围内修改正文；保留粘贴和嵌入模式及受保护内容。
 
-The nine-file subset preserves the prompt, OpenAI UI metadata, license, release notes and original offline package validator. Three inert plugin JSON files are retained because that validator reads them. No plugin installation is performed. Upstream workflows, issue templates, maintainer instructions and Git metadata are excluded. The only change to imported content is removal of two trailing spaces in README; no behavioral rule is rewritten.
+The nine-file subset preserves the prompt, OpenAI UI metadata, license, release notes and original offline package validator. Three inert plugin JSON files are retained because that validator reads them. No plugin installation is performed. Upstream workflows, issue templates, maintainer instructions and Git metadata are excluded. Besides README whitespace cleanup, the Hub adapts `SKILL.md` to require scoped file-edit authority while retaining paste and embedded responses and preserving meaning, code and metadata.
 
 ## 使用与边界 / Use and authority
 

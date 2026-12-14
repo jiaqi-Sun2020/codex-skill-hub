@@ -5,8 +5,8 @@
 //
 // Exit code 0 = no FAIL findings. Exit code 1 = at least one FAIL (the page is not done).
 // Zero dependencies: drives an installed Chrome/Edge/Chromium. Node 22+.
-import { existsSync, mkdirSync, readFileSync, writeFileSync, statSync, createReadStream, readdirSync, unlinkSync } from 'node:fs';
-import { resolve, join, relative, dirname, extname, sep } from 'node:path';
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, writeFileSync, statSync, lstatSync, createReadStream, readdirSync } from 'node:fs';
+import { resolve, join, relative, dirname, extname, sep, parse } from 'node:path';
 import { createServer } from 'node:http';
 import { Browser, sleep } from './lib/cdp.mjs';
 import { probe, frame } from './lib/probe.mjs';
@@ -15,8 +15,8 @@ import { judge } from './lib/rules.mjs';
 const args = process.argv.slice(2);
 const flag = (name, def) => { const i = args.indexOf('--' + name); if (i === -1) return def; const v = args[i + 1]; args.splice(i, 2); return v; };
 const has = (name) => { const i = args.indexOf('--' + name); if (i === -1) return false; args.splice(i, 1); return true; };
-const outDir = resolve(flag('out', '.taste-skill/inspect'));
-const widths = flag('widths', '1440,768,390').split(',').map(Number).filter(Boolean);
+const requested = flag('out', '.taste-skill/inspect');
+const widths = flag('widths', '1440,768,390')?.split(',').map(Number);
 let allow = flag('allow', '').split(',').filter(Boolean);
 const asJson = has('json');
 const target = args[0];
@@ -24,8 +24,30 @@ if (!target || target === '-h' || target.startsWith('--')) {
   console.error('usage: node inspect.mjs <url | file.html> [--out DIR] [--widths 1440,768,390] [--allow rule,rule] [--json]');
   process.exit(2);
 }
-// Allowances granted by the drawn direction (written by draw.mjs) apply automatically.
-for (const p of ['.taste-skill/direction.json', join(outDir, '..', 'direction.json')]) {
+function stop(message) {
+  console.error(message);
+  process.exit(2);
+}
+if (!requested?.trim() || requested.startsWith('--')) stop('Expected a directory after --out');
+if (!widths || widths.some(w => !Number.isSafeInteger(w) || w <= 0) || new Set(widths).size !== widths.length)
+  stop('Expected distinct positive integer --widths');
+
+// Inspect components before resolve() can hide a link/.. traversal. Local preflight, not a lock.
+function unlinked(path) {
+  const root = parse(path).root;
+  let current = resolve(root || '.');
+  for (const part of path.slice(root.length).split(sep === '/' ? /\// : /[\\/]/)) {
+    if (!part || part === '.') continue;
+    current = resolve(current, part);
+    if (lstatSync(current, { throwIfNoEntry: false })?.isSymbolicLink())
+      throw new Error('Use a path without symlinks or junctions: ' + current);
+  }
+  return current;
+}
+const base = unlinked(requested);
+// Resolve direction against the requested root, never against a per-run subdirectory.
+for (const p of ['.taste-skill/direction.json', join(base, '..', 'direction.json')]) {
+  unlinked(p);
   if (existsSync(p)) { try { allow = [...new Set([...allow, ...(JSON.parse(readFileSync(p, 'utf8')).allow || [])])]; } catch {} break; }
 }
 // A local file is served over http from a throwaway server on 127.0.0.1, so the browser never has to
@@ -33,8 +55,8 @@ for (const p of ['.taste-skill/direction.json', join(outDir, '..', 'direction.js
 // assets, fetch() and module scripts behave as they will when the page is hosted.
 let url = target; let server = null;
 if (!/^https?:\/\//.test(target)) {
-  const file = resolve(target);
-  if (!existsSync(file)) { console.error('No such file: ' + file); process.exit(2); }
+  const file = unlinked(target);
+  if (!existsSync(file) || !statSync(file).isFile()) stop('No such file: ' + file);
   const cwd = resolve('.');
   const root = file.startsWith(cwd + sep) ? cwd : dirname(file);
   const MIME = { '.html': 'text/html; charset=utf-8', '.htm': 'text/html; charset=utf-8', '.css': 'text/css; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.mjs': 'text/javascript; charset=utf-8', '.json': 'application/json', '.svg': 'image/svg+xml', '.png': 'image/png', '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.webp': 'image/webp', '.avif': 'image/avif', '.gif': 'image/gif', '.ico': 'image/x-icon', '.woff': 'font/woff', '.woff2': 'font/woff2', '.ttf': 'font/ttf', '.otf': 'font/otf', '.mp4': 'video/mp4', '.webm': 'video/webm', '.txt': 'text/plain; charset=utf-8', '.xml': 'application/xml', '.webmanifest': 'application/manifest+json' };
@@ -42,7 +64,7 @@ if (!/^https?:\/\//.test(target)) {
     try {
       let f = resolve(join(root, decodeURIComponent(new URL(req.url, 'http://x').pathname)));
       if (f !== root && !f.startsWith(root + sep)) { res.writeHead(403); return res.end(); }
-      if (statSync(f).isDirectory()) f = join(f, 'index.html');
+      if (statSync(unlinked(f)).isDirectory()) f = unlinked(join(f, 'index.html'));
       res.writeHead(200, { 'content-type': MIME[extname(f).toLowerCase()] || 'application/octet-stream', 'content-length': statSync(f).size, 'cache-control': 'no-store' });
       createReadStream(f).pipe(res);
     } catch { res.writeHead(404); res.end('not found'); }
@@ -53,12 +75,11 @@ if (!/^https?:\/\//.test(target)) {
 const HEIGHT = { 1440: 900, 1280: 800, 1024: 768, 768: 1024, 390: 844, 375: 812 };
 const name = (w) => (w >= 1100 ? 'desktop' : w >= 600 ? 'tablet' : 'mobile');
 
-mkdirSync(outDir, { recursive: true });
-// Screenshots from an earlier run would sit beside the new ones when the page got shorter.
-for (const f of readdirSync(outDir)) if (/^(desktop|tablet|mobile)-(fold|page-\d+)\.jpg$/.test(f)) unlinkSync(join(outDir, f));
-const browser = await Browser.launch();
-const helper = await browser.newPage({ width: 1600, height: 1000 });
 const report = { url: server ? target : url, at: new Date().toISOString(), allow, viewports: [], findings: [], images: [] };
+let browser, helper, outDir;
+function create(path, data) {
+  writeFileSync(unlinked(path), data, { flag: 'wx' });
+}
 
 const MOTION_MIN = 8, MOTION_GOOD = 16; // distinct moving elements over load + one scroll through the page
 // Runs in the page before any of its own scripts: counts the distinct elements that actually move while
@@ -84,24 +105,31 @@ async function sheet(frames, cols, cellW, cellH, path) {
     document.body.innerHTML = a.frames.map((s) => `<img src="data:image/jpeg;base64,${s}" style="width:${a.cellW}px;height:${a.cellH}px;display:block;outline:1px solid #888">`).join('');
     return Promise.all([...document.images].map((i) => i.decode().catch(() => {})));
   }, { frames, cols, cellW, cellH });
-  await helper.screenshot({ path, quality: 76 });
+  create(path, Buffer.from(await helper.screenshot({ quality: 76 }), 'base64'));
 }
 
 try {
+  browser = await Browser.launch();
+  helper = await browser.newPage({ width: 1600, height: 1000 });
+  mkdirSync(unlinked(base), { recursive: true });
+  outDir = readdirSync(base).length ? mkdtempSync(join(base, 'run-')) : base;
+  report.reportPath = join(outDir, 'report.json');
   for (const w of widths) {
     const h = HEIGHT[w] || Math.round(w * 0.625);
     const label = name(w);
+    const stem = report.images.some(im => im.viewport === label) ? label + '-' + w : label;
     const page = await browser.newPage({ width: w, height: h, dsf: 1, mobile: w < 600 });
     await page.send('Page.addScriptToEvaluateOnNewDocument', { source: MOTION_RECORDER }).catch(() => {});
     const how = await page.goto(url, { timeoutMs: 30000, settleMs: 600 });
     await page.eval('document.fonts.ready.then(() => true)').catch(() => {});
     await sleep(1400); // let the load choreography finish before judging the first screen
-    const fold = join(outDir, `${label}-fold.jpg`);
-    await page.screenshot({ path: fold, quality: 82 });
+    const fold = join(outDir, `${stem}-fold.jpg`);
+    const first = await page.screenshot({ quality: 82 });
+    create(fold, Buffer.from(first, 'base64'));
     const metrics = await page.eval(probe);
 
     // walk the page one screen at a time so scroll reveals fire, photographing each screen
-    const frames = [readFileSync(fold).toString('base64')];
+    const frames = [first];
     const frameChecks = [await page.eval(frame).catch(() => null)];
     const screens = Math.min(11, Math.max(0, Math.ceil(metrics.page.height / h) - 1));
     for (let i = 1; i <= screens; i++) {
@@ -125,7 +153,7 @@ try {
     const perSheet = w >= 1100 ? 4 : w >= 600 ? 6 : 8;
     const sheets = [];
     for (let i = 0; i < frames.length; i += perSheet) {
-      const p = join(outDir, `${label}-page-${String(i / perSheet + 1).padStart(2, '0')}.jpg`);
+      const p = join(outDir, `${stem}-page-${String(i / perSheet + 1).padStart(2, '0')}.jpg`);
       await sheet(frames.slice(i, i + perSheet), cols, cellW, cellH, p);
       sheets.push(p);
     }
@@ -156,7 +184,7 @@ try {
     await page.close();
   }
 } finally {
-  await browser.close();
+  await browser?.close();
   if (server) server.close();
 }
 
@@ -168,7 +196,7 @@ for (const f of report.findings) {
   merged.push(f);
 }
 report.findings = merged;
-writeFileSync(join(outDir, 'report.json'), JSON.stringify(report, null, 1));
+create(report.reportPath, JSON.stringify(report, null, 1));
 
 if (asJson) { console.log(JSON.stringify(report, null, 1)); process.exit(merged.some((f) => f.level === 'FAIL') ? 1 : 0); }
 

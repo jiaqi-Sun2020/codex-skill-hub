@@ -13,6 +13,8 @@
 
 ### 一次性项目接入
 
+`research-project-pipeline` 的命令需要配套组件：即使只做 `plan`，也要能定位 Generator 检查脚本和 Governance 清点脚本。缺少时只能梳理已有材料，不能声称已生成接入计划。验证加载情况还需要 `neat-freak`；缺失时该项未验。
+
 ```text
 项目目录
   ↓
@@ -37,6 +39,10 @@ Agent 框架时不重新生成。接入通过只说明接入合同满足，不�
 **沿用本项目的做法。** 首次接入时，从本项目的现行规则或运行手册出发，追踪一个已被验收的同类任务：从哪个入口启动、产物放在哪里、哪个工具或人实际接收。把这条路径列在预览里；没有先例就注明未知，两条路径冲突就请负责人裁决。不能仅凭目录名推断架构，也不照搬其他项目的布局。
 
 ### 接入后的重复研究管理
+
+只问结果含义时，可直接解释来源、版本和适用范围相符的现有分析，缺证处保留未知。项目规则允许时，明确授权的日常进展可直接追加到唯一安全的已有随记区，不必建注册表或 RQ；目标不明或未获授权时只在聊天中给出候选。
+
+下图是**正式决策**路径。证据准入、主张判断或治理变更需要 Governance 验证，缺少必需组件或记录时暂停相应决定。
 
 ```text
 research-management-pipeline
@@ -261,7 +267,7 @@ python -X utf8 -B $pipeline verify $projectRoot
 `bootstrap-agents --apply`。若项目已有唯一安全文档包，只缺 Bootstrap，则使用
 哈希绑定的 `bootstrap-only` 预览和应用，不改写知识文件。
 
-接入后的重复管理通过 `research-management-pipeline` 读取 Governance 结果并
+正式决策时，`research-management-pipeline` 读取 Governance 结果并
 返回一个最小下一动作。日常文档和长期知识更新交给 `neat-freak`；提交前审计与
 `handoff` 分开调用，任何 PASS 都不会自动 commit、push 或发布。
 

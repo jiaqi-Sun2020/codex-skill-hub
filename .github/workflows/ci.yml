@@ -17,6 +17,29 @@ jobs:
   core-windows:
     name: Core / Windows
     runs-on: windows-latest
+    # Shared by the two test jobs. Hash the checkout as found (including dirty
+    # tracked files); compare status as well, including new untracked paths.
+    env: &worktree_guard
+      WORKTREE_SNAPSHOT: |
+        import hashlib, os, stat, subprocess
+        from pathlib import Path
+        def git(*args):
+            return subprocess.check_output(['git', '--no-optional-locks', *args])
+        digest = hashlib.sha256(git('status', '--porcelain=v1', '--untracked-files=all', '-z'))
+        for entry in git('ls-files', '--stage', '-z').split(b'\0'):
+            if not entry:
+                continue
+            digest.update(entry + b'\0')
+            path = Path(os.fsdecode(entry.split(b'\t', 1)[1]))
+            try:
+                mode = path.lstat().st_mode
+            except FileNotFoundError:
+                digest.update(b'missing')
+                continue
+            if stat.S_ISREG(mode):
+                with path.open('rb') as source:
+                    digest.update(hashlib.file_digest(source, 'sha256').digest())
+        print(digest.hexdigest())
     steps:
       - name: Check out repository
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -38,7 +61,8 @@ jobs:
           $repoRoot = (Get-Location).Path
           $externalCwd = Join-Path ([System.IO.Path]::GetTempPath()) ("skill-hub-tests-" + [guid]::NewGuid().ToString('N'))
           New-Item -ItemType Directory -Path $externalCwd | Out-Null
-          $beforeStatus = (& git -C $repoRoot status --porcelain=v1 --untracked-files=all) -join "`n"
+          $before = python -I -X utf8 -B -c $env:WORKTREE_SNAPSHOT
+          if ($LASTEXITCODE -ne 0 -or -not $before) { throw 'Worktree snapshot failed' }
           $env:PYTHONPATH = ''
           $env:PYTHONNOUSERSITE = '1'
           $env:PYTHONHASHSEED = '0'
@@ -74,8 +98,8 @@ jobs:
           } finally {
             Pop-Location
           }
-          $afterStatus = (& git -C $repoRoot status --porcelain=v1 --untracked-files=all) -join "`n"
-          if ($afterStatus -ne $beforeStatus) { throw 'Unit suites changed the repository worktree' }
+          $after = python -I -X utf8 -B -c $env:WORKTREE_SNAPSHOT
+          if ($LASTEXITCODE -ne 0 -or $after -ne $before) { throw 'Worktree snapshot failed or repository changed' }
           if ($failedSuites.Count -gt 0) {
             Write-Host "Failed unit suites: $($failedSuites -join ', ')"
             exit 1
@@ -87,6 +111,8 @@ jobs:
         shell: pwsh
         run: |
           $ErrorActionPreference = 'Stop'
+          $before = python -I -X utf8 -B -c $env:WORKTREE_SNAPSHOT
+          if ($LASTEXITCODE -ne 0 -or -not $before) { throw 'Worktree snapshot failed' }
           $tests = Get-ChildItem '.\50-core-utils\skill-registry\sources\reader-learner\tests' -Filter 'test_*.py' | Sort-Object Name
           if ($tests.Count -eq 0) { throw 'Reader-Learner discovery returned zero scripts' }
           $failedTests = @()
@@ -94,6 +120,8 @@ jobs:
             python -X utf8 -B $test.FullName
             if ($LASTEXITCODE -ne 0) { $failedTests += $test.Name }
           }
+          $after = python -I -X utf8 -B -c $env:WORKTREE_SNAPSHOT
+          if ($LASTEXITCODE -ne 0 -or $after -ne $before) { throw 'Worktree snapshot failed or repository changed' }
           if ($failedTests.Count -gt 0) {
             Write-Host "Failed Reader-Learner tests: $($failedTests -join ', ')"
             exit 1
@@ -104,11 +132,15 @@ jobs:
         continue-on-error: true
         shell: pwsh
         run: |
+          $before = python -I -X utf8 -B -c $env:WORKTREE_SNAPSHOT
+          if ($LASTEXITCODE -ne 0 -or -not $before) { throw 'Worktree snapshot failed' }
           $failedChecks = @()
           python -X utf8 -B '.\50-core-utils\skill-registry\tools\skill_registry.py' registry-check --registry '.\50-core-utils\skill-registry'
           if ($LASTEXITCODE -ne 0) { $failedChecks += 'skill-registry' }
           python -X utf8 -B '.\50-core-utils\neat-freak\scripts\manage_project_knowledge.py' '.' audit
           if ($LASTEXITCODE -ne 0) { $failedChecks += 'neat-freak' }
+          $after = python -I -X utf8 -B -c $env:WORKTREE_SNAPSHOT
+          if ($LASTEXITCODE -ne 0 -or $after -ne $before) { throw 'Worktree snapshot failed or repository changed' }
           if ($failedChecks.Count -gt 0) {
             Write-Host "Failed validation checks: $($failedChecks -join ', ')"
             exit 1
@@ -123,37 +155,14 @@ jobs:
         run: |
           $ErrorActionPreference = 'Stop'
 
-          $categories = @('10-paper-build', '20-project-build', '30-papertrace', '40-skill-registry', '50-core-utils', '60-visual-computing', '98-inbox', '99-archive')
-          foreach ($category in $categories) {
-            foreach ($name in @('README.md', 'README.en.md')) {
-              $path = Join-Path $category $name
-              if (-not (Test-Path -LiteralPath $path -PathType Leaf)) { throw "Missing category README: $path" }
-            }
-          }
-
-          $active = @()
-          foreach ($group in @('workflow-tools', 'research-cycle', 'figures-and-reports', 'manuscript-review')) {
-            $active += Get-ChildItem -LiteralPath (Join-Path '10-paper-build' $group) -Directory -ErrorAction Stop | Where-Object { Test-Path -LiteralPath (Join-Path $_.FullName 'SKILL.md') -PathType Leaf }
-          }
-          if ($active.Count -ne 13) { throw "Expected 13 grouped paper Skills, found $($active.Count)" }
-          foreach ($category in @('20-project-build', '60-visual-computing')) {
-            $active += Get-ChildItem $category -Directory | Where-Object { Test-Path -LiteralPath (Join-Path $_.FullName 'SKILL.md') }
-          }
-          $active += Get-ChildItem '50-core-utils' -Directory | Where-Object {
-            $_.Name -ne 'skill-registry' -and (Test-Path -LiteralPath (Join-Path $_.FullName 'SKILL.md'))
-          }
-          if ($active.Count -ne 37) { throw "Expected 37 active Skills, found $($active.Count)" }
-
-          $rootReadmes = (Get-Content -Raw 'README.md') + "`n" + (Get-Content -Raw 'README.en.md')
-          foreach ($skill in $active) {
-            $skillDocument = Get-Content -Raw (Join-Path $skill.FullName 'SKILL.md')
-            $nameMatch = [regex]::Match($skillDocument, '(?m)^name:\s*([^\s]+)\s*$')
-            if (-not $nameMatch.Success) { throw "Skill has no frontmatter name: $($skill.FullName)" }
-            $skillName = $nameMatch.Groups[1].Value
-            if ($rootReadmes -notmatch [regex]::Escape("``$skillName``")) {
-              throw "Root READMEs do not index active Skill: $skillName"
-            }
-          }
+          $before = python -I -X utf8 -B -c $env:WORKTREE_SNAPSHOT
+          if ($LASTEXITCODE -ne 0 -or -not $before) { throw 'Worktree snapshot failed' }
+          # Run the same discovery, per-language index and local-link checks as unittest.
+          python -X utf8 -B '10-paper-build/workflow-tools/latex-paper-build-skill/tests/test_paper_audit_integration.py' RepositoryNavigationTests
+          $navigationExit = $LASTEXITCODE
+          $after = python -I -X utf8 -B -c $env:WORKTREE_SNAPSHOT
+          if ($LASTEXITCODE -ne 0 -or $after -ne $before) { throw 'Worktree snapshot failed or repository changed' }
+          if ($navigationExit -ne 0) { throw 'Repository navigation checks failed' }
 
           foreach ($path in @('98-inbox/README.md', '98-inbox/README.en.md', '99-archive/README.md', '99-archive/README.en.md')) {
             git ls-files --error-unmatch -- $path | Out-Null
@@ -162,25 +171,6 @@ jobs:
 
           $navigation = Get-Content -Raw '30-papertrace/README.md', '30-papertrace/README.en.md', '40-skill-registry/README.md', '40-skill-registry/README.en.md'
           if (($navigation -join "`n") -match '(?i)[a-z]:\\') { throw 'Navigation READMEs expose a machine-local absolute path' }
-
-          $readmes = @('README.md', 'README.en.md')
-          foreach ($category in $categories) {
-            $readmes += Join-Path $category 'README.md'
-            $readmes += Join-Path $category 'README.en.md'
-          }
-          $linkPattern = '\[[^\]]+\]\(([^)]+)\)'
-          foreach ($readme in $readmes) {
-            $base = Split-Path -Parent $readme
-            if (-not $base) { $base = '.' }
-            foreach ($match in [regex]::Matches((Get-Content -Raw $readme), $linkPattern)) {
-              $target = $match.Groups[1].Value.Trim().Trim('<', '>')
-              if ($target -match '^(?i:https?://|mailto:|#)') { continue }
-              $target = ($target -split '#', 2)[0]
-              if (-not $target) { continue }
-              $resolved = Join-Path $base ([uri]::UnescapeDataString($target))
-              if (-not (Test-Path -LiteralPath $resolved)) { throw "Broken README link: $readme -> $target" }
-            }
-          }
 
           if ($env:GITHUB_EVENT_NAME -eq 'pull_request' -and $env:GITHUB_BASE_REF) {
             git diff --check "origin/$env:GITHUB_BASE_REF...HEAD"
@@ -205,7 +195,8 @@ jobs:
           $repoRoot = (Get-Location).Path
           $externalCwd = Join-Path ([System.IO.Path]::GetTempPath()) ("skill-hub-python312-" + [guid]::NewGuid().ToString('N'))
           New-Item -ItemType Directory -Path $externalCwd | Out-Null
-          $beforeStatus = (& git -C $repoRoot status --porcelain=v1 --untracked-files=all) -join "`n"
+          $before = python -I -X utf8 -B -c $env:WORKTREE_SNAPSHOT
+          if ($LASTEXITCODE -ne 0 -or -not $before) { throw 'Worktree snapshot failed' }
           $env:PYTHONPATH = ''
           $env:PYTHONNOUSERSITE = '1'
           $env:PYTHONHASHSEED = '0'
@@ -228,8 +219,8 @@ jobs:
           } finally {
             Pop-Location
           }
-          $afterStatus = (& git -C $repoRoot status --porcelain=v1 --untracked-files=all) -join "`n"
-          if ($afterStatus -ne $beforeStatus) { throw 'Python 3.12 file-safety suites changed the repository worktree' }
+          $after = python -I -X utf8 -B -c $env:WORKTREE_SNAPSHOT
+          if ($LASTEXITCODE -ne 0 -or $after -ne $before) { throw 'Worktree snapshot failed or repository changed' }
           if ($failedSuites.Count -gt 0) {
             Write-Host "Failed Python 3.12 file-safety suites: $($failedSuites -join ', ')"
             exit 1
@@ -264,6 +255,7 @@ jobs:
   compatibility-linux:
     name: Compatibility / Linux (informational)
     runs-on: ubuntu-latest
+    env: *worktree_guard
     continue-on-error: true
     steps:
       - name: Check out repository
@@ -283,7 +275,8 @@ jobs:
           $repoRoot = (Get-Location).Path
           $externalCwd = Join-Path ([System.IO.Path]::GetTempPath()) ("skill-hub-linux-tests-" + [guid]::NewGuid().ToString('N'))
           New-Item -ItemType Directory -Path $externalCwd | Out-Null
-          $beforeStatus = (& git -C $repoRoot status --porcelain=v1 --untracked-files=all) -join "`n"
+          $before = python -I -X utf8 -B -c $env:WORKTREE_SNAPSHOT
+          if ($LASTEXITCODE -ne 0 -or -not $before) { throw 'Worktree snapshot failed' }
           $env:PYTHONPATH = ''
           $env:PYTHONNOUSERSITE = '1'
           $env:PYTHONHASHSEED = '0'
@@ -321,8 +314,8 @@ jobs:
           } finally {
             Pop-Location
           }
-          $afterStatus = (& git -C $repoRoot status --porcelain=v1 --untracked-files=all) -join "`n"
-          if ($afterStatus -ne $beforeStatus) { throw 'Compatibility suites changed the repository worktree' }
+          $after = python -I -X utf8 -B -c $env:WORKTREE_SNAPSHOT
+          if ($LASTEXITCODE -ne 0 -or $after -ne $before) { throw 'Worktree snapshot failed or repository changed' }
           if ($failedSuites.Count -gt 0) {
             Write-Host "Failed compatibility suites: $($failedSuites -join ', ')"
             exit 1

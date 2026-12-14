@@ -254,6 +254,23 @@
   Beginner teaching follows the actual input-to-output operation and distinguishes
   selection from the conclusions its observations support.
 
+- 2026-12-14: Governance requires admitted evidence, well-formed non-circular
+  decision references and unambiguous current identities; state axes remain separate. Amendment impact
+  follows current transitive dependencies without rewriting history. See the
+  Governance traceability reference and validator.
+- 2026-12-14: Paper generation uses one consistent effective configuration,
+  defaults to neutral `article`, and preserves imported front matter, figure
+  identity and declared bibliography order. Conflicts stop before writing;
+  `--force` does not grant authority over existing manuscripts.
+- 2026-12-14: Management selects the shortest applicable diary, tracked-question
+  or formal-governance route. Simple notes do not require registry setup. Log
+  appends preserve Markdown structure and stable question identity; unsafe exact
+  text stays in chat. Current applicable analysis is reused with its scope.
+- 2026-12-14: External Skill provenance distinguishes fixed upstream bases from
+  local authority and output-safety adaptations. CI reuses the existing navigation
+  tests and guards worktree content, retaining separate Windows, Linux and secret
+  scan results. Category README pairs remain maps rather than execution contracts.
+
 ## Open Questions
 
 - Should central utilities later be registered once at user scope for automatic

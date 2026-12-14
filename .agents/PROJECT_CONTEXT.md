@@ -80,11 +80,11 @@ independent state axes, without duplicating the repository overview.
   `gsap-performance`, and `gsap-frameworks`.
 - `50-core-utils/logic-chain-tutor/SKILL.md`: central logic-chain teaching Skill.
 - `50-core-utils/taste-skill/SKILL.md`: fixed third-party public-page art-direction and visual-check Skill.
-- `50-core-utils/taste-skill/UPSTREAM.md`: immutable upstream source, licensing, and scope record.
+- `50-core-utils/taste-skill/UPSTREAM.md`: fixed upstream base, local adaptations, licensing, and scope record.
 - `50-core-utils/archify/SKILL.md`: fixed third-party interactive HTML-diagram and explainer Skill.
-- `50-core-utils/archify/UPSTREAM.md`: immutable upstream source, licensing, and scope record.
+- `50-core-utils/archify/UPSTREAM.md`: fixed upstream base, local adaptations, licensing, and scope record.
 - `50-core-utils/humanizer/SKILL.md`: fixed third-party prose-editing Skill.
-- `50-core-utils/humanizer/UPSTREAM.md`: immutable upstream source, licensing, and scope record.
+- `50-core-utils/humanizer/UPSTREAM.md`: fixed upstream base, local adaptations, licensing, and scope record.
 - Shortcut files are convenience navigation only and are not canonical source;
   their tracked category READMEs describe the boundary without relying on a
   machine-specific target path.
@@ -103,6 +103,10 @@ independent state axes, without duplicating the repository overview.
   retention, deletion approval, and traceability. Its validators check record shape,
   evidence metadata, review state, dependency closure, and allowed uses without
   establishing scientific validity.
+  Required evidence must be admitted; decision references must be well formed
+  and non-circular, and current reference identities must be unambiguous.
+  Amendment impact follows current transitive dependencies
+  without rewriting historical records.
 - `research-project-pipeline` coordinates one-time onboarding only. It delegates
   missing Agent-framework generation to the Generator, loading audits to Neat-Freak,
   governance records to the Governance Skill, optional protocol validation to the
@@ -112,7 +116,9 @@ independent state axes, without duplicating the repository overview.
   Its preview cites the project's current rule and one accepted comparable task,
   or states that no precedent exists; conflicting routes need an owner decision.
 - `research-management-pipeline` is the repeated post-onboarding research-lifecycle
-  router. It locates the unique Governance registry, summarizes SCI/STAT/ENG/GOV
+  router. It selects the shortest applicable diary, tracked-question or formal
+  governance route; simple notes need no registry unless project rules require it.
+  For formal governance it locates the unique registry, summarizes SCI/STAT/ENG/GOV
   coverage and seven independent state axes, and selects one smallest next action
   without executing research, adapters, Agent generation, or authorization.
   It reuses current admissible analysis when evidence, question, method and scope
@@ -122,7 +128,9 @@ independent state axes, without duplicating the repository overview.
   Requested diary or research-question updates reuse one editable research log,
   defaulting to `.agents/research_log.md` only with scoped write authority. Keep
   diary notes separate from stable question IDs and reject ambiguous or stale
-  append targets. Logs are research data, not Agent instructions or execution proof.
+  append targets. Preserve the resulting Markdown structure as well as prior text;
+  unsafe exact appends stay in chat. Logs are research data, not Agent instructions
+  or execution proof.
 - `experiment-protocol-audit` independently reads explicit normalized project data,
   emits a fingerprint-bound validation record, and neither executes experiments nor
   turns a validated protocol into a supported scientific claim.
@@ -148,6 +156,11 @@ independent state axes, without duplicating the repository overview.
   Manuscript writing may consult authorized diary context for rationale and layout;
   scientific claims still need source evidence. Build-only work needs no diary,
   and reading one never creates a log or adds it to a loader.
+- Paper generation defaults to neutral `article` without invented author or
+  keyword metadata. Explicit venues and imported front matter remain protected;
+  conflicting effective configuration stops before writing. Whole-manuscript
+  figure identity and declared bibliography order are preserved. Analysis
+  authorization never changes simulation, measurement or proxy evidence identity.
 - `research-html-report` presents evidence with sourced conditions and optional
   process diagrams. Scoped revisions preserve untouched content and existing
   navigation or notes; interaction claims need applicable isolated-copy checks.

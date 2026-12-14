@@ -29,6 +29,245 @@ def load(name, path):
     return module
 
 
+class ManuscriptImportTests(unittest.TestCase):
+    def setUp(self):
+        work = tempfile.TemporaryDirectory()
+        self.addCleanup(work.cleanup)
+        self.root = Path(work.name)
+        self.project = self.root / "workspace"
+        self.source = self.root / "source.tex"
+        self.cfg = self.root / "input.json"
+        self.manuscript = self.project / "05_manuscript_zh"
+        self.head = "\\documentclass{article}\n\\newcommand{\\Val}{42}\n\\begin{document}\n"
+        self.front = ("\\title{Test}\\author{Owner}\\affiliation{Lab}\n"
+                      "\\begin{abstract}Original\\end{abstract}\\maketitle\n")
+        self.body = "\\section{Data}\\label{a} $\\Val$ \\ref{a} \\cite{x,y,z}\n"
+        for name, key in zip(("one", "two", "three"), "xyz"):
+            (self.root / (name + ".bib")).write_bytes(("@book{" + key + ",title={X}}\r\n").encode())
+
+    def invoke(self, *flags, tail=None, split=False, error=None):
+        if tail is not None:
+            self.source.write_text(self.head + self.front + self.body + tail + "\n\\end{document}")
+        cmd = ([PIPELINE / "scripts/scaffold_latex_paper.py", "--out", self.project,
+                "--source", self.source] if split else
+               [PIPELINE / "scripts/create_paper_pipeline.py", "--project", self.project,
+                "--title", "Test"] + (["--latex-source", self.source] if tail is not None else []))
+        def snapshot():
+            return {p: p.read_bytes() if p.is_file() else None
+                    for p in [self.project, *self.project.rglob("*")] if p.exists()}
+        before = snapshot()
+        result = subprocess.run([sys.executable, "-X", "utf8", "-B", *cmd, *flags],
+                                capture_output=True, encoding="utf-8", cwd=self.root)
+        self.assertEqual(result.returncode, 1 if error else 0, result.stderr)
+        if error:
+            self.assertIn(error.lower(), result.stderr.lower())
+            self.assertEqual(snapshot(), before)
+
+    def test_ordered_sources_and_original_tex(self):
+        self.invoke(tail="% \\bibliography{ignored}\n\\bibliographystyle{plain}\n"
+                         "\\bibliography {one,two,three}")
+        final = "\n".join(p.read_text() for p in self.manuscript.rglob("*.tex"))
+        for chunk in (self.head.splitlines()[1], self.front.strip(), self.body.strip(),
+                      r"\bibliography {references/one,references/two,references/three}"):
+            self.assertIn(chunk, final)
+        for name in ("one.bib", "two.bib", "three.bib"):
+            self.assertEqual((self.root / name).read_bytes(),
+                             (self.manuscript / "references" / name).read_bytes())
+
+    def test_bibliography_conflicts_stop_before_writing(self):
+        (self.root / "other").mkdir()
+        (self.root / "other/one.bib").write_text("@article{u,}")
+        (self.root / "extra.bib").write_text("@article(x, title={B})")
+        for split in (False, True):
+            for names, error in (("one,absent,three", "absent"), ("one,extra", "duplicate"),
+                                 ("one,other/one", "collision"), (r"\list", "manual")):
+                with self.subTest(names=names, split=split):
+                    self.invoke("--force", split=split, tail=r"\bibliography{" + names + "}", error=error)
+            self.invoke("--bib", self.root / "one.bib", split=split,
+                        tail=r"\bibliography{one,two}", error="--bib")
+            for tail in (r"\bibliography{one}\bibliography{two}", r"\addbibresource{one.bib}"):
+                self.invoke(split=split, tail=tail, error="manual")
+
+    def test_no_nearby_substitution_or_implicit_database(self):
+        sub = self.root / "draft"
+        sub.mkdir()
+        self.source = sub / "local.tex"
+        (sub / "unrelated.bib").write_bytes(b"unused")
+        self.invoke(tail=r"\bibliography{absent}", error="absent")
+        self.invoke(tail=r"% \bibliography{absent}")
+        self.assertFalse(list(self.project.rglob("*.bib")))
+        self.assertNotIn(r"\bibliography{", (self.manuscript / "backmatter.tex").read_text())
+
+    def test_explicit_external_single_database(self):
+        sub = self.root / "draft"
+        sub.mkdir()
+        self.source = sub / "local.tex"
+        self.invoke("--bib", self.root / "one.bib", split=True, tail=r"\bibliography{mapped}")
+        self.assertIn(r"\bibliography{references/one}", (self.project / "backmatter.tex").read_text())
+
+    def test_single_database_duplicate_keys_including_explicit_mapping(self):
+        db = self.root / "one.bib"
+        db.write_bytes(b"@article{xx,title={First}}\n@book(xx,title={Second})\n")
+        for split in (False, True):
+            for flags in ((), ("--bib", db)):
+                with self.subTest(split=split, explicit=bool(flags)):
+                    self.project = self.root / f"dup-{split}-{bool(flags)}"
+                    self.invoke(*flags, split=split, tail=r"\bibliography{one}", error="duplicate")
+
+    def test_single_database_ignores_comments_and_non_entries(self):
+        db = self.root / "one.bib"
+        content = (b"% @article{x,title={Inactive}}\n@comment{\n@book{x,title={Old}}\n}\n"
+                   b'@string{pub = "Example"}\n@preamble{"Text"}\n'
+                   b"@book{x,title={First}}\n@book(y,title={Second})\n@book{z,title={Third}}\n")
+        db.write_bytes(content)
+        self.invoke(tail=r"\bibliography{one}")
+        self.assertEqual((self.manuscript / "references/one.bib").read_bytes(), content)
+
+    def test_configuration_conflicts_and_byte_preservation(self):
+        self.project.mkdir()
+        dst = self.project / "paper_config.json"
+        original = b'\xef\xbb\xbf{ "venue":"PRL", "title":"Test" }\r\n'
+        dst.write_bytes(original)
+        for config, error in (({"title": "New"}, "title"), ({"title": "Test", "venue": "PRA"}, "venue")):
+            self.cfg.write_text(json.dumps(config))
+            self.invoke("--paper-config", self.cfg, "--force", error=error)
+        self.cfg.write_text('{"title":"Test","venue":"PRL"}')
+        self.invoke("--paper-config", self.cfg, "--force")
+        self.assertEqual(dst.read_bytes(), original)
+        self.assertIn("aps,prl,", (self.manuscript / "preamble.tex").read_text())
+        self.cfg.write_text('{"title":"Test"}')
+        self.invoke("--paper-config", self.cfg, "--force")
+        self.assertEqual(dst.read_bytes(), original)
+        self.assertIn("aps,prl,", (self.manuscript / "preamble.tex").read_text())
+
+    def test_title_author_and_abstract_disagreement(self):
+        for config, field in (({"title": "Another"}, "title"), ({"authors": [{"name": "Other"}]}, "author"),
+                              ({"abstract": "Replacement"}, "abstract")):
+            self.cfg.write_text(json.dumps(config))
+            self.invoke("--paper-config", self.cfg, tail="", error=field)
+        self.front = r"\title{Different}\maketitle"
+        self.invoke(tail="", error="title")
+
+    def test_partial_workspace_date_and_reimport_guards(self):
+        self.front += "\\date{2022}\n"
+        self.cfg.write_text('{"date":"2019"}')
+        self.invoke("--paper-config", self.cfg, tail="", error="date")
+        self.manuscript.mkdir(parents=True)
+        (self.manuscript / "frontmatter.tex").write_bytes(b"\\title{Old}")
+        self.invoke(error="title")
+        self.invoke("--force", error="frontmatter.tex")
+        self.invoke("--force", tail="", error="frontmatter.tex")
+        self.project = self.root / "imported"
+        self.invoke(tail="")
+        self.invoke("--force", error="import")
+
+    def test_regular_template_force_refresh_and_unchanged_rerun(self):
+        self.cfg.write_text('{"authors":[{"name":"Owner","affiliations":["Lab"]}]}')
+        self.invoke("--paper-config", self.cfg)
+        front = self.manuscript / "frontmatter.tex"
+        original = front.read_bytes()
+        self.assertIn(b"Owner", original)
+        (self.project / "pipeline_context.md").write_text("manual notes")
+        self.invoke()
+        self.assertEqual((self.project / "pipeline_context.md").read_text(), "manual notes")
+        self.invoke("--force")
+        self.assertEqual(front.read_bytes(), original)
+        self.assertIn("Title: Test", (self.project / "pipeline_context.md").read_text(encoding="utf-8"))
+
+    def test_force_never_discards_edits_in_configured_draft(self):
+        self.invoke()
+        self.assertTrue((self.project / "paper_config.json").is_file())
+        # This earlier output would change if the writer started before checking the manuscript.
+        (self.project / "pipeline_context.md").write_bytes(b"manual notes")
+        for name, edit in (
+            ("frontmatter.tex", b"\\title{Changed}"),
+            ("frontmatter.tex", b"\\author{Real Author}"),
+            ("frontmatter.tex", b"\\begin{abstract}Results\\end{abstract}"),
+            ("preamble.tex", b"\\newcommand{\\MyMacro}{42}"),
+            ("sections/01_body.tex", b"% TODO\nUser result: 42."),
+            ("backmatter.tex", b"\\bibliography{user}"),
+            ("main.tex", b"\\input{custom}"),
+        ):
+            with self.subTest(name=name, edit=edit):
+                target = self.manuscript / name
+                original = target.read_bytes()
+                target.write_bytes(original + edit + b"\r\n")
+                self.invoke("--force", error=target.name)
+                target.write_bytes(original)
+
+    def test_reimport_preserves_user_edits_in_both_entrypoints(self):
+        for split in (False, True):
+            with self.subTest(split=split):
+                self.project = self.root / ("split" if split else "full")
+                out = self.project if split else self.project / "05_manuscript_zh"
+                tail = r"\bibliography{one,two,three}"
+                self.invoke(split=split, tail=tail)
+                self.invoke("--force", split=split, tail=tail)
+                body, = (out / "sections").glob("*.tex")
+                for target in (body, out / "references/one.bib"):
+                    original = target.read_bytes()
+                    target.write_bytes(original + b"% Author addition.\n")
+                    self.invoke("--force", split=split, tail=tail, error=target.name)
+                    target.write_bytes(original)
+
+    def test_force_without_template_does_not_reset_authored_body(self):
+        self.invoke()
+        body = self.manuscript / "sections/01_body.tex"
+        content = b"Written by the author.\r\n"
+        body.write_bytes(content)
+        self.invoke("--no-template", "--force")
+        self.assertEqual(body.read_bytes(), content)
+
+    def test_revtex_venue_conflicts_with_spacing_and_comments(self):
+        self.cfg.write_text('{"venue":"PRL"}')
+        for index, declaration in enumerate((
+            r"\documentclass [aps,pra]{revtex4-2}",
+            r"\documentclass[aps,pra] {revtex4-2}",
+            "\\documentclass\n[aps,pra]\n{revtex4-2}",
+            "\\documentclass[\n aps,\n pra,\n reprint\n]{revtex4-2}",
+            "\\documentclass\t[aps,% comment\npra]{revtex4-2}",
+            r"\documentclass[aps,pra,prl]{revtex4-2}",
+            r"\documentclass[aps,\myjournal]{revtex4-2}",
+            r"\documentclass[aps,pra]{\myclass}",
+        )):
+            with self.subTest(declaration=declaration):
+                self.project = self.root / f"venue-{index}"
+                self.head = declaration + "\n\\begin{document}\n"
+                self.invoke("--paper-config", self.cfg, tail="", error="venue")
+        self.project = self.root / "unspecified"
+        self.head = "\\documentclass[aps,pra,prl]{revtex4-2}\n\\begin{document}\n"
+        self.invoke(tail="", error="venue")
+
+    def test_matching_revtex_and_commented_old_declaration(self):
+        for journal in ("pra", "prl"):
+            with self.subTest(journal=journal):
+                self.project = self.root / journal
+                self.cfg.write_text(json.dumps({"venue": journal.upper()}))
+                other = "pra" if journal == "prl" else "prl"
+                self.head = (f"% \\documentclass[aps,{other}]{{revtex4-2}}\n"
+                             f"\\documentclass \n[aps, {journal}, reprint] \t{{revtex4-2}}\n"
+                             "\\begin{document}\n")
+                self.invoke("--paper-config", self.cfg, tail="")
+                actual = (self.project / "05_manuscript_zh/preamble.tex").read_text()
+                self.assertIn(self.head.split(r"\begin{document}")[0].strip(), actual)
+
+    def test_generic_or_explicit_journal(self):
+        for i, venue in enumerate((None, "", "Nature", "未定", "unknown", "not-prl", "PRA", "PRL")):
+            with self.subTest(venue=venue):
+                self.project = self.root / str(i)
+                self.cfg.write_text(json.dumps({"venue": venue}))
+                self.invoke(*(["--paper-config", self.cfg] if venue is not None else []))
+                text = "\n".join(p.read_text(encoding="utf-8") for p in self.project.rglob("*") if p.is_file())
+                self.assertIn(r"\title{Test}", text)
+                self.assertNotRegex(text.lower(), "author one|example.edu|quantum walk|tomography|sparse measurement")
+                if venue in ("PRA", "PRL"):
+                    self.assertIn("aps," + venue.lower() + ",", text)
+                else:
+                    self.assertIn(r"\documentclass{article}", text)
+                    self.assertNotIn("revtex4-2", text)
+
+
+
 class LiteraturePipelineTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):

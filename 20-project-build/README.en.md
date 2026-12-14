@@ -17,6 +17,8 @@ and other categories.
 
 ### One-time project onboarding
 
+The `research-project-pipeline` CLI needs companion tools. Even read-only `plan` must locate the Generator inspection and Governance inventory scripts. Without them, you can summarize available material but cannot claim a generated onboarding plan. Loading verification also needs `neat-freak`; leave that check unverified if unavailable.
+
 ```text
 Project directory
   ↓
@@ -43,6 +45,10 @@ authority.
 **Inherit this project's way of working.** At onboarding, start from its current rules or runbook and trace one comparable, accepted task: where it started, where its outputs went, and which tool or person accepted them. Cite that route in the preview. If there is no precedent, say so; if two routes conflict, ask the owner. Directory names alone do not establish the architecture, and another project's layout is not a default.
 
 ### Repeated post-onboarding research management
+
+For a result question, explain current analysis matching the source, version and scope; leave gaps open. Where project rules permit, explicitly authorized routine progress can go directly into one safe existing diary section without a registry or RQ. If the target or authority is unclear, propose the text in chat only.
+
+The diagram covers **formal decisions**. Evidence admission, claim decisions and governance changes require Governance validation. Pause the affected decision if required components or records are missing.
 
 ```text
 research-management-pipeline
@@ -281,7 +287,7 @@ from `research-project-pipeline/SKILL.md`. When one safe document bundle already
 exists and only Bootstrap is incomplete, use the hash-bound `bootstrap-only`
 preview and apply flow without rewriting knowledge files.
 
-After onboarding, `research-management-pipeline` reads Governance results and
+For formal decisions, `research-management-pipeline` reads Governance results and
 returns one smallest next action. Route routine documentation and durable
 knowledge updates to `neat-freak`. Invoke submission audit and `handoff`
 separately; no PASS automatically commits, pushes, or publishes.

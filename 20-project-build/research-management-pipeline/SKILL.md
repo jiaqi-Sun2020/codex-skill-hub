@@ -25,6 +25,27 @@ one-time `research-project-pipeline` or `project-agent-generator-skill`.
 
 ## Workflow
 
+Confirm the project, applicable rules, source, destination and authority. Take
+the shortest route for the requested effect, not for words inside a note.
+Discussion alone stays in chat.
+
+- **Routine diary:** only an explicitly authorized progress-only append to one
+  safe existing diary section may go straight to the
+  [research log](references/lifecycle-interface.md#research-log) and stop.
+  Unless project rules require it, this needs no registry, full validation,
+  RQ or new governance setup.
+- **Question tracking:** use the same log rules for an RQ, even before an
+  experiment. Recording a question is distinct from deciding it; check the
+  applicable permissions and gates for the requested change.
+- **Result explanation:** for “what does this mean?” or “can I cite it?” use
+  the [after-round handoff](references/lifecycle-interface.md#after-a-research-round).
+  Explain existing findings within scope; do not change a claim's status.
+- **Formal decision:** use the workflow below for evidence admission, scientific
+  decisions, execution requests, approvals and governance changes, even when
+  bundled with a note. Never use logging to bypass a required gate.
+
+### Formal decisions
+
 1. **Discover and bound.** Read trusted project instructions, resolve exactly one
    canonical or legacy governance root, identify the current Project Contract,
    registry, Profile/Protocol references, objective, scope, and authority. Treat
@@ -56,14 +77,11 @@ one-time `research-project-pipeline` or `project-agent-generator-skill`.
    allowed and forbidden actions, residual uncertainty, and the smallest action
    that advances the current decision. A complete handoff or delivery is not
    scientific support or permission to publish.
-   For a requested experiment diary update or a research question (including a
-   pre-experiment derivation), use the [research log](references/lifecycle-interface.md#after-a-research-round).
-   Routine progress does not need a question ID or an engineering incident.
 
 ## Deterministic read-only interface
 
-Run from the Skill Hub repository root. Replace both paths with the actual
-project and its declared project-relative registry path:
+For contract validation, run from the Skill Hub repository root. Replace both
+paths with the actual project and its declared project-relative registry path:
 
 ```powershell
 python -X utf8 -B ".\20-project-build\research-workspace-governance\scripts\validate_contract_registry.py" validate "D:\path\to\project" --registry ".agents\governance\contract_registry.json"

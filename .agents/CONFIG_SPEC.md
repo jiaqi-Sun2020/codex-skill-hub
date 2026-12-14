@@ -38,7 +38,10 @@ Only filenames are listed. Do not open, print, copy, summarize, upload, or modif
 
 ## CI / Automation Files
 
-- No CI files detected.
+- `.github/workflows/ci.yml` defines required Windows checks, informational Linux
+  compatibility and Gitleaks. Repository integrity reuses the existing
+  `RepositoryNavigationTests`; content-hash guards detect worktree changes during
+  checks, and Windows separately runs Python 3.12 file-safety suites twice.
 
 ## Command Sources
 

@@ -15,9 +15,9 @@ Like the adjacent `taste-skill` and `find-skills`, this is a central source snap
 
 ## 纳入范围 / Included content
 
-固定提交下单个 `archify/` 目录的206个文件完整保留、未改写。包含 SKILL、bin、renderers、schemas、references、examples、explainer、assets、locales、brand-marks、recipes、delta、migrations、scripts、package 元数据与全部许可通知；本地只添加本来源记录及受限的 `.gitattributes` 空白检查例外。该属性仅覆盖上游预渲染 HTML 与一个已核验的带尾随空白的布局源行，不改写上游字节。导入后逐文件以 Git blob SHA 与固定提交目录树核对。
+固定提交下单个 `archify/` 目录的206个文件完整保留。包含 SKILL、bin、renderers、schemas、references、examples、explainer、assets、locales、brand-marks、recipes、delta、migrations、scripts、package 元数据与全部许可通知；导入时添加本来源记录及受限的 `.gitattributes` 空白检查例外。该属性仅覆盖上游预渲染 HTML 与一个已核验的带尾随空白的布局源行，不改写上游字节。阶段 C 仅在 `SKILL.md` 区分本次偏好、项目操作和全局规则写入授权，拒绝偏好不落盘。导入时逐文件以 Git blob SHA 与固定提交目录树核对。
 
-All 206 upstream files are retained unchanged; only this provenance record and a narrowly scoped `.gitattributes` whitespace-check exception are added. The attribute covers upstream pre-rendered HTML and one verified trailing-space line in a layout source file; it does not rewrite upstream bytes. The upstream website, viewer development source, repository-level tests/build tooling, integrations, promotional media, archive, and Git metadata are not imported. This is one active Skill. Parent-relative npm development scripts belong to the upstream repository, not this source snapshot; do not run `npm test` or those build scripts from this Hub as if their parent were the upstream repository. Runtime CLI assets and prebuilt validators are included.
+All 206 upstream files are retained; this provenance record and a narrowly scoped `.gitattributes` whitespace-check exception are added. The Hub adapts `SKILL.md` only: mode preferences, refusal and project authority do not authorize persistent global rules. The attribute covers upstream pre-rendered HTML and one verified trailing-space line in a layout source file; it does not rewrite upstream bytes. The upstream website, viewer development source, repository-level tests/build tooling, integrations, promotional media, archive, and Git metadata are not imported. This is one active Skill. Parent-relative npm development scripts belong to the upstream repository, not this source snapshot; do not run `npm test` or those build scripts from this Hub as if their parent were the upstream repository. Runtime CLI assets and prebuilt validators are included.
 
 ## 能力、准备与权限 / Capability, prerequisites and authority
 
@@ -29,7 +29,7 @@ All 206 upstream files are retained unchanged; only this provenance record and a
 - 上游可选主动解释模式及全局规则写入保持未启用；本次不修改用户级规则、Hook、记忆、浏览器设置或任何外部项目，不创建用户级 Codex 发现入口。
 - 品牌图标的商标和个别 CC-BY、CC-BY-SA、非商业等限制独立适用；字体保留 SIL OFL，Pele 保留 MIT。使用或传播具体素材前核对其条款，不能概括为全包均可按 Hub MIT 再许可。
 
-Importing source authorizes none of its future project writes, browser launches, network update checks, global-rule edits, or publication. No npm packages, browsers or global Skills are installed by this import. The original Skill contract is preserved, but user instructions and applicable project rules take precedence.
+Importing source authorizes none of its future project writes, browser launches, network update checks, global-rule edits, or publication. No npm packages, browsers or global Skills are installed by this import. User instructions and applicable project rules take precedence.
 
 ## 更新与验证 / Updates and verification
 

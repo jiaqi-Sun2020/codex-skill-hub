@@ -31,7 +31,13 @@ In the commands below `<skill>` is this skill's folder. Run them from the projec
 working files land in `.taste-skill/` there. The scripts need Node 22+ and an installed Chrome, Edge
 or Chromium, and install nothing. `assets.mjs` also needs network access; it uses no API keys.
 
-## The run
+## Choose scope before the run
+
+**Review only:** use the supplied brief, source and existing screenshots. Report findings and proposed fixes in chat. Do not start the build loop, draw a direction, fetch assets, launch a browser/server, save screenshots or change the page. Mark visual or viewport claims not supported by the supplied material as unverified.
+
+**Capture requested:** use only the `inspect.mjs` command in step 7 within the approved page, browser, access and output scope. Report findings and stop; the build's fix-and-repeat instructions do not apply. If a permission is missing, use existing evidence or ask only for the missing action. Reuse explicit valid permission.
+
+## The run (authorized builds and redesigns)
 
 Do these in order. Steps 1–5 take a few minutes and decide whether the page is any good.
 
@@ -241,7 +247,9 @@ node <skill>/scripts/inspect.mjs <url or path/to/index.html>
 `lint.mjs` scans source for banned patterns and stock phrases. `inspect.mjs` opens the page in a real
 browser at 1440, 768 and 390 pixels, measures it (headline line counts, type sizes, fonts actually
 loaded, colours, rules, shadows, gradients, contrast, overflow) and saves screenshots to
-`.taste-skill/inspect/`. Fix every `FAIL`. Treat each `WARN` as wrong unless you can defend it to a
+`.taste-skill/inspect/` or `--out DIR`. An occupied directory gets a fresh `run-*` child.
+Use this invocation's printed paths or `--json` fields `reportPath`, `images[].fold` and
+`images[].pages`; do not glob old screenshots. For a build, fix every `FAIL`. Treat each `WARN` as wrong unless you can defend it to a
 designer in one sentence. Re-run until there are no `FAIL`s. Do not argue with the meter and do not
 hide things from it. The inspector serves local files over a throwaway local server; if the page must
 also open straight from the file system, open `index.html` that way once before you finish.
@@ -376,8 +384,8 @@ onto the roles, and take only composition from the draw. The house rules still a
 itself requires a banned device (its logo sits in a gradient, its accent is violet), keep the brand
 asset, say so in the report, and pass `--allow <rule>` to the inspector for that rule only.
 
-**Redesign or review of an existing page.** Run `lint.mjs` and `inspect.mjs` on it first and report
-what they find, then critique the screenshots with `references/critique.md`. For a redesign, draw a
+**Authorized redesign.** Use the permitted checks first and report
+what they find, then critique available screenshots with `references/critique.md`. Draw a
 direction and proceed from step 2, keeping the page's real content and working behaviour.
 
 **A component or a single section, not a page.** Skip the draw unless there is no direction to follow.
@@ -388,8 +396,8 @@ one. Otherwise it opens an email with a written subject and body (`mailto:` with
 filled in), or, for a shop, it points at `#checkout` and the report says it must be wired before
 launch. Never fake a payment form.
 
-**No Chrome or Node 22.** Run `lint.mjs` (Node 18+), take screenshots with whatever browser tool you
-have, and critique those. Say in the report that the inspector could not run.
+**No Chrome or Node 22.** Use available permitted evidence. Report the missing inspection;
+do not switch tools to bypass a permission limit.
 
 **No network.** If `assets.mjs` reaches no source, draw the pictures and say in the report that the
 open collections could not be searched.

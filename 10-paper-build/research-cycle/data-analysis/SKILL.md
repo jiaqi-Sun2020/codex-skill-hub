@@ -28,7 +28,7 @@ Use this skill to turn raw experimental outputs or result tables into defensible
    - Verify ground-truth provenance, result-file existence, metric definitions, and whether any score is self-normalized.
 
 5. Produce analysis artifacts.
-   - Save reusable analysis code when the user asks for files or when the analysis is nontrivial.
+   - Provide reusable code for nontrivial analyses; save files only within authorized scope.
    - Produce tables with nominal values plus uncertainty: CI, std, stderr, or credible intervals as appropriate.
    - Produce interpretation that separates observed result, statistical support, practical effect size, and claim boundary.
 
@@ -74,12 +74,17 @@ Use `references/report-template.md` when writing a report-style answer.
 
 ## Approval Gates
 
-Ask the user before:
+Authorization controls actions, not evidence identity. Simulator ground truth is
+valid within the specified model, inputs and conditions. A proxy or simulation
+is not a real-world measurement, even with user approval. For mixed evidence,
+label each source, condition and supported claim separately; flag unknown
+provenance and request the missing measurement if a real-world claim needs it.
+
+Obtain approval for the following actions if not already covered:
 
 - Modifying or deleting original data.
 - Overwriting existing analysis outputs, tables, or reports.
 - Running long jobs, external reviewers, network calls, or expensive computations.
-- Treating proxy/simulation-only results as real ground truth.
 
 ## Analysis Code Rules
 

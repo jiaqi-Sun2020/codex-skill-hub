@@ -6,9 +6,8 @@ from __future__ import annotations
 import argparse
 import json
 import re
+import runpy
 import stat
-import shutil
-import subprocess
 import sys
 from datetime import date
 from pathlib import Path
@@ -51,13 +50,6 @@ def latex_escape(text: str) -> str:
     return "".join(replacements.get(ch, ch) for ch in str(text))
 
 
-def write_text(path: Path, text: str, force: bool) -> None:
-    if path.exists() and not force:
-        return
-    path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_text(text.strip() + "\n", encoding="utf-8")
-
-
 def validate_pipeline_output(project: Path) -> None:
     """Reject linked output roots/ancestors and linked existing stage content.
 
@@ -89,79 +81,56 @@ def default_paper_config(title: str, project_key: str) -> dict[str, Any]:
         "schema_version": 1,
         "project_key": project_key,
         "title": title,
-        "short_title": "TODO: short running title",
-        "venue": "PRA",
+        "short_title": "",
+        "venue": "",
         "language": "zh-CN",
-        "date": r"\today",
-        "authors": [
-            {
-                "name": "Author One",
-                "affiliations": ["aff1"],
-                "email": "corresponding.author@example.edu",
-                "corresponding": True,
-                "orcid": "TODO",
-            },
-            {
-                "name": "Author Two",
-                "affiliations": ["aff1"],
-                "email": "TODO",
-                "corresponding": False,
-                "orcid": "TODO",
-            },
-        ],
-        "affiliations": [
-            {
-                "id": "aff1",
-                "name": "TODO: Department or Institute",
-                "address": "TODO: University, City, Country",
-            }
-        ],
-        "correspondence": {
-            "name": "Author One",
-            "email": "corresponding.author@example.edu",
-            "address": "TODO: full correspondence address",
-        },
-        "keywords": [
-            "quantum walk",
-            "coin-state tomography",
-            "sparse measurement",
-        ],
-        "abstract": DEFAULT_ABSTRACT,
-        "acknowledgments": "TODO: funding and acknowledgments",
-        "notes": "Edit this file first; generated frontmatter should follow this config.",
+        "date": "",
+        "authors": [],
+        "affiliations": [],
+        "correspondence": {},
+        "keywords": [],
+        "abstract": "",
+        "acknowledgments": "",
+        "notes": "",
     }
 
 
-def load_paper_config(path: Path, title: str, project_key: str) -> dict[str, Any]:
-    config = default_paper_config(title, project_key)
-    if not path.exists():
-        return config
-    loaded = json.loads(path.read_text(encoding="utf-8"))
+def load_paper_config(path: Path) -> dict[str, Any]:
+    def unique(pairs):
+        result = {}
+        for field, value in pairs:
+            if field in result:
+                raise ValueError(f"Duplicate field {field} in {path}; reconcile the inputs")
+            result[field] = value
+        return result
+
+    loaded = json.loads(path.read_text(encoding="utf-8-sig"), object_pairs_hook=unique)
     if not isinstance(loaded, dict):
-        raise ValueError("paper_config.json must contain a JSON object")
-    merged = dict(config)
-    merged.update(loaded)
-    if "title" not in loaded or not loaded["title"]:
-        merged["title"] = title
-    if "project_key" not in loaded or not loaded["project_key"]:
-        merged["project_key"] = project_key
-    return merged
+        raise ValueError(f"{path} must contain a JSON object")
+    return loaded
 
 
-def write_paper_config(project: Path, title: str, project_key: str, provided: Path | None, force: bool) -> dict[str, Any]:
-    destination = project / "paper_config.json"
-    if provided:
-        if not provided.exists():
-            raise FileNotFoundError(f"paper config not found: {provided}")
-        config = load_paper_config(provided, title, project_key)
-        if not destination.exists() or force:
-            destination.write_text(json.dumps(config, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
-        return config
-
-    config = load_paper_config(destination, title, project_key)
-    if not destination.exists() or force:
-        destination.write_text(json.dumps(config, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
-    return config
+def effective_config(destination, provided, title, project_key):
+    defaults = default_paper_config(title, project_key or slugify(title))
+    current = load_paper_config(destination) if destination.exists() else None
+    incoming = load_paper_config(provided) if provided else None
+    if current is not None and incoming is not None:
+        # Missing optional fields in a partial input do not request clearing existing values.
+        left = defaults | current
+        conflicts = [k for k in sorted(incoming) if k not in left or left[k] != incoming[k]]
+        if conflicts:
+            raise ValueError(f"Config conflict {', '.join(conflicts)}: {destination} vs {provided}; "
+                             "reconcile the fields first or choose a fresh project")
+    source = destination if current is not None else provided
+    explicit = current if current is not None else (incoming or {})
+    for field, arg in (("title", title), ("project_key", project_key)):
+        if arg and explicit.get(field) and explicit[field] != arg:
+            raise ValueError(f"{source}: {field} conflicts with --{field.replace('_', '-')}; "
+                             "use the same value or reconcile the source first")
+    config = defaults | explicit
+    for field in ("title", "project_key"):
+        config[field] = config[field] or defaults[field]
+    return config, source
 
 
 def affiliation_lookup(config: dict[str, Any]) -> dict[str, str]:
@@ -182,26 +151,25 @@ def affiliation_lookup(config: dict[str, Any]) -> dict[str, str]:
 def render_frontmatter(config: dict[str, Any]) -> str:
     lines: list[str] = [f"\\title{{{latex_escape(config.get('title', 'Paper Title'))}}}", ""]
     affiliations = affiliation_lookup(config)
-    authors = config.get("authors") or []
-    if not isinstance(authors, list) or not authors:
-        authors = default_paper_config(str(config.get("title", "Paper Title")), str(config.get("project_key", "paper-project")))["authors"]
-
-    for author in authors:
-        if not isinstance(author, dict):
-            continue
-        name = str(author.get("name", "TODO Author")).strip() or "TODO Author"
-        lines.append(f"\\author{{{latex_escape(name)}}}")
-        if author.get("email") and author.get("email") != "TODO":
-            lines.append(f"\\email{{{latex_escape(author['email'])}}}")
-        author_affiliations = author.get("affiliations") or []
-        if isinstance(author_affiliations, str):
-            author_affiliations = [author_affiliations]
-        if not author_affiliations:
-            lines.append(r"\affiliation{TODO: Affiliation}")
-        for aff_key in author_affiliations:
-            aff_text = affiliations.get(str(aff_key), str(aff_key))
-            lines.append(f"\\affiliation{{{latex_escape(aff_text)}}}")
-        lines.append("")
+    aps = revtex_journal(config)
+    blocks = []
+    for author in config.get("authors") or []:
+        name = latex_escape(author.get("name") or "")
+        email = author.get("email")
+        ids = author.get("affiliations") or []
+        refs = [ids] if isinstance(ids, str) else ids
+        addresses = [latex_escape(affiliations.get(str(k), str(k))) for k in refs]
+        if aps:
+            lines.append(f"\\author{{{name}}}")
+            if email and email != "TODO":
+                lines.append(f"\\email{{{latex_escape(email)}}}")
+            lines.extend(f"\\affiliation{{{address}}}" for address in addresses)
+        else:
+            if email and email != "TODO":
+                name += f"\\thanks{{{latex_escape(email)}}}"
+            blocks.append(r"\\".join([name, *addresses]))
+    if not aps:
+        lines.append(r"\author{" + r" \and ".join(blocks) + "}")
 
     date_value = str(config.get("date", r"\today"))
     if date_value == r"\today":
@@ -210,6 +178,8 @@ def render_frontmatter(config: dict[str, Any]) -> str:
         lines.append(f"\\date{{{latex_escape(date_value)}}}")
     lines.append("")
 
+    if not aps:
+        lines.append(r"\maketitle")
     abstract = str(config.get("abstract") or DEFAULT_ABSTRACT).strip()
     lines.extend([r"\begin{abstract}", abstract, r"\end{abstract}", ""])
 
@@ -219,7 +189,8 @@ def render_frontmatter(config: dict[str, Any]) -> str:
             keyword_text = "; ".join(str(item) for item in keywords)
         else:
             keyword_text = str(keywords)
-        lines.append(f"\\keywords{{{latex_escape(keyword_text)}}}")
+        prefix = r"\keywords{" if aps else r"\noindent\textbf{Keywords: }{"
+        lines.append(prefix + latex_escape(keyword_text) + "}")
         lines.append("")
 
     correspondence = config.get("correspondence") or {}
@@ -234,21 +205,24 @@ def render_frontmatter(config: dict[str, Any]) -> str:
                 lines.append(f"% Address: {address}")
             lines.append("")
 
-    lines.append(r"\maketitle")
+    if aps:
+        lines.append(r"\maketitle")
     return "\n".join(lines).rstrip() + "\n"
 
 
 def revtex_journal(config: dict[str, Any]) -> str:
-    venue = str(config.get("venue", "PRA")).strip().lower()
-    if "prl" in venue:
-        return "prl"
-    return "pra"
+    venue = str(config.get("venue", "")).strip().lower()
+    return {"prl": "prl", "physical review letters": "prl",
+            "pra": "pra", "physical review a": "pra"}.get(venue, "")
 
 
 def render_preamble(config: dict[str, Any]) -> str:
     journal = revtex_journal(config)
     language = str(config.get("language", "zh-CN")).strip().lower()
     is_chinese = language.startswith("zh") or "chinese" in language
+    if not journal:
+        ctex = "\\usepackage[UTF8]{ctex}\n" if is_chinese else ""
+        return "\\documentclass{article}\n" + ctex + "\\usepackage{amsmath,amssymb,graphicx}\n"
 
     if is_chinese:
         return f"""
@@ -280,59 +254,65 @@ def render_preamble(config: dict[str, Any]) -> str:
 \\newcommand{{\\Tr}}{{\\mathrm{{Tr}}}}
 """.strip() + "\n"
 
-def copy_template(skill_dir: Path, manuscript_dir: Path, config: dict[str, Any], force: bool) -> None:
-    template_dir = skill_dir / "assets" / "revtex-qwct-template"
-    if not template_dir.exists():
-        return
-    existing_metadata = {name: (manuscript_dir / name).exists()
-                         for name in ('preamble.tex', 'frontmatter.tex')}
+def check_metadata(text: str, config: dict, source: Path, authority: Path | None) -> None:
+    """Compare declared values only. A complicated mismatch needs author review, not inference."""
+    def normal(value):
+        return " ".join(value.split())
 
-    for source in template_dir.rglob("*"):
-        relative = source.relative_to(template_dir)
-        destination = manuscript_dir / relative
-        if source.is_dir():
-            destination.mkdir(parents=True, exist_ok=True)
+    def compare(field, found, expected):
+        if not expected or not found:
+            return
+        candidates = [[normal(transform(v)) for v in expected] for transform in (str, latex_escape)]
+        if [normal(v) for v in found] not in candidates:
+            raise ValueError(f"{field} conflict or ambiguous markup: {source} vs "
+                             f"{authority or '--title'}; reconcile manually before writing")
+
+    authors = config.get("authors") or []
+    email = [a["email"] for a in authors if a.get("email") and a["email"] != "TODO"]
+    if not email and config.get("correspondence"):
+        email = [config["correspondence"].get("email")]
+    for command, expected in (
+        ("title", [config["title"]]),
+        ("date", [config.get("date")]),
+        ("author", [a.get("name") for a in authors]),
+        ("affiliation", list(affiliation_lookup(config).values())),
+        ("email", email),
+        ("keywords", [config.get("keywords")]),
+    ):
+        if not any(expected):
             continue
-        if destination.exists() and not force:
-            continue
-        destination.parent.mkdir(parents=True, exist_ok=True)
-        shutil.copy2(source, destination)
+        if command == "keywords" and isinstance(expected[0], list):
+            expected = ["; ".join(expected[0])]
+        pattern = rf"\\{command}\b(?:\[[^\]]*\])?\s*"
+        values = re.findall(pattern + r"\{((?:[^{}]|\{[^{}]*\})*)\}", text)
+        if len(values) != len(re.findall(pattern, text)):
+            raise ValueError(f"{source}: review complex {command} manually against {authority or '--title'}")
+        compare(command, values, expected)
 
-    write_text(manuscript_dir / "preamble.tex", render_preamble(config), force or not existing_metadata['preamble.tex'])
-    write_text(manuscript_dir / "frontmatter.tex", render_frontmatter(config), force or not existing_metadata['frontmatter.tex'])
-
-
-def run_latex_scaffold(
-    skill_dir: Path,
-    latex_source: Path,
-    bib: Path | None,
-    manuscript_dir: Path,
-    copy_figures: bool,
-    force: bool,
-) -> None:
-    script = skill_dir / "scripts" / "scaffold_latex_paper.py"
-    command = [
-        sys.executable,
-        str(script),
-        "--source",
-        str(latex_source),
-        "--out",
-        str(manuscript_dir),
-    ]
-    if bib:
-        command.extend(["--bib", str(bib)])
-    if copy_figures:
-        command.append("--copy-figures")
-    if force:
-        command.append("--force")
-    subprocess.run(command, check=True)
+    if config.get("abstract"):
+        abstracts = re.findall(r"\\begin\{abstract\}(.*?)\\end\{abstract\}", text, re.S)
+        compare("abstract", abstracts, [config["abstract"]])
+    # The caller masks comments. TeX permits whitespace before either argument.
+    classes = re.findall(r"\\documentclass\b\s*(?:\[([^]]*)\]\s*)?\{([^{}]+)\}", text)
+    if len(classes) != len(re.findall(r"\\documentclass\b", text)) or len(classes) > 1:
+        raise ValueError(f"{source}: ambiguous venue declaration; check the document class manually")
+    for options, name in classes:
+        if "\\" in name or (name.strip() == "revtex4-2" and "\\" in options):
+            raise ValueError(f"{source}: dynamic venue declaration; confirm a literal class and options")
+        if name.strip() == "revtex4-2":
+            journals = {v.strip() for v in options.split(",")} & {"pra", "prl"}
+            if len(journals) > 1:
+                raise ValueError(f"{source}: conflicting venue options pra and prl; choose one")
+            if config.get("venue"):
+                compare("venue", journals, [revtex_journal(config)])
 
 
 def pipeline_context(title: str, project_key: str, latex_source: Path | None, config: dict[str, Any]) -> str:
     source_line = f"- LaTeX source: `{latex_source}`" if latex_source else "- LaTeX source: TODO"
     authors = config.get("authors") or []
-    author_names = ", ".join(str(a.get("name")) for a in authors if isinstance(a, dict) and a.get("name")) or "TODO"
-    venue = config.get("venue", "TODO")
+    author_names = ", ".join(str(a.get("name")) for a in authors if isinstance(a, dict) and a.get("name"))
+    author_names = author_names or ("Check source manuscript" if latex_source else "TODO")
+    venue = config.get("venue") or "Unspecified"
     return f"""
 # Paper Pipeline Context
 
@@ -383,7 +363,7 @@ revisit that hypothesis at Stage 1, then design a discriminating check at
 Stage 2. Keep the paper's question if it still stands.
 No new workspace, HTML report or automatic execution is required.
 
-Edit `paper_config.json` before finalizing title, authors, affiliations, correspondence, acknowledgments, and keywords. Activate the figure-evidence lane only when the paper needs figures; do not create empty figure packages for figure-free work. Figure/package QA and scientific claim review remain separate states.
+Check `paper_config.json` against the actual manuscript before finalizing metadata. Preserve imported declarations and resolve differences with the author. Activate the figure-evidence lane only when the paper needs figures; do not create empty figure packages for figure-free work. Figure/package QA and scientific claim review remain separate states.
 
 Unknown context routes to literature-review; a known paper set routes to
 literature-triage-matrix. Return source checks to the requesting stage when the
@@ -653,45 +633,96 @@ latexmk -xelatex -bibtex -interaction=nonstopmode -file-line-error -outdir=build
 | Bibliography drift | TODO | |
 | Page count | TODO | |
 | Anonymization | TODO | |
-| Paper config applied | TODO | `paper_config.json` -> `05_manuscript_zh/frontmatter.tex` |
+| Paper config checked | TODO | Compare `paper_config.json` with manuscript metadata, including imported declarations |
 """
 
 
 def create_pipeline(args: argparse.Namespace) -> None:
-    skill_dir = Path(__file__).resolve().parents[1]
     original_project = Path(args.project)
     validate_pipeline_output(original_project)
-    project = original_project.resolve()
-    title = args.title
-    project_key = args.project_key or slugify(title)
-    latex_source = Path(args.latex_source).resolve() if args.latex_source else None
-    bib = Path(args.bib).resolve() if args.bib else None
-    provided_config = Path(args.paper_config).resolve() if args.paper_config else None
-
-    project.mkdir(parents=True, exist_ok=True)
-    config = write_paper_config(project, title, project_key, provided_config, args.force)
-    title = str(config.get("title") or title)
-    project_key = str(config.get("project_key") or project_key)
-
-    for stage in STAGE_DIRS:
-        (project / stage).mkdir(parents=True, exist_ok=True)
-
-    write_text(project / "pipeline_context.md", pipeline_context(title, project_key, latex_source, config), args.force)
-    write_text(project / "00_research_logic" / "intake.md", intake_template(title), args.force)
-    write_text(project / "00_research_logic" / "research_logic.md", research_logic_template(), args.force)
-    write_text(project / "01_experiment_design" / "experiment_plan.md", experiment_plan_template(), args.force)
-    write_text(project / "06_review_gate" / "author_review_checklist.md", review_gate_template(), args.force)
-    write_text(project / "07_polished_submission" / "build_report.md", build_report_template(), args.force)
-
+    # The initializer loads this file alone. Only full generation needs the trusted sibling.
+    script = Path(__file__).resolve().with_name("scaffold_latex_paper.py")
+    if not script.is_file() or script.is_symlink() or getattr(script.lstat(), "st_file_attributes", 0) & 0x400:
+        raise ValueError(f"Expected a local scaffold script: {script}")
+    scaffold = runpy.run_path(str(script))
+    checked = scaffold["checked_path"]
+    project = checked(original_project)
+    source = checked(Path(args.latex_source)) if args.latex_source else None
+    provided = checked(Path(args.paper_config)) if args.paper_config else None
+    destination = project / "paper_config.json"
     manuscript_dir = project / "05_manuscript_zh"
-    if latex_source:
-        existing_metadata = {name: (manuscript_dir / name).exists()
-                             for name in ('preamble.tex', 'frontmatter.tex')}
-        run_latex_scaffold(skill_dir, latex_source, bib, manuscript_dir, args.copy_figures, args.force)
-        write_text(manuscript_dir / "preamble.tex", render_preamble(config), args.force or not existing_metadata['preamble.tex'])
-        write_text(manuscript_dir / "frontmatter.tex", render_frontmatter(config), args.force or not existing_metadata['frontmatter.tex'])
-    elif not args.no_template:
-        copy_template(skill_dir, manuscript_dir, config, args.force)
+    dirs = [project / stage for stage in STAGE_DIRS]
+    docs = {
+        project / "pipeline_context.md": lambda: pipeline_context(title, key, source, config),
+        project / "00_research_logic/intake.md": lambda: intake_template(title),
+        project / "00_research_logic/research_logic.md": research_logic_template,
+        project / "01_experiment_design/experiment_plan.md": experiment_plan_template,
+        project / "06_review_gate/author_review_checklist.md": review_gate_template,
+        project / "07_polished_submission/build_report.md": build_report_template,
+    }
+    if (args.no_template and not any((source, provided, args.force, args.project_key))
+            and destination.is_file() and all(d.is_dir() for d in dirs)
+            and all(p.is_file() for p in docs)):
+        # Preserve the legacy, fully populated --no-template no-op. No rendering follows.
+        if load_paper_config(destination).get("title") != args.title:
+            print(f"--title differs from {destination}; no writes, existing title retained", file=sys.stderr)
+        return
+
+    config, authority = effective_config(destination, provided, args.title, args.project_key)
+    title, key = config["title"], config["project_key"]
+    for path in docs:
+        if path.exists() and not path.is_file():
+            raise ValueError(f"Expected a file at {path}; choose a fresh project")
+    files = {path: template() for path, template in docs.items() if args.force or not path.exists()}
+    if not destination.exists():
+        files[destination] = json.dumps(config, ensure_ascii=False, indent=2)
+        # Without project metadata a pre-existing manuscript is not a known template refresh.
+        if args.force and (source or not args.no_template):
+            for name in ("main.tex", "preamble.tex", "frontmatter.tex", "backmatter.tex", "sections"):
+                path = manuscript_dir / name
+                if path.exists():
+                    raise ValueError(f"Cannot infer ownership of {path} without {destination}; "
+                                     "reconcile the existing manuscript or use a fresh project")
+
+    if not args.force and (project / "pipeline_context.md").exists():
+        context = (project / "pipeline_context.md").read_text(encoding="utf-8-sig")
+        old_title = re.search(r"(?m)^- Title: (.+)$", context)
+        if old_title and old_title[1].strip() != title:
+            raise ValueError(f"Title conflict in {project / 'pipeline_context.md'}; reconcile with {title!r}")
+    if source:
+        imports, folders, text = scaffold["plan_scaffold"](
+            source, manuscript_dir, args.bib, args.copy_figures, args.force)
+        check_metadata(text, config, source, authority)
+        files.update(imports)
+        dirs.extend(folders)
+    elif not args.no_template and (args.force or not (manuscript_dir / "main.tex").exists()):
+        if (manuscript_dir / "notes/paper_context.md").exists():
+            raise ValueError(f"Existing import at {manuscript_dir}; use --latex-source or a fresh draft project")
+        # Keep the modular entry, not the domain-specific sample sections or bibliography.
+        body = scaffold["SectionFile"]("Body", "01_body.tex", "% Write the manuscript here.")
+        draft = {
+            "main.tex": scaffold["main_tex"]([body]),
+            "preamble.tex": render_preamble(config),
+            "frontmatter.tex": render_frontmatter(config),
+            "sections/" + body.filename: body.content,
+            "backmatter.tex": "% Add confirmed references here.",
+            "latexmkrc": scaffold["latexmkrc"](),
+        }
+        for name, content in draft.items():
+            target = manuscript_dir / name
+            if args.force or not target.exists():
+                files[target] = content
+
+    if files and not source:
+        for name in ("frontmatter.tex", "preamble.tex"):
+            path = manuscript_dir / name
+            if path.is_file() and path not in files:
+                existing = scaffold["read_text"](path)[0]
+                generated = render_frontmatter(config) if name == "frontmatter.tex" else render_preamble(config)
+                if existing.strip() != generated.strip():
+                    check_metadata(scaffold["visible"](existing), config, path, authority)
+    inputs = [p for p in (source, provided, destination) if p and p.exists()]
+    scaffold["publish"](project, files, dirs, inputs, args.force)
 
     print(f"Created paper pipeline: {project}")
     print(f"Paper config: {project / 'paper_config.json'}")
@@ -704,7 +735,7 @@ def parse_args(argv: list[str]) -> argparse.Namespace:
     parser.add_argument("--project", required=True, help="Output project/pipeline directory.")
     parser.add_argument("--title", required=True, help="Paper title used in generated context and template.")
     parser.add_argument("--project-key", help="Stable short key for reports and artifacts.")
-    parser.add_argument("--paper-config", help="Existing paper_config.json to merge/copy into the pipeline.")
+    parser.add_argument("--paper-config", help="Input metadata; must agree with existing project metadata.")
     parser.add_argument("--latex-source", help="Existing .tex file to scaffold into 05_manuscript_zh/.")
     parser.add_argument("--bib", help="Bibliography file to use when --latex-source is provided.")
     parser.add_argument("--copy-figures", action="store_true", help="Copy referenced figures when scaffolding LaTeX.")

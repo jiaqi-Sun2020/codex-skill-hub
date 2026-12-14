@@ -178,7 +178,9 @@ The report distinguishes validity, contribution, expression and consistency. The
 
 For mathematical or computational claims, [technical consistency](manuscript-review/paper-audit/references/technical-consistency.md) traces object identity, parameter ownership, first-use definitions, and agreement across prose, equations and algorithms. When figures carry methods or evidence, [figure review](manuscript-review/paper-audit/references/figure-review.md) checks correspondence in both directions and readability at the placed size in the final PDF. Supplied language versions are compared for scientific meaning. Findings identify locations, the reader's question, impact, the smallest remedy and observable closure conditions; the Skill remains the execution contract.
 
-Stage 6 returns the report to the human gate. The Stage 7 shortcut and both direct polishers check applicable pre-review or equivalent human review before final whole-manuscript delivery; local edits, translation drafts and explicitly pending-review versions are exempt. After polishing, check semantic impact and reopen affected methods, data, evidence, formulas, figure meaning or claim strength. Permission to continue work does not make unchecked science pass.
+`paper-polishing-skill` and `prl-manuscript-polisher` work independently within their respective scopes. Local edits, translation drafts and explicitly pending-review versions need no whole-paper review. PRL language-only mode still requires sound structure and evidence.
+
+Stage 6 returns the report to the author. Before final whole-manuscript delivery, the Stage 7 shortcut and both polishers check the review version, coverage, open issues and author disposition. If `paper-audit` is missing, reuse a verifiable equivalent human review or leave review pending. After polishing, check semantic impact and reopen affected methods, data, evidence, formulas, figure meaning, scope or claim strength. Permission to continue is not review clearance.
 
 Results writing and English polishing use the shared [claim-safety reference](manuscript-review/paper-polishing-skill/references/claim-safety.md) to match evidence type, claim strength and necessary conditions. Review handoffs distinguish confirmed problems, risks to verify and optional suggestions; optional experiments stay in the report or author notes. Passage polishing proposes wording in chat by default; file output follows the actual authorization, and author-locked wording stays verbatim.
 
@@ -231,11 +233,13 @@ The generated paper pipeline has one figure root:
     └── manifest
 ```
 
-Do not create a second root-level `figures/` or duplicate figure packets under `04_reports/` or `07_polished_submission/`. Standalone figure-workflow use may still select another figure root.
+In the Pipeline, do not create a second root-level `figures/` or copy figure packets into `04_reports/` or `07_polished_submission/`. Standalone `academic-figure-workflow` accepts a user-selected figure root without a paper workspace. Choose drawing, export and inspection tools by deliverable. If a required tool is missing, offer a figure plan and leave unexported or unchecked outputs unverified.
 
 ## Minimal initialization
 
 Use [paper-project-initializer](workflow-tools/paper-project-initializer/SKILL.md) for starting, onboarding checks or same-plan recovery. Default: two entries (`00_research_logic/intake.md`, `pipeline_context.md`), no config or empty stages. Existing rules/goals are referenced, not overwritten. Agent/memory baseline and persistent Hooks are separately disclosed and approved; entry creation grants no research authority. Return to the selected stage; ordinary editing remains in its current stage.
+
+Standalone `inspect` can check an existing directory read-only. Both `preview` and `apply` read `scripts/create_paper_pipeline.py` and `references/goal-clarification.md` from the adjacent `latex-paper-build-skill`. Stop after inspection if either is missing. Writing also requires a reviewed preview and explicit authority. Invoke `project-agent-generator-skill` only for separately requested Agent setup.
 
 ## Explicit full workspace
 

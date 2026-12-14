@@ -22,6 +22,10 @@
 
 刻意不纳入 .claude-plugin、网站 HTML/JavaScript、图片、字体、网站同步脚本、发布检查脚本或 Git 元数据。它们不参与该 Skill 在 Codex 中的发现、审查或离线回归。
 
+## 本地适配
+
+阶段 C 仅调整 `SKILL.md`。检索、推荐、项目安装、用户全局安装分开授权；`find_inspect.py` 的原版示例可能含 `-g`，只取经核实的候选信息，不照抄安装范围。按实际 Shell 组装命令；非交互选项不产生权限。脚本、版本和许可未改。
+
 ## 运行与更新边界
 
 该 Skill 的搜索和检查会读取本机已安装 Skill，并访问 AI Roasting 目录、skills.sh 与 GitHub；候选安装仍必须取得用户明确同意。本 Hub 只保存源码，未将本目录复制或链接到用户级 Codex Skill 目录，因此不会自动在 Codex 会话中加载。

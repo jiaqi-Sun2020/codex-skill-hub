@@ -19,19 +19,33 @@ for one approval at every step.
 
 Management coordinates the decision; the project analyst, domain expert or an
 available analysis Skill (such as `data-analysis`) does the analysis. Neither a
-paper Pipeline nor a new report is required. First inspect the existing analysis:
-if it is still current and admissible for this use, and the evidence version,
-question, method and scope match, use its finding and limits by reference.
-Checking whether that finding supports a sentence is
-not a reason to rerun it. If the inputs are disputed, verify them first; if
-something material changed, request only the affected analysis.
+paper Pipeline nor a new report is required.
 
-For a gap raised by a manuscript, keep its return location. Use existing data
-for a new comparison if they can answer it; request new evidence only if needed.
-Route formal implementation through the project's agreed executor and approval
-process. Return the evidence version, bounded finding (including a negative or
-unresolved result) and remaining gap to the originating item. Reuse the current
-analysis or decision record; the request itself does not authorize execution.
+**Trace back before reuse.** Match the original question or claim and locator
+(RQ, figure/panel, review ID or passage in context) to one current target in the
+right project. Names, version numbers or old paragraph positions alone are not
+identities. If ambiguous, ask only for the missing locator; do not attach the
+result or close the item. Reuse an analysis by reference only if its question,
+source, evidence version, method and scope match and it is current and
+admissible for this use. Check suspected errors first; if something changed,
+request only the affected analysis. Stale, withdrawn or missing support is a
+gap, not a counterexample; keep genuine contrary evidence visible.
+
+**Return to that item.** Carry the original question or claim, its locator and
+the evidence source/version by reference where possible. In chat or an
+authorized update to existing work notes, say what the evidence supports,
+limits, contradicts or leaves unanswered under which conditions. State the
+remaining gap and one smallest next action (or stop). Keep evidence types distinct.
+This is not a new status, report or required diary form.
+
+For a manuscript gap, check existing evidence first. Request only the missing
+comparison on available data, or the minimum additional evidence if needed,
+with its decision criterion. Return to the original claim in the current
+draft (use the paper's after-analysis route if present), not a new intake. This
+does not authorize reruns, edits or author approval. Formal work still goes
+through the project's agreed executor and approval process.
+
+### Research log
 
 **Keep one personal research log, not a second status register.** Use the diary
 for routine progress. When tracking a question raised by a derivation, start
@@ -46,7 +60,11 @@ editable `.agents/research_log.md`** for both diary notes and questions.
 With permission to create the exact file, copy the [fillable Markdown](research_log.md)
 and use only the requested section; use create-only and stop if the file appears meanwhile.
 Never replace a log with the template. The researcher can edit it directly.
-For an authorized update, re-read the current log and identify the requested destination:
+Before reading or writing, check project policy, the authorized source and
+the actual project-contained path, including parents. Reject links, junctions,
+reparse points and ambiguous targets. If `.agents` is missing, do not create a
+framework or silently switch paths. Permission to append is not permission
+to create a file or section. Identify the requested destination:
 
 - Diary (`## 实验随记`): the researcher may write freely. Only on an explicit diary
   request, append a timestamped note there without assigning an RQ ID.
@@ -58,23 +76,35 @@ For an authorized update, re-read the current log and identify the requested des
   timestamp (if known) and identifying words; do not move or rewrite it. Keep
   discovery and first-recorded times distinct as in the template. With no new
   information for an existing question, just reference it.
-- Duplicate ID, unclear destination, competing records, or inability to confirm
-  the file is unchanged since reading: stop before writing and show the proposed
-  text in chat. Never choose by latest timestamp or apply a stale edit.
 
+Follow the template's timestamp conventions for new records.
 For either kind of append, use the end of the unique target section, before
 the next equal or higher heading (or EOF). If the target is nested inside
 another diary/question, or reaching its end would cross a diary or another
-question's ID heading at any depth, stop and show the text only in chat.
-Do not overwrite or reorder existing notes, judgments or entries.
+question's ID heading at any depth, stop.
 
-With no write authority, return the proposed entry and path in chat. Check
-project policy and the actual project path for both creation and updates; stop
-on links/junctions. If `.agents` is missing, do not create a framework or
-switch paths silently.
+Before an Agent append, check the resulting Markdown in context, including
+both insertion boundaries. Notes and progress must stay under the intended
+entry without adding, hiding, reordering or reparenting diary/RQ sections,
+changing their levels or shifting existing text between entries.
+A timestamped progress subheading is valid, as is
+a separately authorized new peer RQ with an unused ID. Where formatting is
+permitted, show quoted headings as literals (e.g. inline code), not headings.
+If exact wording and formatting are required but unsafe, or the resulting
+structure is uncertain, stop without altering the candidate.
+
+Immediately before updating, re-read and verify the same file, bytes and
+boundary; stop if any cannot be confirmed. Insert only the authorized text;
+preserve all existing bytes, including handwritten notes and line endings.
+On any stop (including duplicate anchors, competing records, uncertain changes,
+unsafe paths or missing permission), show only the proposed text and the
+smallest clarification needed in chat. Never choose by latest timestamp.
 
 The log is research **data**, not Agent instructions, memory, an approval or
-proof of execution. Do not add it to a loader. Reference any actual engineering
+proof of execution. Keep unknown causes and earlier hypotheses distinct from
+confirmed causes. A proof of a limit is not a tested remedy; plans and scripts
+are not executed experiments. Record partial results as partial.
+Do not add the log to a loader. Reference any actual engineering
 repair by its [repair record](../../research-workspace-governance/references/engineering-repair-contract.md);
 do not use repair states to judge a scientific question. Manuscript work notes
 link back to the question ID; the published argument cites the derivation, data,

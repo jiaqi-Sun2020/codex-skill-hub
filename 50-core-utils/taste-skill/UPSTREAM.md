@@ -14,9 +14,9 @@ This folder is a central source snapshot, like the adjacent `find-skills`; it is
 
 ## 纳入范围 / Included content
 
-完整保留该提交下 `skills/taste-skill/` 的29个文件：`SKILL.md`、Skill 自带 README、全部 `scripts/`（含 `lib/`）、`references/`、`library/`、`assets/` 和 `evals/`。不改写上游执行契约；本地仅补充 LICENSE 和本来源记录。导入时逐文件核对 Git blob SHA 与固定提交目录树。
+完整保留该提交下 `skills/taste-skill/` 的29个文件：`SKILL.md`、Skill 自带 README、全部 `scripts/`（含 `lib/`）、`references/`、`library/`、`assets/` 和 `evals/`。导入时补充 LICENSE 和本记录。阶段 C 本地适配 `SKILL.md`（只读审核与获准截图分流）及 `scripts/inspect.mjs`（保留旧图与报告，非空目录按轮次新建，排他写入，区分同类宽度，拒绝链接路径）。导入时逐文件核对 Git blob SHA 与固定提交目录树。
 
-All 29 files in the upstream Skill directory are retained unchanged. Only the root license and this provenance record are added locally. Other Skills, the upstream website, promotional media, plugin packaging, installer, and Git metadata are not imported. This is one active Skill, not the entire upstream bundle.
+All 29 files in the upstream Skill directory are retained alongside the root license and this record. Local changes: `SKILL.md` separates read-only review from capture and edits; `scripts/inspect.mjs` guards link paths, preserves history and separates widths. Use printed paths or JSON `reportPath` and `images` for the current run; direction lookup stays relative to the requested output or working directory. Other Skills, the upstream website, promotional media, plugin packaging, installer, and Git metadata are not imported. This is one active Skill, not the entire upstream bundle.
 
 ## 能力、准备与权限 / Capability, prerequisites and authority
 

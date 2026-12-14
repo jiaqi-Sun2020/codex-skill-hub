@@ -114,10 +114,28 @@ def stable(value: Any) -> bool:
     return isinstance(value, str) and bool(ID.fullmatch(value))
 
 
-def independent_decision(reference: dict[str, Any] | None) -> bool:
-    if not reference or not stable(reference.get("decision_ref")):
-        return False
-    return str(reference["decision_ref"]).casefold() != str(reference.get("id", "")).casefold()
+def circular_decisions(contracts: list[Any]) -> set[str]:
+    """Detect self-support via local decision links, not contract dependencies."""
+    links = {}
+    for contract in contracts:
+        if not isinstance(contract, dict):
+            continue
+        for field in sorted(REF_LISTS):
+            refs = contract.get(field)
+            for ref in refs if isinstance(refs, list) else []:
+                if isinstance(ref, dict) and stable(ref.get("id")) and stable(ref.get("decision_ref")):
+                    links[ref["id"].casefold()] = ref["decision_ref"].casefold()
+    circular: set[str] = set()
+    for node in tuple(links):
+        if node not in links:
+            continue
+        chain = set()
+        while node in links:
+            chain.add(node)
+            node = links.pop(node)
+        if node in chain or node in circular:
+            circular.update(chain)
+    return circular
 
 
 def unique_ids(value: Any) -> bool:
@@ -152,7 +170,13 @@ def validate_ref(value: Any, label: str, findings: list[dict[str, str]]) -> dict
         raw = value["path"]
         if not isinstance(raw, str) or not raw or Path(raw).is_absolute() or ".." in Path(raw).parts:
             findings.append(finding("unsafe-reference-path", f"{label}.path must be project-relative and non-escaping", obj=label))
-    if value.get("ceiling_compatibility") not in {None, "within", "exceeds", "unresolved"}:
+    if "state" in value and (not isinstance(value["state"], str) or not value["state"].strip()):
+        findings.append(finding("invalid-reference-state", f"{label}.state must be non-blank text", obj=label))
+    if "current" in value and not isinstance(value["current"], bool):
+        findings.append(finding("invalid-reference-current", f"{label}.current must be boolean", obj=label))
+    if "decision_ref" in value and not stable(value["decision_ref"]):
+        findings.append(finding("invalid-decision-reference", f"{label}.decision_ref needs a stable id", obj=label))
+    if "ceiling_compatibility" in value and value["ceiling_compatibility"] not in ("within", "exceeds", "unresolved"):
         findings.append(finding("invalid-ceiling-compatibility", f"{label}.ceiling_compatibility is invalid", obj=label))
     return value
 
@@ -208,6 +232,11 @@ def validate_registry(document: Any) -> dict[str, Any]:
     if not isinstance(contracts_raw, list):
         findings.append(finding("invalid-contract-list", "contracts must be an array"))
         contracts_raw = []
+    circular = circular_decisions(contracts_raw)
+
+    def independent_decision(ref: dict[str, Any]) -> bool:
+        return stable(ref.get("decision_ref")) and ref["id"].casefold() not in circular
+
     contracts: list[dict[str, Any]] = []
     identifiers: dict[str, int] = {}
     all_ref_ids: dict[str, str] = {}
@@ -243,7 +272,7 @@ def validate_registry(document: Any) -> dict[str, Any]:
             identifiers[identity] = index
         category = raw.get("category")
         catalog_id = raw.get("catalog_id")
-        if category not in CATEGORIES or not stable(catalog_id):
+        if not isinstance(category, str) or category not in CATEGORIES or not stable(catalog_id):
             findings.append(finding("invalid-contract-catalog", f"{instance_id} needs a valid category and catalog_id", obj=instance_id))
         elif not standard_catalog_id(category, catalog_id) and not str(catalog_id).startswith("profile:"):
             findings.append(finding("unbound-custom-contract", f"{instance_id} custom catalog_id must use the profile: namespace", obj=instance_id))
@@ -254,10 +283,13 @@ def validate_registry(document: Any) -> dict[str, Any]:
             findings.append(finding("invalid-contract-scope", f"{instance_id}.scope needs stable type and id", obj=instance_id))
         applicability = raw.get("applicability")
         mode = applicability.get("mode") if isinstance(applicability, dict) else None
-        if not isinstance(applicability, dict) or set(applicability) != {"mode", "reason", "decision_ref"} or mode not in APPLICABILITY:
+        if (not isinstance(applicability, dict) or set(applicability) != {"mode", "reason", "decision_ref"}
+                or not isinstance(mode, str) or mode not in APPLICABILITY
+                or not isinstance(applicability["reason"], str)
+                or not isinstance(applicability["decision_ref"], (str, type(None)))):
             findings.append(finding("invalid-applicability", f"{instance_id}.applicability is invalid", obj=instance_id))
             mode = "unresolved"
-        elif mode == "not_applicable" and (not str(applicability.get("reason", "")).strip() or not stable(applicability.get("decision_ref"))):
+        elif mode == "not_applicable" and (not applicability["reason"].strip() or not stable(applicability["decision_ref"])):
             findings.append(finding("unreviewed-not-applicable", f"{instance_id} not_applicable needs reason and decision_ref", obj=instance_id))
         elif mode == "unresolved":
             findings.append(finding("unresolved-applicability", f"{instance_id} applicability is unresolved", severity="incomplete", obj=instance_id))
@@ -268,9 +300,11 @@ def validate_registry(document: Any) -> dict[str, Any]:
         if definition is not None:
             validate_ref(definition, f"{label}.definition_ref", findings)
         definition_state = raw.get("definition_state")
-        if definition_state not in DEFINITION_STATES:
+        if not isinstance(definition_state, str) or definition_state not in DEFINITION_STATES:
             findings.append(finding("invalid-definition-state", f"{instance_id}.definition_state is invalid", obj=instance_id))
-        if mode == "required" and (owner is None or definition is None or definition_state == "draft"):
+        gaps = []
+        if mode == "required" and (owner is None or definition is None or definition_state not in ("reviewed", "frozen")):
+            gaps.append("required_but_undefined")
             required_undefined.append(instance_id)
             findings.append(finding("required-contract-undefined", f"{instance_id} is required but not review-ready", severity="incomplete", obj=instance_id))
         dependencies = raw.get("depends_on")
@@ -312,39 +346,63 @@ def validate_registry(document: Any) -> dict[str, Any]:
         authorization = current_ref(normalized_refs["authorization_refs"])
         claims = normalized_refs["claim_refs"]
         claim = current_ref(claims)
-        if mode == "required" and definition_state in {"reviewed", "frozen"} and not implementation:
-            defined_unimplemented.append(instance_id)
-            findings.append(finding("required-contract-unimplemented", f"{instance_id} is defined but has no current implementation reference", severity="incomplete", obj=instance_id))
-        if implementation and implementation.get("state") == "implemented" and (not verification or verification.get("state") != "pass"):
-            implemented_unverified.append(instance_id)
-            findings.append(finding("implementation-unverified", f"{instance_id} is implemented but lacks a passing current verification", severity="incomplete", obj=instance_id))
-        if mode == "required" and (not evidence or evidence.get("state") in {None, "absent", "partial", "invalidated", "stale"}):
-            evidence_missing_or_stale.append(instance_id)
-            findings.append(finding("evidence-missing-or-stale", f"{instance_id} lacks current admitted evidence", severity="incomplete", obj=instance_id))
-        if claim:
-            claim_state = claim.get("state")
-            if claim_state not in {"unreviewed", "supported", "contradicted", "rejected", "unsupported", "stale"}:
-                findings.append(finding("invalid-claim-state", f"{claim['id']} has an unsupported claim state", obj=claim["id"]))
-            if claim_state in {"supported", "contradicted", "rejected", "unsupported"} and not independent_decision(claim):
-                claim_review_gaps.append(claim["id"])
-                findings.append(finding("claim-review-missing", f"{claim['id']} declares a reviewed outcome without an independent review reference", severity="incomplete", obj=claim["id"]))
-            if claim_state == "supported" and claim.get("ceiling_compatibility") != "within":
-                claims_exceeding.append(claim["id"])
-                findings.append(finding("claim-boundary-unreviewed", f"{claim['id']} is marked supported without reviewed ceiling compatibility", obj=claim["id"]))
-        if "claim_reviewed" in gates and (
-            not claim
-            or claim.get("state") in {None, "unreviewed", "stale"}
-            or not independent_decision(claim)
-        ):
-            gap_id = claim["id"] if claim else instance_id
-            if gap_id not in claim_review_gaps:
-                claim_review_gaps.append(gap_id)
-                findings.append(finding("claim-review-missing", f"{instance_id} requires a current independent claim review", severity="incomplete", obj=instance_id))
-        if "execution_authorized" in gates and (not authorization or authorization.get("state") != "granted" or not independent_decision(authorization)):
-            authorization_gaps.append(instance_id)
-            findings.append(finding("authorization-missing", f"{instance_id} has no traceable granted authorization decision", severity="incomplete", obj=instance_id))
-        if mode in {"required", "unresolved"} and (instance_id in required_undefined or instance_id in defined_unimplemented or instance_id in implemented_unverified or instance_id in evidence_missing_or_stale):
+        # Reference presence is not a completed activity. Keep the original
+        # implemented_but_unverified bucket exclusive to actual implementations.
+        impl_state = implementation.get("state") if implementation else None
+        check_state = verification.get("state") if verification else None
+        evidence_state = evidence.get("state") if evidence else None
+        if mode == "required":
+            if definition_state in ("reviewed", "frozen") and impl_state != "implemented":
+                defined_unimplemented.append(instance_id)
+                gaps.append("defined_but_unimplemented")
+                findings.append(finding("required-contract-unimplemented",
+                    f"{instance_id} needs implemented; review current implementation state: {impl_state!r}",
+                    severity="incomplete", obj=instance_id))
+            if check_state != "pass":
+                if impl_state == "implemented":
+                    implemented_unverified.append(instance_id)
+                    gaps.append("implemented_but_unverified")
+                else:
+                    gaps.append("verification_not_passed")
+                findings.append(finding("implementation-unverified",
+                    f"{instance_id} needs pass; review current verification state: {check_state!r}",
+                    severity="incomplete", obj=instance_id))
+            if not evidence or evidence_state != "admitted" or evidence["id"].casefold() in circular:
+                evidence_missing_or_stale.append(instance_id)
+                gaps.append("evidence_missing_or_stale")
+                findings.append(finding("evidence-missing-or-stale",
+                    f"{instance_id} needs admitted evidence without circular decisions; review current state: {evidence_state!r}",
+                    severity="incomplete", obj=instance_id))
+        if mode == "unresolved" or gaps:
             affected_gates.update(gates)
+
+        # Decision gaps affect only the corresponding declared gate.
+        claim_state = claim.get("state") if claim else None
+        reviewed = claim_state in ("supported", "contradicted", "rejected", "unsupported")
+        needs_review = "claim_reviewed" in gates and mode != "not_applicable"
+        unknown_claim = claim and not reviewed and claim_state not in ("unreviewed", "stale")
+        if (needs_review or reviewed or unknown_claim) and not (reviewed and independent_decision(claim)):
+            gap_id = claim["id"] if claim else instance_id
+            claim_review_gaps.append(gap_id)
+            gaps.append("claim_review_gap")
+            findings.append(finding("claim-review-missing",
+                f"{instance_id} needs a reviewed outcome and independent review reference; current state: {claim_state!r}",
+                severity="incomplete", obj=gap_id))
+            if needs_review:
+                affected_gates.add("claim_reviewed")
+        if claim and claim_state == "supported" and claim.get("ceiling_compatibility") != "within":
+            claims_exceeding.append(claim["id"])
+            gaps.append("claims_exceeding_reviewed_support")
+            findings.append(finding("claim-boundary-unreviewed", f"{claim['id']} is marked supported without reviewed ceiling compatibility", obj=claim["id"]))
+            if needs_review:
+                affected_gates.add("claim_reviewed")
+        if mode != "not_applicable" and "execution_authorized" in gates and (
+            not authorization or authorization.get("state") != "granted" or not independent_decision(authorization)
+        ):
+            authorization_gaps.append(instance_id)
+            gaps.append("authorization_gap")
+            affected_gates.add("execution_authorized")
+            findings.append(finding("authorization-missing", f"{instance_id} has no traceable granted authorization decision", severity="incomplete", obj=instance_id))
         matrix.append({
             "instance_id": instance_id,
             "catalog_id": catalog_id,
@@ -362,14 +420,7 @@ def validate_registry(document: Any) -> dict[str, Any]:
             "authorization_refs": normalized_refs["authorization_refs"],
             "deliverable_refs": normalized_refs["deliverable_refs"],
             "required_gates": gates,
-            "gaps": [name for name, present in (
-                ("required_but_undefined", instance_id in required_undefined),
-                ("defined_but_unimplemented", instance_id in defined_unimplemented),
-                ("implemented_but_unverified", instance_id in implemented_unverified),
-                ("evidence_missing_or_stale", instance_id in evidence_missing_or_stale),
-                ("claim_review_gap", bool(claim and claim["id"] in claim_review_gaps) or (not claim and instance_id in claim_review_gaps)),
-                ("authorization_gap", instance_id in authorization_gaps),
-            ) if present],
+            "gaps": gaps,
         })
         contracts.append({**raw, "depends_on": dependencies})
 
@@ -404,7 +455,8 @@ def validate_registry(document: Any) -> dict[str, Any]:
         for field in ("affected_contracts", "affected_tasks", "affected_evidence", "affected_claims", "affected_deliverables"):
             if not unique_ids(amendment.get(field)):
                 findings.append(finding("invalid-amendment-reference-list", f"{label}.{field} must contain unique stable IDs", obj=label))
-        if isinstance(amendment.get("old_contract_revision"), bool) or not isinstance(amendment.get("old_contract_revision"), int) or isinstance(amendment.get("new_contract_revision"), bool) or not isinstance(amendment.get("new_contract_revision"), int) or amendment.get("new_contract_revision", 0) <= amendment.get("old_contract_revision", 0):
+        old, new = amendment.get("old_contract_revision"), amendment.get("new_contract_revision")
+        if type(old) is not int or type(new) is not int or not 1 <= old < new:
             findings.append(finding("invalid-amendment-revision", f"{label} must advance the contract revision", obj=label))
         if amendment.get("decision_ref") is not None and not stable(amendment.get("decision_ref")):
             findings.append(finding("invalid-amendment-decision", f"{label}.decision_ref is invalid", obj=label))
@@ -419,19 +471,20 @@ def validate_registry(document: Any) -> dict[str, Any]:
             values = amendment.get(field)
             if not isinstance(values, list) or any(not isinstance(item, str) or not item.strip() for item in values) or len(values) != len(set(values)):
                 findings.append(finding("invalid-amendment-text-list", f"{label}.{field} must contain unique non-empty text", obj=label))
-        for affected_contract in amendment.get("affected_contracts", []):
+        targets = amendment.get("affected_contracts")
+        for affected_contract in targets if unique_ids(targets) else []:
             if stable(affected_contract) and affected_contract.casefold() not in known:
                 findings.append(finding("unknown-affected-contract", f"{label} names unknown contract {affected_contract}", obj=label))
         amendments.append(amendment)
 
-    category_counts = Counter(item.get("category") for item in contracts if item.get("category") in CATEGORIES)
+    category_counts = Counter(item["category"] for item in contracts if isinstance(item.get("category"), str))
     blockers = [item for item in findings if item["severity"] == "blocker"]
     incomplete = [item for item in findings if item["severity"] == "incomplete"]
     status = "failed" if blockers else "incomplete" if incomplete else "valid"
     next_action = (
         "Resolve the first blocking finding and rerun validation."
         if blockers else
-        "Complete the first incomplete required contract and rerun validation."
+        "Resolve the first incomplete finding with its owner and rerun validation; do not bypass affected gates."
         if incomplete else
         "Use an independent gate or claim review before any consequential action."
     )
@@ -456,14 +509,29 @@ def validate_registry(document: Any) -> dict[str, Any]:
 
 
 def impact_for(validation: dict[str, Any], change_id: str) -> dict[str, Any]:
-    amendment = next((item for item in validation["amendments"] if item.get("change_id") == change_id), None)
-    if amendment is None:
+    if not stable(change_id):
+        raise ValueError("invalid change_id: expected a stable identifier")
+    # Detect conflicts as in validate_registry, but keep exact spelling for lookup.
+    identity = change_id.casefold()
+    matches = [item for item in validation["amendments"]
+               if stable(item.get("change_id")) and item["change_id"].casefold() == identity]
+    if len(matches) > 1:
+        raise ValueError(f"ambiguous change_id: {change_id}")
+    if not matches or matches[0]["change_id"] != change_id:
         raise ValueError(f"unknown change_id: {change_id}")
+    amendment = matches[0]
     reverse: dict[str, set[str]] = defaultdict(set)
     for contract in validation["contracts"]:
         for dependency in contract.get("depends_on", []):
             reverse[dependency.casefold()].add(contract["instance_id"])
-    queue = deque(amendment.get("affected_contracts", []))
+    # Do not follow malformed lists or guess which duplicate identity won.
+    def declared(field: str) -> list[str]:
+        values = amendment.get(field)
+        return values if unique_ids(values) else []
+
+    blockers = [item for item in validation["findings"] if item["severity"] == "blocker"]
+    ambiguous = any(item["code"] in ("invalid-or-duplicate-change-id", "duplicate-contract-instance-id") for item in blockers)
+    queue = deque([] if ambiguous else declared("affected_contracts"))
     affected: list[str] = []
     seen: set[str] = set()
     while queue:
@@ -475,25 +543,37 @@ def impact_for(validation: dict[str, Any], change_id: str) -> dict[str, Any]:
         affected.append(current)
         queue.extend(sorted(reverse.get(identity, set())))
     matrix_by_id = {item["instance_id"].casefold(): item for item in validation["matrix"]}
-    claims = set(amendment.get("affected_claims", []))
-    deliverables = set(amendment.get("affected_deliverables", []))
+    # Keep the amendment's explicit spelling. Derive only additional evidence;
+    # never promote an old record, or choose a winner from ambiguous history.
+    direct_evidence = {item.casefold() for item in declared("affected_evidence")}
+    evidence: dict[str, str] = {}
+    claims = {item.casefold(): item for item in declared("affected_claims")}
+    deliverables = {item.casefold(): item for item in declared("affected_deliverables")}
+    duplicates = {item["object"].casefold() for item in blockers if item["code"] == "duplicate-record-reference-id"}
     gates: set[str] = set()
+    current_scope: list[str] = []
     for contract_id in affected:
         row = matrix_by_id.get(contract_id.casefold())
-        if row:
-            claims.update(ref["id"] for ref in row["claim_refs"])
-            deliverables.update(ref["id"] for ref in row["deliverable_refs"])
-            gates.update(row["required_gates"])
+        if not row or row["applicability"] == "not_applicable" or row["definition_state"] == "superseded":
+            continue
+        current_scope.append(row["instance_id"])
+        for field, target in (("evidence_refs", evidence), ("claim_refs", claims), ("deliverable_refs", deliverables)):
+            ref = current_ref(row[field])
+            if ref and ref.get("state") != "superseded" and ref["id"].casefold() not in duplicates:
+                target.setdefault(ref["id"].casefold(), ref["id"])
+        gates.update(row["required_gates"])
     return {
+        **({"findings": blockers} if blockers else {}),
         "schema_version": IMPACT_SCHEMA,
         "change_id": change_id,
-        "directly_affected_contracts": amendment.get("affected_contracts", []),
+        "directly_affected_contracts": declared("affected_contracts"),
         "affected_contract_closure": affected,
-        "stale_verification_scope": affected,
-        "affected_tasks": amendment.get("affected_tasks", []),
-        "affected_evidence": amendment.get("affected_evidence", []),
-        "affected_claims": sorted(claims),
-        "affected_deliverables": sorted(deliverables),
+        "stale_verification_scope": current_scope,
+        "affected_tasks": declared("affected_tasks"),
+        "affected_evidence": declared("affected_evidence"),
+        "additional_current_evidence": sorted(evidence[key] for key in evidence.keys() - direct_evidence),
+        "affected_claims": sorted(claims.values()),
+        "affected_deliverables": sorted(deliverables.values()),
         "affected_gates": sorted(gates),
         "required_revalidation": amendment.get("required_revalidation", []),
         "next_allowed_action": amendment.get("next_allowed_action"),
