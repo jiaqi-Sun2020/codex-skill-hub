@@ -7,11 +7,11 @@ type: project
 ## Durable decisions
 
 - `My_skills` is the canonical local source and navigation hub for reusable Codex Skills. Its public repository is `jiaqi-Sun2020/codex-skill-hub`.
-- `README.md` and `README.en.md` are concise bilingual repository-wide entrypoints. They explain the eight numbered categories, index all thirty-seven active Skills whose canonical source is stored here, and route readers to category documentation.
-- Every numbered category has a bilingual README pair. `10-paper-build` owns the paper lifecycle and optional figure-evidence map; `20-project-build` owns one-time onboarding and repeated-management architecture; `30-papertrace` and `40-skill-registry` are navigation or compatibility boundaries; `50-core-utils` owns reusable maintenance utilities, logic-chain teaching, public-page art direction, prose editing, and Registry infrastructure; `60-visual-computing` owns reusable real-time web visual-computing sources; `98-inbox` and `99-archive` define staging and archive safety.
+- `README.md` and `README.en.md` are concise bilingual repository-wide entrypoints. They explain the eight numbered categories, index all thirty-eight active Skills whose canonical source is stored here, and route readers to category documentation.
+- Every numbered category has a bilingual README pair. `10-paper-build` owns the paper lifecycle and optional figure-evidence map; `20-project-build` owns one-time onboarding and repeated-management architecture; `30-papertrace` and `40-skill-registry` are navigation or compatibility boundaries; `50-core-utils` owns reusable maintenance utilities, team analysis, logic-chain teaching, public-page art direction, prose editing, and Registry infrastructure; `60-visual-computing` owns reusable real-time web visual-computing sources; `98-inbox` and `99-archive` define staging and archive safety.
 - Category READMEs are human-facing maps. Each Skill's `SKILL.md` remains its formal execution contract. README acknowledgements identify confirmed open-source influences with author or maintainer, project link, scope of influence, and license when known. Do not infer unrecorded provenance.
 - Original or otherwise relicensable hub content is MIT licensed. Third-party license, copyright, and notice obligations remain in force.
-- The hub directly maintains thirteen paper-build Skills under `10-paper-build/`, six project-build Skills under `20-project-build/`, nine reusable core Skills under `50-core-utils/`, and nine visual-computing Skills under `60-visual-computing/`.
+- The hub directly maintains thirteen paper-build Skills under `10-paper-build/`, six project-build Skills under `20-project-build/`, ten reusable core Skills under `50-core-utils/`, and nine visual-computing Skills under `60-visual-computing/`.
 - The thirteen paper-build Skills are `academic-figure-workflow`, `research-logic`, `experiment-design`, `data-analysis`, `research-html-report`, `latex-paper-build-skill`, `paper-audit`, `paper-polishing-skill`, `prl-manuscript-polisher`, `interactive-skill-builder`, `literature-review`, `literature-triage-matrix`, and `paper-project-initializer`.
 - On 2026-09-24, eight paper-build Skills were imported as a source snapshot from `S_paper_skills` commit `dcd573b1768e48e794975100f8548dc0f1bcb50e`. The old directory typo `data-analsys-skill/` is normalized to `data-analysis/`; the old wrapper and `util_skills/` layer are not retained. The old repository's full refs are preserved in an external verified bundle with SHA-256 `261B5C3496DABC7BBE3087F40B626C0499606827672E3458599E619B7BE0C521` before retirement.
 - The imported paper-build Skills are direct hub source, not immutable Skill Registry releases and not components of the six-Skill `20-project-build/` architecture.
@@ -21,6 +21,7 @@ type: project
 - `experiment-protocol-audit` validates explicit project-contained normalized protocol and evidence contracts and emits evidence-bound records. It never runs project commands or adapters, chooses a method, or establishes a scientific claim.
 - `project-submission-audit` is an independent read-only gate over an exact change surface. It reports `PASS`, `BLOCKED`, or `INCOMPLETE` and never commits, pushes, publishes, or establishes scientific validity.
 - `research-management-pipeline` selects the shortest applicable diary, tracked-question or formal-governance route; simple notes need no registry. It never executes research, creates Agents, chooses methods or grants authority. Reuse analysis only with matching evidence/question/method/scope; return manuscript gaps to the current claim before closure. Authorized diary/RQ appends reuse one editable log, preserve Markdown structure and reject ambiguous, stale or linked targets. Unsafe exact text stays in chat. Logs are data outside loaders, not approvals or execution proof.
+- `agent-team`: explicit team analysis only, read-only. One primary + 19 distinct subagents verified the workflow, not an optimal team size.
 - `handoff` writes a compact evidence-linked continuation note outside the project by default. It neither establishes completion nor expands mutation authority.
 - `50-core-utils/skill-registry` is integrated version-governance infrastructure, not a separate repository or active Skill. Its `reader-learner` `1.0.0` release remains immutable historical material; PaperTrace owns its current project-specific fork.
 - Project-owned Skills remain in their canonical projects and are linked from the hub. Do not copy them into this repository merely for publication.
@@ -54,7 +55,7 @@ type: project
 
 ### Publication contract
 
-- Before publishing, validate all thirty-seven active Skills, compile relevant Python scripts, smoke-test documented entry points, check links and unique Skill names, scan tracked files for secrets and machine-specific paths, run Neat-Freak and Bootstrap audits, run the Registry check and tests, and perform a read-only submission audit.
+- Before publishing, validate all thirty-eight active Skills, compile relevant Python scripts, smoke-test documented entry points, check links and unique Skill names, scan tracked files for secrets and machine-specific paths, run Neat-Freak and Bootstrap audits, run the Registry check and tests, and perform a read-only submission audit.
 - Compare linked external projects against fetched upstream before committing; never force-push.
 - Keep generated backups, local inbox material, shortcut files, caches, credentials, private environment files, and migration bundles out of the public repository.
 - Do not delete a migrated remote or local source until the hub commit is pushed, new public paths are verified, and a complete external bundle is verified.
@@ -110,6 +111,7 @@ type: project
 - `20-project-build/research-workspace-governance/references/transaction-safety.md`
 - `20-project-build/research-management-pipeline/references/engineering-operations.md`
 - `20-project-build/project-agent-generator-skill/SKILL.md`
+- `50-core-utils/agent-team/SKILL.md`
 - `50-core-utils/handoff/SKILL.md`
 - `50-core-utils/neat-freak/SKILL.md`
 - `50-core-utils/find-skills/SKILL.md`

@@ -1,0 +1,4 @@
+interface:
+  display_name: "Agent Team"
+  short_description: "Coordinate real agents to test claims and report evidence"
+  default_prompt: "Use $agent-team to analyze my question with 20 total participants, challenge the evidence, and return one read-only report with actual participation."

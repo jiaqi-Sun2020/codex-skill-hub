@@ -4,7 +4,7 @@
 
 `codex-skill-hub` is the central source and navigation repository for reusable Codex Skills. It keeps project governance, paper delivery, cross-project utilities (including logic-chain teaching), and real-time visual computing separate so every capability has one canonical source while users retain one concise place to find the correct workflow.
 
-The repository directly maintains 37 active Skills: thirteen under `10-paper-build`, six under `20-project-build`, nine under `50-core-utils`, and nine under `60-visual-computing`. Version-registry infrastructure, external shortcuts, staging, and archives are not counted as active Skills.
+The repository directly maintains 38 active Skills: thirteen under `10-paper-build`, six under `20-project-build`, ten under `50-core-utils`, and nine under `60-visual-computing`. Version-registry infrastructure, external shortcuts, staging, and archives are not counted as active Skills.
 
 The [paper index](10-paper-build/README.en.md) groups its entries by purpose: workflow tools, research and evidence, figures and reports, and manuscript review. Grouping changes neither invocation names nor paper stages.
 
@@ -47,7 +47,7 @@ The three documentation layers have distinct responsibilities:
 
 `.agents/` stores project Agent context and durable knowledge; `.codex/` stores project-local startup loading. Neither replaces the human overview or creates another root `AGENTS.md`.
 
-## Thirty-seven active Skills
+## 38 active Skills
 
 | Category | Skill | One-line responsibility |
 |---|---|---|
@@ -72,6 +72,7 @@ The three documentation layers have distinct responsibilities:
 | Project build | `project-submission-audit` | Read-only audit the actual change surface before submission or delivery |
 | Core utility | `neat-freak` | Repeatedly reconcile README, Agent documents, and durable project knowledge |
 | Core utility | `handoff` | Produce a compact, evidence-linked continuation handoff |
+| Core utility | `agent-team` | Delegate investigation, challenge and verification to real subagents for one evidence-linked report |
 | Core utility | `skill-audit-refactor` | Audit, simplify, split, or refactor an existing Skill |
 | Core utility | `training-code-architecture` | Turn training scripts into reusable, configuration-driven architecture |
 | Core utility | `find-skills` | Find candidate Skills from local, curated, and public sources; inspect them before helping install with user approval |
@@ -101,6 +102,7 @@ The three documentation layers have distinct responsibilities:
 | Update README, `.agents`, or durable knowledge in an initialized project | Use the repeated maintenance tools in [50-core-utils](50-core-utils/README.en.md) |
 | A completed manuscript needs mock peer review or revision re-review | Use [paper-audit](10-paper-build/manuscript-review/paper-audit/SKILL.md); read-only report by default, no automatic edits |
 | Audit a Skill or reorganize training code | Choose the corresponding core utility |
+| Have multiple agents investigate and cross-check one question | Use [agent-team](50-core-utils/agent-team/SKILL.md) in a session that allows delegation; read-only by default |
 | Find, verify, or compare an external Skill | Use `find-skills` in [50-core-utils](50-core-utils/README.en.md); candidate installation still needs explicit authorization |
 | Design or improve a landing page, portfolio, brand site, or product showcase | Use [Taste Skill](50-core-utils/taste-skill/SKILL.md); dashboards and app screens are outside its default scope |
 | Explain a system, workflow, relationship, or code architecture interactively, or request a one-page explainer | Use [Archify](50-core-utils/archify/SKILL.md); the central snapshot grants neither global installation nor execution authority |

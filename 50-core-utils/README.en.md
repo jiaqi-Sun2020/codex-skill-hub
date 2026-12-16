@@ -2,7 +2,7 @@
 
 [中文](README.md) | [English](README.en.md) | [Back to the root README](../README.en.md)
 
-`50-core-utils/` stores nine active Skills reusable across projects plus version-registry infrastructure that is not counted as an active Skill. These components do not define domain research methods or replace the project-governance ownership in `20-project-build`.
+`50-core-utils/` stores ten active Skills reusable across projects plus version-registry infrastructure that is not counted as an active Skill. These components do not define domain research methods or replace the project-governance ownership in `20-project-build`.
 
 ## Overall framework
 
@@ -14,6 +14,9 @@ neat-freak: repeated project-information and loading maintenance
   ├─ training-code-architecture: reorganize training engineering
   ├─ find-skills: discover and inspect external Skill candidates
   └─ handoff: pause, transfer, or change sessions
+
+Multi-agent analysis
+  └─ agent-team: investigate → challenge → check sources and reasoning → synthesize and review
 
 Central Skill version governance
   └─ skill-registry: source, immutable releases, and consumer relationships
@@ -37,6 +40,7 @@ Prose editing
 |---|---|---|---|
 | [`neat-freak`](neat-freak/SKILL.md) | Active Skill | Repeatedly audit and synchronize README, `.agents`, durable knowledge, and existing managed loading after initial generation | Initial framework generation, governance records, or scientific interpretation |
 | [`handoff`](handoff/SKILL.md) | Active Skill | Produce a compact, evidence-linked continuation handoff | Proving task completion or expanding the next Agent's authority |
+| [`agent-team`](agent-team/SKILL.md) | Active Skill | Coordinate real subagents to check evidence and objections, returning one report with participation records | Replacing specialist review, executing recommendations, simulating missing participants, or granting authority |
 | [`skill-audit-refactor`](skill-audit-refactor/SKILL.md) | Active Skill | Audit Skill triggering, scope, resources, duplication, and safety, then make the smallest refactor | Expanding capability without evidence or removing necessary safety gates |
 | [`training-code-architecture`](training-code-architecture-skill/SKILL.md) | Active Skill | Extract configuration, factories, adapters, training loops, and reproducible outputs from existing training scripts | Hard-coding one dataset, model, or metric as a universal standard |
 | [`find-skills`](find-skills/SKILL.md) | Active Skill | Find, inspect, and recommend external Skills; help install only after explicit user approval | Automatically installing candidates, replacing human safety judgment, or adding outside Skills to this Hub |
@@ -53,6 +57,7 @@ Prose editing
 - Existing machine-learning training code needs a reusable architecture: use `training-code-architecture`.
 - External Skills need to be discovered, inspected, or compared: use `find-skills`; it reads local locations, the AI Roasting library, skills.sh, and GitHub, and still requires explicit approval before candidate installation.
 - Work is paused, context is compacted, or another session will continue: use `handoff`.
+- For explicit team analysis, read `agent-team/SKILL.md` in a session that allows native delegation. Once discoverable, ask: “Use $agent-team with 20 agents including the coordinator. Compare two options using only the supplied material, look for counterexamples and return one read-only report.” Central source is not a global installation.
 - An unfamiliar concept, symbol, equation, or paper method: `logic-chain-tutor` works independently, without Agent scaffolding or a paper pipeline. Without the source, explain general principles and defer paper-specific judgments until the relevant excerpt is available. An explicit request for a complete derivation gets every step in one response; guided practice cues only the missing step. Assess both the conclusion and the stated reason, leaving unstated reasoning unknown.
 - A public-facing page needs design or improvement: read `taste-skill/SKILL.md`, invoked as `design-taste-frontend`; see [provenance](taste-skill/UPSTREAM.md) for prerequisites, licensing and the fixed version. Like `find-skills`, this is central source only, not automatic global discovery.
 - A system, workflow, relationship, state, or code architecture needs explanation, or a one-page explainer is requested: read `archify/SKILL.md`; see [provenance](archify/UPSTREAM.md) for the fixed version, execution boundaries and licenses. It does not replace `academic-figure-workflow` in the paper category.
@@ -68,6 +73,7 @@ When `.agents` is missing, use `20-project-build/project-agent-generator-skill` 
 
 - “audit / check / review” is read-only by default; writing requires an explicit initialization, synchronization, repair, or maintenance request.
 - Preserve user changes and dirty worktrees; do not use repository-wide rollback to clean unrelated work.
+- A full `agent-team` run uses the primary and 19 distinct subagents, possibly in batches rather than simultaneously. Stop if delegation is unavailable; disclose incomplete coverage. Role-play and votes are not evidence. Delegation grants no network, write or execution rights.
 - Registry `releases/` are immutable snapshots and are not edited directly.
 - Project-owned forks are not silently overwritten from central historical releases.
 - Handoff writes to the operating-system temporary directory by default and does not copy secrets or full conversations.
@@ -92,6 +98,8 @@ python -X utf8 -B ".\50-core-utils\skill-registry\tests\test_skill_registry.py"
 The corresponding `SKILL.md` or Registry README remains authoritative for commands, approval gates, inputs, and outputs.
 
 ## Provenance and license
+
+`agent-team` uses original local instructions informed by [VoltAgent](https://github.com/VoltAgent/awesome-codex-subagents) for role separation, [Weizhena](https://github.com/Weizhena/Deep-Research-skills) for batching, [SwarmResearch](https://github.com/SwarmResearch/SwarmResearch) for diverse exploration, [Andrej Karpathy](https://github.com/karpathy/llm-council) for peer review, [LangChain](https://github.com/langchain-ai/open_deep_research) for concurrency limits and [OpenAI](https://github.com/openai/openai-agents-python/tree/main/examples/financial_research_agent) for bounded revision and verification. No upstream code, templates or runtime dependencies are bundled.
 
 [`Humanizer`](https://github.com/blader/humanizer), maintained by Siqi Chen (blader), is MIT licensed, version `3.1.0`, pinned to `8c307f367c91bd974002f10f2be2965d642c13df`. Nine execution, documentation, license and offline-validation files were selected from the owner-provided local copy and matched to that commit. Local changes include README whitespace cleanup and file-write authorization; [provenance](humanizer/UPSTREAM.md) was added. Plugin JSON remains for the original validator; no plugin/global installation or private paper material is included.
 

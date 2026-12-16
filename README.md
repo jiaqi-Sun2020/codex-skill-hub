@@ -4,7 +4,7 @@
 
 `codex-skill-hub` 是可复用 Codex Skill 的中央源码与导航仓库。它把项目治理、论文交付、跨项目工具（包括逻辑链教学）和实时视觉计算能力分开维护，使每项能力只有一个正式源码位置，同时让使用者能够从一个简洁入口找到正确流程。
 
-本仓库当前直接维护 37 个活动 Skill：`10-paper-build` 13 个、`20-project-build` 6 个、`50-core-utils` 9 个、`60-visual-computing` 9 个。版本注册基础设施、外部项目快捷入口、暂存区和归档区不计入活动 Skill。
+本仓库当前直接维护 38 个活动 Skill：`10-paper-build` 13 个、`20-project-build` 6 个、`50-core-utils` 10 个、`60-visual-computing` 9 个。版本注册基础设施、外部项目快捷入口、暂存区和归档区不计入活动 Skill。
 
 论文 Skill 按用途分为工作流工具、研究与证据、图件与报告、稿件与审稿四组；可从[论文分类索引](10-paper-build/README.md)直达各入口。分组不改变调用名或论文阶段。
 
@@ -47,7 +47,7 @@
 
 `.agents/` 保存项目 Agent 上下文与长期知识，`.codex/` 保存项目级启动加载。二者不是人类总览的替代品，也不会在根目录生成另一份 `AGENTS.md`。
 
-## 37 个活动 Skill
+## 38 个活动 Skill
 
 | 分类 | Skill | 一句话职责 |
 |---|---|---|
@@ -72,6 +72,7 @@
 | 项目构建 | `project-submission-audit` | 在提交或交付前只读审核实际变更面 |
 | 核心工具 | `neat-freak` | 重复维护 README、Agent 文档和长期知识的一致性 |
 | 核心工具 | `handoff` | 生成紧凑、证据链接明确的后续任务交接 |
+| 核心工具 | `agent-team` | 调度真实子 Agent 分工调查、反驳和核验，汇总一份有证据的报告 |
 | 核心工具 | `skill-audit-refactor` | 审核、精简、拆分或重构已有 Skill |
 | 核心工具 | `training-code-architecture` | 将训练脚本提炼为配置驱动的可复用工程架构 |
 | 核心工具 | `find-skills` | 从本机、受管目录与公开生态发现候选 Skill，先审查，再在用户许可时协助安装 |
@@ -101,6 +102,7 @@
 | 更新已初始化项目的 README、`.agents` 或长期知识 | 使用 [50-core-utils](50-core-utils/README.md) 中的持续维护工具 |
 | 论文写完，需要模拟审稿或修订回审 | 使用 [paper-audit](10-paper-build/manuscript-review/paper-audit/SKILL.md)；默认只读报告，不自动改稿 |
 | 审核一个 Skill 或整理训练代码 | 从核心工具分类选择对应 Skill |
+| 需要多名 Agent 分工分析同一问题并交叉核验 | 在允许委派的会话中使用 [agent-team](50-core-utils/agent-team/SKILL.md)，默认只读 |
 | 需要寻找、核验或比较外部 Skill | 使用 [50-core-utils](50-core-utils/README.md) 中的 `find-skills`；安装候选仍须先取得明确授权 |
 | 设计或改进落地页、作品集、品牌或产品展示页 | 使用 [Taste Skill](50-core-utils/taste-skill/SKILL.md)；仪表盘和应用屏幕不属于其默认范围 |
 | 将系统、流程、关系或代码架构解释为交互图，或明确要求一页解释 | 使用 [Archify](50-core-utils/archify/SKILL.md)；中央快照不等于全局安装或运行授权 |

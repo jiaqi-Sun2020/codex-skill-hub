@@ -27,7 +27,7 @@ INLINE = re.compile(
     r"(?<!`)\1(?!`)"
     r"|<!--|\n"
 )
-ACTIVE_COUNT = 37
+ACTIVE_COUNT = 38
 
 
 def load_pipeline():
@@ -332,14 +332,17 @@ class RepositoryNavigationTests(unittest.TestCase):
     def test_visible_inventory_heading_and_optional_outer_pipes(self):
         row = "Paper | `data-analysis` | Example"
         table = f"Category | Skill | Role\n---|---|---\n| {row} |\n{row}"
-        for title, wrong in (("37 个活动 Skill", "36 个活动 Skill"),
-                             ("Thirty-seven active Skills", "Thirty-six active Skills")):
+        for count, title, wrong in (
+            (ACTIVE_COUNT, f"{ACTIVE_COUNT} 个活动 Skill", "37 个活动 Skill"),
+            (ACTIVE_COUNT, f"{ACTIVE_COUNT} active Skills", "Thirty-seven active Skills"),
+            (37, "Thirty-seven active Skills", "Thirty-six active Skills"),
+        ):
             sample = f"## {title}\n\n{table}"
-            self.assertEqual(list(index_names(sample, 37)), ["data-analysis"] * 2)
+            self.assertEqual(list(index_names(sample, count)), ["data-analysis"] * 2)
             for invalid in (f"<!--\n{sample}\n-->", sample.replace(title, wrong),
                             sample + "\nCategory | malformed"):
                 with self.subTest(title=title, invalid=invalid), self.assertRaises(AssertionError):
-                    list(index_names(invalid, 37))
+                    list(index_names(invalid, count))
 
     def test_empty_and_quoted_duplicate_name_keys(self):
         entry = AUDIT / "SKILL.md"

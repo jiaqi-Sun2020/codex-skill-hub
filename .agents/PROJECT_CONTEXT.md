@@ -8,11 +8,11 @@
 ## Purpose
 
 `My_skills` is the owner-confirmed central navigation and source hub for local Codex
-skills. It separates thirty-seven directly maintained active Skills, versioned shared
+skills. It separates thirty-eight directly maintained active Skills, versioned shared
 skills, and project-owned forks. `.agents/AGENTS.md`
 is the single project entrypoint for `.agents/memory/MEMORY.md`; the trusted
 project-local `.codex/` Hook explicitly loads that entrypoint.
-The bilingual root READMEs document the thirty-seven Skills stored in this repository
+The bilingual root READMEs document the thirty-eight Skills stored in this repository
 and route readers to eight numbered categories. Each numbered category has a
 bilingual README pair for its human-facing framework, contents, boundaries, and
 maintenance entry points; individual `SKILL.md` files remain the formal execution
@@ -78,6 +78,7 @@ independent state axes, without duplicating the repository overview.
   `celestial-body-formation-skill` plus `gsap-core`, `gsap-timeline`,
   `gsap-scrolltrigger`, `gsap-plugins`, `gsap-utils`, `gsap-react`,
   `gsap-performance`, and `gsap-frameworks`.
+- `50-core-utils/agent-team/SKILL.md`: explicitly requested, read-only team investigation with native subagents.
 - `50-core-utils/logic-chain-tutor/SKILL.md`: central logic-chain teaching Skill.
 - `50-core-utils/taste-skill/SKILL.md`: fixed third-party public-page art-direction and visual-check Skill.
 - `50-core-utils/taste-skill/UPSTREAM.md`: fixed upstream base, local adaptations, licensing, and scope record.
@@ -91,12 +92,12 @@ independent state axes, without duplicating the repository overview.
 
 ## Current Facts
 
-- The fifteen direct project-build and reusable core Skills span two category directories:
+- The sixteen direct project-build and reusable core Skills span two category directories:
   `experiment-protocol-audit`, `project-agent-generator-skill`,
   `project-submission-audit`, `research-management-pipeline`, `research-project-pipeline`, and
   `research-workspace-governance` are maintained under `20-project-build/`;
-  `archify`, `design-taste-frontend`, `find-skills`, `handoff`, `humanizer`, `logic-chain-tutor`,
-  `neat-freak`, `skill-audit-refactor`, and `training-code-architecture-skill` remain under
+  `agent-team`, `archify`, `design-taste-frontend`, `find-skills`, `handoff`, `humanizer`,
+  `logic-chain-tutor`, `neat-freak`, `skill-audit-refactor`, and `training-code-architecture` are maintained under
   `50-core-utils/`.
 - `research-workspace-governance` owns domain-neutral governance of asset roles,
   locations, contract instances, status, evidence, amendments, invalidation, migration,
@@ -146,7 +147,7 @@ independent state axes, without duplicating the repository overview.
   `data-analysis`, `research-html-report`, `latex-paper-build-skill`, `paper-audit`,
   `paper-polishing-skill`, `prl-manuscript-polisher`, and
   `interactive-skill-builder`, `literature-review`, `literature-triage-matrix`, and `paper-project-initializer`.
-  They are separate from the thirteen project-build and reusable core Skills and
+  They are separate from the project-build and reusable core Skills and
   are maintained as hub source rather than Registry releases.
 - The four paper source groups contain 3 workflow tools, 5 research-cycle Skills,
   2 figure/report Skills and 3 manuscript-review Skills. The Pipeline owns the
@@ -211,7 +212,7 @@ independent state axes, without duplicating the repository overview.
   `50-core-utils/humanizer/`. It reduces formulaic prose only within an authorized
   text-editing task, preserves factual content and citations, and neither performs
   scientific review nor guarantees detector evasion.
-- `skill-registry` is infrastructure, not one of the fifteen direct project-build and reusable core Skills.
+- `skill-registry` is infrastructure, not an active Skill.
   `.pipeline-interface-backups/` contains rollback material and is not an active
   Skill source.
 - The registry retains `reader-learner` version `1.0.0` as historical release

@@ -2,7 +2,7 @@
 
 [中文](README.md) | [English](README.en.md) | [返回根 README](../README.md)
 
-`50-core-utils/` 保存九个可跨项目复用的活动 Skill，以及一套不计入活动 Skill 的版本注册基础设施。这些组件不定义研究领域方法，也不替代 `20-project-build` 的项目治理所有权。
+`50-core-utils/` 保存十个可跨项目复用的活动 Skill，以及一套不计入活动 Skill 的版本注册基础设施。这些组件不定义研究领域方法，也不替代 `20-project-build` 的项目治理所有权。
 
 ## 整体框架
 
@@ -14,6 +14,9 @@ neat-freak：重复维护项目信息与加载一致性
   ├─ training-code-architecture：整理训练工程
   ├─ find-skills：发现并审查外部 Skill 候选
   └─ handoff：暂停、转交或切换会话
+
+多 Agent 协作分析
+  └─ agent-team：分工调查 → 反例挑战 → 核验证据与推断 → 汇总与复审
 
 中央 Skill 版本治理
   └─ skill-registry：源码、不可变发布与消费关系
@@ -37,6 +40,7 @@ neat-freak：重复维护项目信息与加载一致性
 |---|---|---|---|
 | [`neat-freak`](neat-freak/SKILL.md) | 活动 Skill | 在首次框架生成后重复审计和同步 README、`.agents`、长期知识与既有受管加载 | 首次生成框架、修改治理记录或解释科学结果 |
 | [`handoff`](handoff/SKILL.md) | 活动 Skill | 生成紧凑、证据链接明确的后续任务交接 | 证明任务完成或扩大下一位 Agent 的授权 |
+| [`agent-team`](agent-team/SKILL.md) | 活动 Skill | 调度真实子 Agent，核对证据和异议，交付一份报告及实际参与记录 | 代替专业审核、执行建议、模拟缺席成员或授予权限 |
 | [`skill-audit-refactor`](skill-audit-refactor/SKILL.md) | 活动 Skill | 审核 Skill 的触发、范围、资源、重复和安全边界，并做最小重构 | 无依据地扩张能力或删除必要安全门 |
 | [`training-code-architecture`](training-code-architecture-skill/SKILL.md) | 活动 Skill | 将已有训练脚本提炼为配置、factory、adapter、训练循环和可复现输出架构 | 把特定数据集、模型或指标硬编码为所有项目标准 |
 | [`find-skills`](find-skills/SKILL.md) | 活动 Skill | 发现、检查并推荐外部 Skill；仅在用户明确同意后协助安装 | 自动安装候选、替代人工安全判断或把外部 Skill 纳入本 Hub |
@@ -53,6 +57,7 @@ neat-freak：重复维护项目信息与加载一致性
 - 需要把现有机器学习训练代码整理为可复用模板：使用 `training-code-architecture`。
 - 需要寻找、检查或比较外部 Skill：使用 `find-skills`；它读取本机、AI Roasting 目录、skills.sh 与 GitHub，安装候选前必须取得明确授权。
 - 任务暂停、压缩上下文或交给后续会话：使用 `handoff`。
+- 明确需要团队分析时，在允许原生委派的会话中读取 `agent-team/SKILL.md`。已可发现时可直接请求：“使用 $agent-team，20 个 Agent（含主协调者），仅依据所给材料比较两种方案，寻找反例并交一份只读报告。”中央源码不等于全局安装。
 - 学习陌生概念、符号、公式或论文方法：`logic-chain-tutor` 可独立讲解，无需项目框架或论文流水线。缺原文时可讲一般原理，涉及该文的判断等补充相关片段后再做。明确请求完整推导时，一次讲完并解释每一步；引导练习则只提示尚缺的一步。判断答案时同时检查结论与理由，不把未展示的推理判错或当作已掌握。
 - 设计或改进公开网页：读取 `taste-skill/SKILL.md`，调用名为 `design-taste-frontend`；准备、许可和固定版本见 [来源记录](taste-skill/UPSTREAM.md)。本仓库只保存中央源码，与 `find-skills` 一样不自动全局加载。
 - 解释系统、流程、关系、状态或代码架构，或明确要求一页解释：读取 `archify/SKILL.md`；固定版本、运行边界及许可见 [来源记录](archify/UPSTREAM.md)。不替代论文分类的 `academic-figure-workflow`。
@@ -67,6 +72,7 @@ neat-freak：重复维护项目信息与加载一致性
 
 - “audit / check / review” 默认只读；写入需要明确的初始化、同步、修复或维护请求。
 - 保留用户改动和脏工作区；不使用整仓库回退清理不相关内容。
+- `agent-team` 的完整团队为 1 主 + 19 个不同子 Agent，可分批，不保证同时运行。不能委派时停止；未完成时披露缺口，不用角色扮演或票数代替证据。联网、写入和执行不因组队而获准。
 - Registry 的 `releases/` 是不可变快照，不直接编辑。
 - 项目拥有的 fork 不从中央历史发布静默覆盖。
 - Handoff 默认写到系统临时目录，不把敏感信息或完整聊天复制进去。
@@ -91,6 +97,8 @@ python -X utf8 -B ".\50-core-utils\skill-registry\tests\test_skill_registry.py"
 具体命令、审批门和输入输出以相应 `SKILL.md` 或 Registry README 为准。
 
 ## 来源与许可
+
+`agent-team` 为本地原创指令，借鉴 [VoltAgent](https://github.com/VoltAgent/awesome-codex-subagents) 的职责分工、[Weizhena](https://github.com/Weizhena/Deep-Research-skills) 的分批调查、[SwarmResearch](https://github.com/SwarmResearch/SwarmResearch) 的多方向探索、[Andrej Karpathy](https://github.com/karpathy/llm-council) 的互评、[LangChain](https://github.com/langchain-ai/open_deep_research) 的并发管理及 [OpenAI](https://github.com/openai/openai-agents-python/tree/main/examples/financial_research_agent) 的有限修订与复核思路。不包含上游代码、模板或运行依赖。
 
 [`Humanizer`](https://github.com/blader/humanizer) 由 Siqi Chen（blader）维护，MIT 许可，版本 `3.1.0`，固定提交 `8c307f367c91bd974002f10f2be2965d642c13df`。从用户提供的本地副本选取9个执行、说明、许可及离线校验文件，全部与固定提交比对；本地清理 README 行尾空格并适配文件写回规则，详见 [来源记录](humanizer/UPSTREAM.md)。保留插件 JSON 供原版校验器读取，不安装插件、全局 Skill 或导入外部论文材料。
 

@@ -52,6 +52,7 @@ My_skills/
 |   `-- skill-registry.lnk
 |-- 50-core-utils/
 |   |-- README.md / README.en.md
+|   |-- agent-team/
 |   |-- archify/
 |   |-- find-skills/
 |   |-- handoff/
@@ -136,6 +137,7 @@ My_skills/
 - `20-project-build/research-management-pipeline/SKILL.md`
 - `20-project-build/research-project-pipeline/SKILL.md`
 - `20-project-build/research-workspace-governance/SKILL.md`
+- `50-core-utils/agent-team/SKILL.md`
 - `50-core-utils/handoff/SKILL.md`
 - `50-core-utils/skill-audit-refactor/SKILL.md`
 - `50-core-utils/training-code-architecture-skill/SKILL.md`
@@ -209,7 +211,7 @@ My_skills/
 ## Boundary Notes
 
 - The root README pair owns repository-wide purpose, category routing, and the
-  compact thirty-seven-Skill index. Every numbered category README pair owns only the
+  compact thirty-eight-Skill index. Every numbered category README pair owns only the
   human-facing map and boundaries for that category; `SKILL.md` files own formal
   execution contracts.
 - `20-project-build/` owns the six direct project-build Skill sources: Protocol
@@ -218,8 +220,11 @@ My_skills/
   Its bilingual README pair is a local technical map of those components, their
   four contract categories, independent state axes, and lifecycle routing; the
   root README pair remains the repository-wide overview.
-  `50-core-utils/` owns the nine reusable core Skills plus the non-Skill
+- `50-core-utils/` owns the ten reusable core Skills plus the non-Skill
   `skill-registry` infrastructure and `.pipeline-interface-backups/` rollback directory.
+  `agent-team` coordinates native investigation, challenge, verification and draft
+  review for one evidence-linked report. It neither replaces specialist review
+  nor grants network, write or execution authority.
   `find-skills` uses a fixed MIT-licensed upstream base with local adaptations: it discovers and
   inspects external candidates but does not install them without explicit user
   approval or create a user-level Codex copy. `taste-skill` uses a fixed
@@ -263,7 +268,7 @@ My_skills/
   not just preservation of old bytes.
 - `50-core-utils/logic-chain-tutor/` is the centrally stored logic-chain teaching
   Skill; its former external source, personal category, and personal shortcut are retired.
-- The fifteen direct project-build and reusable core Skills are used from their
+- The sixteen direct project-build and reusable core Skills are used from their
   designated central category directories and are not vendored into projects.
 - `research-workspace-governance` owns domain-neutral asset roles, governance
   locations, status, provenance, migration, retention, deletion, and comparison
