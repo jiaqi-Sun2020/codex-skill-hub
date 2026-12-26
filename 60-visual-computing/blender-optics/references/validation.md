@@ -60,6 +60,21 @@ Use `labels` to independently specify the permitted visible text for scientific 
 
 ## Studio review
 
+Part captions use the projected run and housing, not device order. An outward,
+consistent side is a preference, never a reason to move optics, reorder ports,
+omit text or cross a beam. Placement uses evaluated ink bounds; supply a suitable
+font for unsupported characters. For Greek text without a requested face the
+builder tries bundled math then mono outlines, scaling to the default cap height.
+Check counters, subscripts, and mixed degree/symbol strings at the intended size.
+
+Read back caption text, owner, slot, alignment and text offsets. Stop on
+detected missing glyphs, identity drift, cropping, overlap or foreground
+blockage. The orthographic ink test samples face
+centers against geometry, not shader opacity or final contrast. Check both
+views yourself. `annotation_check.placement_review` lists build-time side
+changes and tight spacing for review, not proof of misattribution. Trace each
+label to its own device, especially at bends and between parallel paths.
+
 Compare the PNG at intended slide and paper sizes, including grayscale: check oblique rings against same-color beams, transparent edges, miniature identity and chemical subscripts. For a standalone atlas check the last row against the platform too. If names are too small or shapes indistinguishable, enlarge or show groups separately; do not rely on color alone. Atlas readback checks specimen and caption structure, not scientific identity or pixel readability.
 
 Inspect a new build with `verify` as well as viewing the PNG. A camera-hidden optical face or a reversed, detached or missing required direction arrow stops verification. Readback compares the evaluated cone's narrow end with its actual propagation segment. No arrow is expected on internal relay spans, short spans or when disabled. Older files without segment markers are checked for visible contradictions but `arrow_bindings` stays UNVERIFIED: absence may be intentional. A graphic cut has no mechanical mount.

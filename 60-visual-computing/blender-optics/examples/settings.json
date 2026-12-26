@@ -1,6 +1,7 @@
 {
   "style": "both",
   "width": 3840,
+  "ratio": 1.25,
   "samples": 64,
   "radius": 0.044,
   "power": 1.95,

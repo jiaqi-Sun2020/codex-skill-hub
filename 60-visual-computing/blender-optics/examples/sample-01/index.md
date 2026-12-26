@@ -11,4 +11,6 @@
 
 光路工程绑定[独立的合成约束](optics/study.constraints.json)。从 Skill 根目录按[运行说明](../../references/runtime.md#run)调用 `verify` 时，同时传入 `--file examples/sample-01/optics/optics.blend --constraints examples/sample-01/optics/study.constraints.json`。来源检查仅覆盖声明的条件；识别环外观另行核对。图鉴不走光路验证，可用 [Studio 回归](../../tests/studio_regression.py) 检查两份公开工程。
 
-两份工程使用原生模型。光路工程内嵌 Blender 随附的 DejaVu Sans Mono 以保留 θ 字形；字体声明随工程保存在文本数据块中。PNG 保留原渲染像素，已去除源文件路径。
+读图时，沿上支路依次查看晶体上方的 BBO、LiNbO₃ 和 YVO₄；Polarizer 标在金色偏振片左侧。下排 HWP 的 θ 是未赋值的角度参数，QWP 的角度则指定为 30°。两种风格使用相同的标注位置。
+
+两份工程使用原生模型。光路工程内嵌 Blender 随附的 Noto Sans Math，用于 HWP θ；字体声明见工程内的文本数据块 `Noto-Sans-Math-OFL.txt`。PNG 保留原渲染像素，已去除源文件路径。

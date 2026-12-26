@@ -79,6 +79,56 @@ def glyphs(labels):
     return prove_glyphs(labels,fonts)
 
 
+def caption_paths(branch):
+    # Render exclusion is inherited per path. A second link can still contribute.
+    if branch.exclude or branch.collection.hide_render or branch.indirect_only:
+        return
+    yield branch
+    for child in branch.children:
+        yield from caption_paths(child)
+
+
+def caption_visibility(scene,texts,dg,foreground):
+    """Test actual ink against foreground geometry, not empty corners of text boxes."""
+    cam=scene.camera
+    toward=cam.matrix_world.to_quaternion()@Z
+    near=cam.matrix_world.translation.dot(toward)-cam.data.clip_start
+    view=cam.matrix_world.inverted()
+    def bounds(ev):
+        matrix=view@ev.matrix_world
+        pts=[matrix@V(p) for p in ev.bound_box]
+        return tuple(f(p[j] for p in pts) for f in (min,max) for j in (0,1)),max(p.z for p in pts)
+    meshes=[(ev,*bounds(ev)) for obj in foreground for ev in [obj.evaluated_get(dg)]]
+    for o in texts:
+        ev=o.evaluated_get(dg)
+        corners=[ev.matrix_world@V(p) for p in ev.bound_box]
+        # Anchor the typesetting, not a tessellator's subpixel extrema.
+        # Zero disables the layout constraint; even tiny nonzero dimensions can reflow text.
+        boxes=ev.data.text_boxes
+        check(ev.data.align_x==ev.data.align_y=='CENTER' and
+              len(boxes)==1 and abs(boxes[0].x)<=1e-6 and abs(boxes[0].y)<=1e-6 and
+              boxes[0].width==0 and boxes[0].height==0 and
+              ev.data.offset_x==ev.data.offset_y==0 and same(ev.matrix_world.translation,V(o['anchor'])),
+              'Caption ink position: '+o.name)
+        area,_=bounds(ev)
+        back=min((view@p).z for p in corners)
+        candidates=[m for m,r,z in meshes if z>back and overlaps(r,area)]
+        if not candidates:
+            continue
+        mesh=ev.to_mesh()
+        try:
+            check(len(mesh.polygons),'Missing caption geometry: '+o.name)
+            for obj in candidates:
+                inv=obj.matrix_world.inverted()
+                for face in mesh.polygons:
+                    start=ev.matrix_world@face.center+toward*.0001
+                    ray=inv.to_3x3()@toward*(near-start.dot(toward))
+                    check(not obj.ray_cast(inv@start,ray.normalized(),distance=ray.length)[0],
+                          'Obscured caption: '+o.name)
+        finally:
+            ev.to_mesh_clear()
+
+
 def annotations(scene,data,source,tagged,dg):
     texts=[o for o in scene.objects if o.type=='FONT']
     if not tagged:
@@ -120,6 +170,12 @@ def annotations(scene,data,source,tagged,dg):
               'Legend position: '+o.name)
     check(slots==Counter((o['category'],o['owner'],tuple(o['anchor'])) for o in texts+keys),
           'Label identity or slot changed: '+scene.name)
+    paths=list(caption_paths(dg.view_layer.layer_collection))
+    foreground={obj for branch in paths for obj in branch.collection.objects
+                if obj.type=='MESH' and obj.visible_camera and not obj.hide_render}
+    # Viewport-only hiding must not remove a real blocker from mesh evaluation.
+    with evaluate_for_readback(scene,extra=(*paths,*(p.collection for p in paths),*foreground)):
+        caption_visibility(scene,texts,bpy.context.evaluated_depsgraph_get(),foreground)
     return dict(status='PASS',objects=len(texts),
                 font_fallbacks=[o.data.body for o in texts if o.data.get('legend_fallback')])
 
@@ -367,18 +423,20 @@ def arrows(scene, paths, dg):
 
 
 @contextmanager
-def evaluate_for_readback(s,*collections):
+def evaluate_for_readback(s,*collections,extra=()):
     """Temporarily expose generated meshes and labels, never render switches."""
     if bpy.context.scene!=s:
         bpy.context.window.scene=s
     hidden=[]
     try:
+        items=list(extra)
         for col in collections:
             branches=[layer.layer_collection.children.get(col.name) for layer in s.view_layers]
-            for item in (col,*branches,*col.objects):
-                if item and item.hide_viewport:
-                    item.hide_viewport=False
-                    hidden.append(item)
+            items.extend((col,*branches,*col.objects))
+        for item in items:
+            if item and item.hide_viewport:
+                item.hide_viewport=False
+                hidden.append(item)
         yield
     finally:
         for item in reversed(hidden):
@@ -543,7 +601,8 @@ def _inspect(s,data,constraints,evidence,labels):
                 v=world_to_camera_view(s,s.camera,obj.matrix_world@V(corner))
                 check(0<v.x<1 and 0<v.y<1, 'Out of frame: '+obj.name)
         if obj.get('role') in ('label','swatch'):
-            corners=[world_to_camera_view(s,s.camera,obj.matrix_world@V(p)) for p in obj.bound_box]
+            ev=obj.evaluated_get(dg)
+            corners=[world_to_camera_view(s,s.camera,ev.matrix_world@V(p)) for p in ev.bound_box]
             box=tuple(f(p[j] for p in corners) for f in (min,max) for j in (0,1))
             check(min(box)>0 and max(box)<1,'Cropped label: '+obj.name)
             for other,r in boxes:
@@ -568,6 +627,7 @@ def _inspect(s,data,constraints,evidence,labels):
             obstruction['containment']='PASS'
     check(len(boxes)>0 and not labels.hide_render,'Missing annotations')
     words=annotations(s,data,constraints,tagged,dg)
+    words['placement_review']=list(s.get('placement_review',[]))
     directions=arrows(s,paths,dg) if tagged else 'UNVERIFIED'
     bindings=display_bindings(s,data['channels'],version,dg) if tagged else 'UNVERIFIED'
     return dict(source_checks=coverage,annotation_check=words,channel_bindings=bindings,

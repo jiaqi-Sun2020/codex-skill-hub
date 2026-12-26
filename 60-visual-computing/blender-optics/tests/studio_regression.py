@@ -509,3 +509,120 @@ for book in ('optics','atlas'):
     ring.location.x=start
     assert not ring_alerts()
     print('SAMPLE 1',book,'both views, missing seat, displacement and restoration OK')
+
+# Parallel rails with different propagation directions. Only the part list
+# changes order; port order is physical input and must not be sorted.
+def rail_labels(reverse):
+    bpy.ops.wm.read_factory_settings(use_empty=True)
+    parts=[]
+    rays=[]
+    for row,sign in (('north',1),('south',-1)):
+        for j,(kind,label) in enumerate(zip(('laser','hwp','lens','detector'),
+                                           ('Source','HWP θ','Lens','D₁' if sign>0 else 'D₂'))):
+            key=row+str(j)
+            parts.append(dict(id=key,kind=kind,at=[sign*(3*j-4.5),sign*2.5],label=label))
+            if j:
+                rays.append([row+str(j-1),'out',key,'ref'])
+    data=dict(parts=parts[::-1] if reverse else parts,rays=rays,channels={'ref':'#2288FF'})
+    build(data,dict(style='light',yaw=9,elevation=44),None,None)
+    scene=bpy.context.scene
+    inspect(scene,data)
+    words={o['owner']:o for o in scene.objects if o.get('category')=='part'}
+    view=scene.camera.matrix_world.inverted()
+    for i,o in words.items():
+        delta=view@o.location-view@scene.objects['Port.'+i].location
+        assert delta.y*(1 if i.startswith('north') else -1)>0
+    return scene,data,words,{i:o.location.copy() for i,o in words.items()}
+
+initial=rail_labels(False)[3]
+s,d,words,reordered=rail_labels(True)
+assert initial.keys()==reordered.keys() and all((initial[i]-p).length<.0001 for i,p in reordered.items())
+print('CAPTIONS parallel rails and harmless list reversal OK')
+word=words['north1']
+plain=words['north2']
+labels=s.collection.children['Annotations / light']
+labels.hide_viewport=False
+old=word.data.body,plain.data.body
+word.data.body=plain.data.body='H'
+bpy.context.view_layer.update()
+assert plain.dimensions.y>0 and abs(word.dimensions.y/plain.dimensions.y-1)<.01
+word.data.body,plain.data.body=old
+labels.hide_viewport=True
+print('CAPTIONS Greek and plain cap heights matched')
+def check_words():
+    return inspect(s,d)
+word['owner']='south1'
+rejects(check_words,'Caption mismatch')
+word['owner']='north1'
+word.data.body='HWP φ'
+rejects(check_words,'Caption mismatch')
+word.data.body='HWP '+chr(0x378)
+rejects(check_words,'Possible missing glyph')
+word.data.body='HWP θ'
+word.data.offset_x=.1
+rejects(check_words,'Caption ink position')
+word.data.offset_x=0
+check_words()
+print('CAPTIONS wrong owner, symbol, missing glyph and shifted ink rejected; restored OK')
+# Move only the text box, leaving the object and its recorded slot untouched.
+labels.hide_viewport=False
+def ink_center():
+    ev=word.evaluated_get(bpy.context.evaluated_depsgraph_get())
+    return ev.matrix_world@(sum(map(Vector,ev.bound_box),Vector())/8)
+box=word.data.text_boxes[0]
+assert len(word.data.text_boxes)==1 and (box.x,box.y,box.width,box.height)==(0,0,0,0)
+original=ink_center()
+target=s.objects['Port.'+plain['owner']].matrix_world.translation.copy()
+shift=word.matrix_world.to_3x3().inverted()@(target-original)
+box.x,box.y=shift.xy
+view=s.camera.matrix_world.inverted()
+error=(view@ink_center()-view@target).xy.length*s.render.resolution_x/s.camera.data.ortho_scale
+assert error<.01 and word.location==Vector(word['anchor'])
+rejects(check_words,'Caption ink position')
+box.x=box.y=0
+assert (ink_center()-original).length<.0001
+labels.hide_viewport=True
+check_words()
+print('CAPTIONS displaced text box rejected; target error in pixels',error)
+for axis in ('x','y'):
+    setattr(box,axis,1e-7)
+    check_words()
+    setattr(box,axis,1.1e-6)
+    rejects(check_words,'Caption ink position')
+    setattr(box,axis,0)
+for extent in ('width','height'):
+    setattr(box,extent,1e-7)
+    rejects(check_words,'Caption ink position')
+    setattr(box,extent,0)
+check_words()
+print('CAPTIONS offset tolerance, strict zero dimensions and restoration OK')
+eye=s.camera.matrix_world.to_quaternion()@Z
+center=word.location.copy()
+bpy.ops.mesh.primitive_cube_add(size=1,location=center+eye)
+cover=bpy.context.object
+cover.data.materials.append(word.active_material)
+rejects(check_words,'Obscured caption')
+parent=bpy.data.collections.new('Extra')
+child=bpy.data.collections.new('Nested')
+s.collection.children.link(parent)
+parent.children.link(child)
+child.objects.link(cover)
+s.collection.objects.unlink(cover)
+child.hide_render=True
+check_words()
+child.hide_render=False
+parent.hide_render=True
+check_words()
+s.collection.children.link(child)
+rejects(check_words,'Obscured caption')
+layer=bpy.context.view_layer.layer_collection.children[child.name]
+layer.exclude=True
+check_words()
+layer.exclude=False
+cover.hide_viewport=True
+rejects(check_words,'Obscured caption')
+assert cover.hide_viewport
+cover.hide_viewport=False
+cover.location=center-eye
+check_words()
+print('CAPTIONS hidden, excluded and secondary collection paths OK; real foreground rejected; rear OK')
