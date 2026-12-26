@@ -5,7 +5,8 @@ import unicodedata
 import json
 import bpy
 from mathutils import Vector as V, Quaternion
-from hardware import Parts, material, palette, SILVER
+from hardware import Parts, material, palette, SILVER, seal
+from catalog import STANDARD, runs, specification
 from layout import Z, check, solve, segments
 from semantics import caption
 from studio import choose_view, miniatures, title_font, prove_glyphs
@@ -68,11 +69,11 @@ def channel_material(role, channel, color, **options):
     return mat
 
 
-def beam(parts, a, b, channel, radius, arrow, segment):
+def beam(parts, a, b, channel, radius, arrow, segment, halo=2.15):
     delta=b-a
     direction=delta.normalized()
     obj=parts.drum((a+b)/2,radius,delta.length,('Path',channel),direction,bevel=0,n=24,role='ray')
-    glow=parts.drum((a+b)/2,2.15*radius,delta.length,('Glow',channel),direction,
+    glow=parts.drum((a+b)/2,halo*radius,delta.length,('Glow',channel),direction,
                     bevel=0,n=24,role='glow')
     pieces=[obj,glow]
     obj['has_arrow']=bool(arrow and delta.length>2.2)
@@ -148,6 +149,11 @@ def diagram(s, data, mid, pos, model, cfg, dark, font):
     s.camera=cam
     cam.data.type='ORTHO'
     yaw,el=choose_view(cfg,data,pos,model)
+    if 'preferred_view' in cfg:
+        from math import degrees
+        actual=[round(degrees(t),4) for t in (yaw,el)]
+        s['view_choice']=json.dumps(dict(reference=cfg['preferred_view'],actual=actual,
+            delta=[a-b for a,b in zip(actual,cfg['preferred_view'])]))
     check(.35<el<1.57, 'Elevation out of range (21..89 degrees)')
     view=V((sin(yaw)*cos(el),-cos(yaw)*cos(el),sin(el)))
     rot=(-view).to_track_quat('-Z','Y')
@@ -376,22 +382,30 @@ def build(data,cfg,proto,font,constraints=None):
         root.rotation_quaternion=Quaternion(Z,atan2(axes[i].y,axes[i].x))
         root.scale=(n.get('scale',1),)*3
         root['kind']=n['kind']
+        root['function']=n.get('function',n['kind'])
+        root['specification']=json.dumps(specification(n),sort_keys=True)
         root['axis']=list(axes[i])
         if 'setting' in n:
             root['setting_symbol']=n['setting']
         if 'angle' in n:
             root['setting_deg']=n['angle']
         Parts(geometry,mats,root).port(n,pos[i].z/root.scale.x,proto)
+    if cfg.get('standard')==STANDARD:
+        bpy.context.view_layer.update()
+        for root in model.objects:
+            if not (proto and root['kind']=='mirror'):
+                seal(root)
     colors={**data['channels'],**cfg.get('colors',{})}
     for key in data['channels']:
         mats['Path',key]=channel_material('Path',key,colors[key],glow=cfg.get('power',2.25))
         mats['Glow',key]=channel_material('Glow',key,colors[key],glow=1.2,glass=.83)
     radius=cfg.get('radius',.044)
     for a,k,b,c,start,end in segments(data,pos,radius):
-        ray=beam(Parts(rays,mats),start,end,c,radius,cfg.get('arrows',True) and not k.startswith('~'),a+'.'+k)
+        ray=beam(Parts(rays,mats),start,end,c,radius,cfg.get('arrows',True) and not k.startswith('~'),a+'.'+k,cfg.get('halo',2.15))
         ray.name='Ray.'+a+'.'+k
         if k.startswith('~'):
-            ray['arrival']=next(p for p in data['parts'] if p['id']==a)['tracks'][k[1:]]['from']
+            part=next(p for p in data['parts'] if p['id']==a)
+            ray['arrival']=next(t for name,_,t in runs(part) if name==k[1:])['from']
         ray['to']=b
         for field,val in data.get('beam_info',{}).get(a+'.'+k,{}).items():
             ray['beam_'+field]=val
@@ -401,6 +415,8 @@ def build(data,cfg,proto,font,constraints=None):
     for j,name in enumerate(views):
         s=studio_view(None if j else first,name,cfg)
         s['optics_readback']=2
+        if cfg.get('standard'):
+            s['standard']=cfg['standard']
         s['arrow_bindings']=True
         if j:
             for col in [model,geometry,rays]:
@@ -408,8 +424,13 @@ def build(data,cfg,proto,font,constraints=None):
         # Font evaluation must use the view layer that owns this style's labels.
         bpy.context.window.scene=s
         try:
+            view_cfg={**cfg,**cfg.get(name,{})}
+            if j and cfg.get('standard')==STANDARD and not {'height','ratio','width'}.intersection(cfg.get(name,{})):
+                # Fit the second projection to the same canvas; don't demote one view.
+                view_cfg['height']=first.render.resolution_y
+                view_cfg['width']=first.render.resolution_x
             diagram(s,{**data,'channels':{k:colors[k] for k in data['channels']}},mid,pos,model,
-                    {**cfg,**cfg.get(name,{})},name=='bench',font)
+                    view_cfg,name=='bench',font)
         finally:
             bpy.context.window.scene=first
     for screen in bpy.data.screens:

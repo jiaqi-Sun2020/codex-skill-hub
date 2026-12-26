@@ -3,7 +3,9 @@ name: blender-optics
 description: "Build, redraw, inspect or render editable Blender optical benches, component atlases and scientific beam-path diagrams from a paper figure, sketch, component list or natural language. Use for 光路图、三维光学元件图鉴、光学实验装置三维建模、量子光路重绘 and dual-style scientific renders. Not for summarizing a paper alone, pure theory, optical simulation or unrelated Blender work."
 ---
 
-# Blender Optics
+# Blender Optics v2.0
+
+For new diagrams and atlases use `--standard scientific_v2` ([preset](profiles/scientific_v2.json)); add `--preview` for proofs only. Keep a saved scene's own standard on verify/render. Reproduce earlier CLI defaults by omitting both switches. See [shared optics](references/modeling.md#shared-hardware) before interpreting a repeated symbol as several devices. Never replace an unsupported optic by changing only its label or function.
 
 Make an editable scientific **schematic**, not a prediction of apparatus performance. Respond in the user's language. Keep the original inputs read-only. Work in a fresh authorized output location outside this package. No network, installation, preference write, checkout or GUI launch is implicit.
 

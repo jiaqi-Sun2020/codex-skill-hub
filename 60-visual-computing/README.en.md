@@ -32,16 +32,17 @@ The celestial Skill's public references describe general rendering choices and a
 
 ## Blender Optics examples
 
-| Sample 1 | Scientific Light | Optical Bench |
+| Scene · editable files | Scientific Light | Optical Bench |
 |---|---|---|
-| Synthetic beam path · 3200 × 1821 | ![Light optical schematic](blender-optics/examples/sample-01/optics/light.png) | ![Dark optical schematic](blender-optics/examples/sample-01/optics/bench.png) |
-| Component atlas · 3840 × 2853 | ![Light component atlas](blender-optics/examples/sample-01/atlas/light.png) | ![Dark component atlas](blender-optics/examples/sample-01/atlas/bench.png) |
+| [Component atlas](blender-optics/examples/sample/atlas/atlas.blend) · 4800 × 4457 | ![Component atlas · light](blender-optics/examples/sample/atlas/light.png) | ![Component atlas · bench](blender-optics/examples/sample/atlas/bench.png) |
+| [Shared waveplate and recombination](blender-optics/examples/sample/shared/optics.blend) · 4800 × 2581 | ![Shared waveplate and recombination · light](blender-optics/examples/sample/shared/light.png) | ![Shared waveplate and recombination · bench](blender-optics/examples/sample/shared/bench.png) |
+| [Offset incidence and omitted paths](blender-optics/examples/sample/incidence/optics.blend) · 4800 × 3428 | ![Offset incidence and omitted paths · light](blender-optics/examples/sample/incidence/light.png) | ![Offset incidence and omitted paths · bench](blender-optics/examples/sample/incidence/bench.png) |
 
-[Notes and constraint scope](blender-optics/examples/sample-01/index.md) · [Editable optical scene](blender-optics/examples/sample-01/optics/optics.blend) · [Editable atlas scene](blender-optics/examples/sample-01/atlas/atlas.blend). Both use native models and can be edited as separate copies in Blender 4.5 LTS. The atlas implies no connections; the synthetic diagram establishes no experimental or physical simulation result.
+[Inputs, independent constraints and verification](blender-optics/examples/sample/index.md). Edit separate copies outside the package. The atlas implies no connections; the diagrams are synthetic, not experiments or simulations.
 
 ## Sources and license
 
-The public `blender-optics` examples use native models and contain none of the optional Ryo Mizuta Graphics component pack. The optical scene packs Blender's bundled DejaVu Sans Mono, with font notices retained in a scene text block; see the example notes.
+The public `blender-optics` examples use native models and contain none of the optional Ryo Mizuta Graphics component pack. The diagrams with θ pack Blender’s bundled Noto Sans Math, with font notices retained in a scene text block; see the example notes.
 
 The celestial Skill was imported from a local Codex Skill at the user's direction.
 Its `references/` cite [PBRT](https://www.pbr-book.org/) and the

@@ -43,6 +43,19 @@ For the full regression use an unedited **procedural dual-view splitter** built 
 
 For interactive viewing **only upon request**, use `& $bl --disable-autoexec $file`, check window title and visible geometry before claiming success. Switch between light and bench using the Scene selector. Annotations are hidden in the viewport, enabled in camera renders. Orbit/pan/zoom with middle mouse, Shift+middle and wheel. Save changes as a copy, especially before manual F12 output.
 
+## Scientific v2 delivery
+
+From the same root, add `--standard scientific_v2` for new builds and atlases. This loads the bundled [standard](../profiles/scientific_v2.json) before personal/project/task settings; the old 3840/64 defaults below describe **unprofiled** calls. V2 starts at 4800 px wide / 128 samples. Add `--preview` for 1600 / 16 proofs; explicit width and sample flags win. Inspect noise and final lettering before delivery. No automatic upgrade of saved scenes. Keep the original layout and independently transcribed evidence file together outside the package.
+
+```powershell
+& $bl @base build --standard scientific_v2 --layout examples/shared.json --constraints examples/shared.constraints.json --no-assets --out $out
+if ($LASTEXITCODE) { throw 'Build failed' }
+& $bl @base atlas --standard scientific_v2 --no-assets --out $out
+if ($LASTEXITCODE) { throw 'Atlas failed' }
+```
+
+The layout may use #RRGGBB or an explicit v2 channel alias such as `@signal` or `@loss`. No display value adds a wavelength or role. The common optical plane defaults to 1.24 drawing units; an explicit layout height overrides it. Camera choices record reference, actual and delta in degrees; fixed atlas framing is separate. Verify a saved v2 build without a standard flag, supplying the original constraints and optionally the layout; use the stored build defaults, not a new palette.
+
 ## Component atlas
 
 On request only, from the same root with the PowerShell variables above:

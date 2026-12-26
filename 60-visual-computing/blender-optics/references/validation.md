@@ -58,6 +58,16 @@ Use `labels` to independently specify the permitted visible text for scientific 
 - `pixel_review` samples the actual rendered PNG. Label rectangles report RGB range; paths compare centers to both sides, recording median, low samples and weakest point (pixel x,y from lower left). Add `{"pixel_review":{"alert_below":0.04}}` to an override for a task-specific 0–1 warning level; default alerts on flat/missing samples. Contrast may come from unrelated detail. Inspect every image for occlusion, text association and missing strokes. A fallback-outline check can flag missing symbols but does not prove typography.
 - `visual_review` starts UNVERIFIED. Record human image findings separately: readability, shadow/glare, ownership and orientation of symbols, visibility of connections, label associations and projected zone membership. Do not convert a successful render, a source match or a negative control into scientific certification.
 
+## V2 evidence and readback
+
+See the synthetic keys for [merging](../examples/shared.constraints.json) and [incidence](../examples/incidence.constraints.json). Use `functions` for explicit functions, `specifications` for each listed part's complete declared map of stage, depth, aperture, ratio, material, loss and displacement (only present keys), and `notices` for exact scan/omission notes. Pin the actual `tracks` including any common exit arrivals, and each omitted shared branch as `part.exit.R` or `part.exit.T` → `omitted`. Pin membership via parts, ports and tracks, not label similarity. Declare only exhaustive scopes strict. Unknown means not supplied, not a numeric zero.
+
+Both keys bind display channel names to output ports independently of roles and colors. Verify captions separately: missing references for shared blocks, splitters and compensators stay unverified. Splitter incidence defaults to `face: -1` on either side of comparison; this does not relax the byte lock on the source file.
+
+The solver follows reachable **ports** through declared tracks, including merged arrivals. A shared housing cannot feed a disconnected lane. A fed loop is not itself an error. On reopen, native eight-corner rectangular optical blocks must retain a closed outward shell (quads or split triangles), not just the right bounds. This does not certify arbitrary replacement meshes or physical transmission.
+
+On v2 native builds compare reopened child counts, ownership, evaluated local extents and surface/material signatures with the build record, in addition to the existing path, dial, caption and collision checks. This catches drift, not an originally wrong design, a forged record, every mesh edit or arbitrary shader graphs. Imported meshes are not native specifications. For regression use fresh v2 dual-view shared, incidence and atlas files, in that order, with Blender background `-P tests/scientific_v2.py -- SHARED.blend INCIDENCE.blend ATLAS.blend` (same security flags as in [runtime](runtime.md)). Run `python -B tests/semantics_test.py` separately. Do not treat atlas example angles or dimensions as source facts.
+
 ## Studio review
 
 Part captions use the projected run and housing, not device order. An outward,

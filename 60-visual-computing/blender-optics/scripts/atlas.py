@@ -6,10 +6,12 @@ import bpy
 from mathutils import Vector as V, Quaternion
 from bpy_extras.object_utils import world_to_camera_view
 from layout import KINDS, Z, check
+from catalog import NEW, STANDARD
 from hardware import Parts, X, palette, material
 from scene import board, channel_material, collection, illuminate, overlaps, studio_view
 from studio import legend_name, title_font
-from checks import glyphs, complete_layer, rings_intact, evaluate_for_readback
+from checks import glyphs, complete_layer, rings_intact, evaluate_for_readback, catalog_check
+from hardware import seal
 
 
 ROWS=(
@@ -21,6 +23,17 @@ ROWS=(
 NAMES={'mount':'Mount','stage':'Translation stage','beam':'Beam','arrow':'Direction','cut':'Cut',
        'polarizer':'Polarizer','filter':'Filter','lens':'Lens','mirror':'Mirror','prism':'Prism',
        'relay':'Relay','laser':'Laser','detector':'Detector'}
+V2_ROWS=(
+    ('Waveplates', ('hwp','hwp_array','qwp','qwp_array','polarizer')),
+    ('Beam control', ('bs','pbs','npbs','ppbs','mirror','prism')),
+    ('Crystals', ('bd','compensator','bbo','linbo3','yvo4','relay')),
+    ('Optics & detection', ('laser','lens','filter','apd','detector','stop')),
+    ROWS[-1],
+)
+
+
+def rows(cfg):
+    return V2_ROWS if cfg.get('standard')==STANDARD else ROWS
 WIDTH,PITCH=21.,3.9
 MOUNT_HEIGHT=1.25
 HEIGHT=PITCH*len(ROWS)
@@ -31,24 +44,28 @@ OVERLAY=WIDTH*.68  # Keep the lower captions in front of the tilted tabletop too
 
 def specimens(group,cfg):
     mats=palette(cfg)
-    mats['core']=channel_material('Path','sample','#398AFF',glow=2.25)
-    mats['haze']=channel_material('Glow','sample','#398AFF',glow=1.2,glass=.83)
-    for _,kinds in ROWS:
+    plane=cfg.get('plane',MOUNT_HEIGHT)
+    radius=cfg.get('radius',.068)
+    color=cfg.get('channel_defaults',{}).get('reference','#398AFF')
+    mats['core']=channel_material('Path','sample',color,glow=cfg.get('power',2.25))
+    mats['haze']=channel_material('Glow','sample',color,glow=1.2,glass=.83)
+    for _,kinds in rows(cfg):
         for k in kinds:
             root=bpy.data.objects.new('Sample / '+k,None)
             group.objects.link(root)
             root['kind']=k
             # Face the viewer, with a visible side. No connection/port IDs.
             root.rotation_euler.z=radians(136 if k in ('apd','detector','stop') else
-                                          -20 if k in ('bs','pbs','prism','relay') else -46)
+                                          -20 if k in ('bs','pbs','npbs','ppbs','prism','relay') else
+                                          -63 if k=='bd' else -46)
             parts=Parts(group,mats,root)
             if k in ('mount','stage'):
-                parts.post(0,0,MOUNT_HEIGHT,k=='stage')
+                parts.post(0,0,plane,k=='stage')
             elif k in ('beam','arrow'):
                 root.rotation_euler.z=radians(19)
                 if k=='beam':
-                    parts.drum(V(),.068,2.35,'core',bevel=0,n=24)
-                    parts.drum(V(),.146,2.35,'haze',bevel=0,n=24)
+                    parts.drum(V(),radius,2.35,'core',bevel=0,n=24)
+                    parts.drum(V(),radius*cfg.get('halo',2.15),2.35,'haze',bevel=0,n=24)
                 else:
                     parts.drum(-.35*X,.055,1.56,'core',bevel=0,n=24)
                     parts.drum(.78*X,.24,.7,'core',tip=.003,bevel=0,n=24)
@@ -57,22 +74,34 @@ def specimens(group,cfg):
                 node={'kind':k,'id':k}
                 if k=='relay':
                     node.update(depth=.64,aperture=.97)
-                face=parts.port(node,MOUNT_HEIGHT,None)
+                if k=='bd':
+                    node.update(depth=1.4,aperture=.82)
+                if k in ('hwp_array','qwp_array'):
+                    node.update(depth=.058,aperture=1.04)
+                if k=='pbs' and cfg.get('standard')==STANDARD:
+                    node['stage']=True
+                face=parts.port(node,plane,None)
                 del face['face']
             if k=='cut':
                 root.scale=(2.6,)*3
-            root.location.z=MOUNT_HEIGHT
+            root.location.z=plane
     bpy.context.view_layer.update()
-    for row,(_,kinds) in enumerate(ROWS):
+    if cfg.get('standard')==STANDARD:
+        for root in [o for o in group.objects if not o.parent and o['kind'] not in ('beam','arrow')]:
+            seal(root)
+    for row,(_,kinds) in enumerate(rows(cfg)):
         for i,k in enumerate(kinds):
             root=group.objects['Sample / '+k]
             pts=[ROT.inverted()@(o.matrix_world@V(c)) for o in root.children for c in o.bound_box]
             x,y,_=zip(*pts)
             root.location.x=(i-(len(kinds)-1)/2)*(WIDTH-1)/len(kinds)-(min(x)+max(x))/2
-            root.location.y=(HEIGHT/2-PITCH*(row+.5)-(min(y)+max(y))/2)/sin(ELEVATION)
+            root.location.y=(PITCH*(len(rows(cfg))/2-row-.5)-(min(y)+max(y))/2)/sin(ELEVATION)
 
 
 def sheet(s, cfg, font):
+    height=PITCH*len(rows(cfg))
+    if cfg.get('standard')==STANDARD:
+        s['atlas_standard']=STANDARD
     dark=s.name=='bench'
     studio=collection('Studio / '+s.name,s.collection)
     cam=bpy.data.objects.new('Sheet camera',bpy.data.cameras.new('Orthographic'))
@@ -83,7 +112,7 @@ def sheet(s, cfg, font):
     cam.rotation_euler=ROT.to_euler()
     cam.location=ROT@(40*Z)
     w=cfg.get('width',3840)
-    s.render.resolution_x,s.render.resolution_y,s.render.resolution_percentage=w,round(w*HEIGHT/WIDTH),100
+    s.render.resolution_x,s.render.resolution_y,s.render.resolution_percentage=w,round(w*height/WIDTH),100
     board(Parts(studio,palette(cfg)),V(),WIDTH*1.45,dark,cfg)
     illuminate(s,studio,Z,WIDTH,dark)
     labels=collection('Annotations / '+s.name,s.collection)
@@ -100,8 +129,8 @@ def sheet(s, cfg, font):
         o=overlay.place(bpy.data.objects.new(title,curve),ROT@V((x,y,OVERLAY)),ROT,'label')
         o['category'],o['owner']='atlas',kind
         o.visible_shadow=o.visible_glossy=o.visible_diffuse=False
-    for j,(name,kinds) in enumerate(ROWS):
-        y=HEIGHT/2-PITCH*j
+    for j,(name,kinds) in enumerate(rows(cfg)):
+        y=height/2-PITCH*j
         label(f'{j+1:02}   {name}',name,-9.95,y-.38,.43,'LEFT')
         line=overlay.box(ROT@V((2.45,y-.38,OVERLAY)),(15,.012,.008),'rule',0,ROT,role='divider')
         line.visible_shadow=line.visible_glossy=line.visible_diffuse=False
@@ -149,8 +178,10 @@ def readback(s):
 
 def _readback(s,labels):
     group=s.collection.children['Specimens']
-    expected={k:NAMES.get(k,legend_name(k)) for _,ks in ROWS for k in ks}
-    check(set(expected)==KINDS | set(NAMES),'Atlas coverage')
+    v2=s.get('atlas_standard')==STANDARD
+    table=V2_ROWS if v2 else ROWS
+    expected={k:NAMES.get(k,legend_name(k)) for _,ks in table for k in ks}
+    check(set(expected)==(KINDS if v2 else KINDS-NEW) | set(NAMES),'Atlas coverage')
     roots={o['kind']:o for o in group.objects if not o.parent}
     check(roots.keys()==expected.keys() and len(roots)==sum(not o.parent for o in group.objects),
           'Missing or duplicate atlas specimen')
@@ -166,7 +197,7 @@ def _readback(s,labels):
     toward=s.camera.matrix_world.to_quaternion()@Z
     alerts=[]
     fonts=[o for o in labels.objects if o.type=='FONT']
-    titles={**expected,**{n:f'{i+1:02}   {n}' for i,(n,_) in enumerate(ROWS)}}
+    titles={**expected,**{n:f'{i+1:02}   {n}' for i,(n,_) in enumerate(table)}}
     check(len(fonts)==len(titles) and {o['owner']:o.data.body for o in fonts}==titles,'Atlas caption mismatch')
     def bounds(objects):
         points=[world_to_camera_view(s,s.camera,e.matrix_world@V(c))
@@ -183,6 +214,8 @@ def _readback(s,labels):
     check(platform and all(not o.hide_render and o.visible_camera for o in platform),'Missing atlas platform')
     top=max((ob.matrix_world@V(c)).z for ob in platform for c in ob.bound_box)
     for k,root in roots.items():
+        if v2 and k not in ('beam','arrow'):
+            catalog_check(root,dg)
         if k not in ('beam','arrow','cut'):
             _support(root,k,dg,platform,top)
         if not rings_intact(root,dg):

@@ -4,9 +4,8 @@ import re
 from mathutils import Vector as V
 from semantics import validate, number
 
-KINDS = set("laser mirror bs pbs lens hwp qwp polarizer prism bbo linbo3 yvo4 filter apd detector stop".split())
+from catalog import KINDS, SPLITTERS, BLOCKS, PLATES, runs
 END = {"apd", "detector", "stop", "cut"}
-KINDS.update(('relay','cut'))
 Z = V((0, 0, 1))
 
 
@@ -31,12 +30,24 @@ def segments(data,pos,radius=0):
               for _,k,_,_ in rows),'Invalid or reserved port')
     stops,starts,inside={},{},[]
     for part in data['parts']:
-        if part['kind']!='relay':
+        if 'tracks' not in part:
             continue
         i=part['id']
         scale=number(part.get('scale',1))
         axis=xy(part['axis']).normalized()
         side=Z.cross(axis)
+        if part['kind'] in SPLITTERS:
+            check(axis.length>.99 and scale>0,'Invalid normal: '+i)
+            for key,t in part['tracks'].items():
+                offset=number(t['in'])
+                check(abs(offset)+2**.5*radius/scale<.59,'Outside splitter film: '+i)
+                hit=pos[i]+scale*offset*side
+                incident=(number(t.get('face',-1))*axis+number(t['side'])*side).normalized()
+                outgoing=incident if t['route']=='T' else incident.reflect(axis)
+                stops[t['from']]=(hit,incident)
+                starts[i+'.'+key]=(hit,outgoing)
+            continue
+        check(part['kind'] in BLOCKS,'Unexpected tracks: '+i)
         aperture=number(part['aperture'])
         half=number(part['depth'])/2
         check(axis.length>.99 and aperture>0 and half>0 and scale>0 and radius<.37*scale,'Invalid relay: '+i)
@@ -47,15 +58,15 @@ def segments(data,pos,radius=0):
         def point(x,y):
             check(abs(number(y))+radius/scale<aperture,'Outside aperture: '+i)
             return pos[i]+scale*(axis*x+side*y)
-        for k,t in tracks.items():
-            check(set(t)=={'from','in','out'} and t['from'] in sources,'Track input: '+i)
+        for name,k,t in runs(part):
+            check(t['from'] in sources,'Track input: '+i)
             a,b=point(-half,t['in']),point(half,t['out'])
             src=t['from']
             check(src not in stops or same(stops[src][0],a),'Conflicting entrance: '+src)
             stops[src]=(a,axis)
             starts[i+'.'+k]=(b,axis)
-            inside.append((i,'~'+k,i,targets[k],a,b))
-        check(sources=={t['from'] for t in tracks.values()},'Unmapped entrance: '+i)
+            inside.append((i,'~'+name,i,targets[k],a,b))
+        check(sources=={t['from'] for _,_,t in runs(part)},'Unmapped entrance: '+i)
     result=[]
     for i,k,j,c in rows:
         ref=i+'.'+k
@@ -85,7 +96,7 @@ def solve(data, constraints=None, *, coverage=None):
     ins = {i: [] for i in pos}
     outs = {i: {} for i in pos}
     arrivals={i:[] for i in pos}
-    relays={n['id']:n for n in nodes if n['kind']=='relay'}
+    relays={n['id']:n for n in nodes if n['kind'] in BLOCKS}
     for i,key,j,color,start,end in segments(data,pos):
         if key.startswith('~'):
             continue
@@ -117,13 +128,13 @@ def solve(data, constraints=None, *, coverage=None):
         i, k = node['id'], node['kind']
         inc, out = ins[i], outs[i]
         err = f"Wrong ports or direction: {i}"
-        if k=='relay':
+        if k in BLOCKS or (k in SPLITTERS and 'tracks' in node):
             axis=xy(node['axis']).normalized()
         elif k == 'laser':
             check(not inc and set(out) == {'out'}, err)
             axis = out['out']
         else:
-            check(len(inc) == 1 or (k in ('bs','pbs') and len(inc) == 2), err)
+            check(len(inc) == 1 or (k in SPLITTERS and len(inc) == 2), err)
             if 'primary' in node:
                 check(node['primary'] in arrivals[i],'Unknown primary: '+i)
                 if arrivals[i].index(node['primary']):
@@ -138,7 +149,7 @@ def solve(data, constraints=None, *, coverage=None):
                 check(axis.dot(d) < -.15 and same(d.reflect(axis), out['R']), err)
                 if k == 'prism':
                     check(abs(d.dot(out['R'])) < .0001, err)
-            elif k in ('bs','pbs'):
+            elif k in SPLITTERS:
                 if 'omit' in node:
                     missing=node['omit']
                     check(len(inc)==1 and missing in ('T','R') and set(out)=={'T','R'}-{missing},err)
@@ -157,12 +168,27 @@ def solve(data, constraints=None, *, coverage=None):
         if 'axis' in node:
             check(same(axis, xy(node['axis']).normalized()), "Specified axis conflicts: "+i)
         axes[i] = axis
-    reached = {i for i,k in kinds.items() if k == 'laser'}
-    for _ in nodes:
-        reached.update(j for i,_,j,_ in edges if i in reached)
-    check(reached and set(pos) == reached, 'No source or disconnected component')
     try:
         result=validate(data,constraints,audit=coverage)
+        # An illuminated housing does not feed every lane inside it.
+        follow={p:[] for p in ports}
+        for node in nodes:
+            i=node['id']
+            if 'tracks' in node:
+                for _,key,t in runs(node):
+                    follow[t['from']].append(i+'.'+key)
+            else:
+                for src in arrivals[i]:
+                    follow[src].extend(i+'.'+k for k in outs[i] if i+'.'+k in ports)
+        pending=[i+'.out' for i,k in kinds.items() if k=='laser']
+        reached=set()
+        while pending:
+            port=pending.pop()
+            if port not in reached:
+                reached.add(port)
+                pending.extend(follow[port])
+        check(reached and reached==ports.keys(),
+              'No source or disconnected component/track: '+str(sorted(ports.keys()-reached)))
     except (ValueError, KeyError, TypeError, AttributeError, IndexError) as exc:
         if coverage is not None:
             coverage.update(status='FAIL',error=str(exc))

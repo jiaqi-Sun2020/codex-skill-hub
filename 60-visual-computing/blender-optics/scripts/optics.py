@@ -12,6 +12,7 @@ import hashlib
 import bpy
 from layout import check, solve
 from semantics import read_source, unique
+from catalog import STANDARD, SPLITTERS
 from runtime import probe, adapter, configure, GET, CREDIT, PACK
 
 
@@ -36,6 +37,8 @@ def arguments():
     p.add_argument('--file',type=Path)
     p.add_argument('--out',type=Path,required=True)
     p.add_argument('--profile',type=Path)
+    p.add_argument('--standard',choices=[STANDARD],help='Use the bundled v2 studio before personal overrides')
+    p.add_argument('--preview',action='store_true',help='Low-sample proof for build or atlas')
     p.add_argument('--project',type=Path)
     p.add_argument('--overrides',type=Path)
     p.add_argument('--save-profile',type=Path)
@@ -58,11 +61,32 @@ def merge(a,b):
     return result
 
 
+def normalized(data,cfg):
+    if cfg.get('standard')==STANDARD:
+        data.setdefault('height',cfg['plane'])
+        for p in data['parts']:
+            if p['kind'] in SPLITTERS and 'tracks' not in p and sum(r[2]==p['id'] for r in data['rays'])>1:
+                check('primary' in p,'Name primary input for dual incidence: '+p['id'])
+        data['channels']={name:cfg['channel_defaults'][value[1:]] if value.startswith('@') else value
+                          for name,value in data['channels'].items()}
+    return data
+
+
 def run(a,out,report):
     check(bpy.app.background and not bpy.data.filepath, 'Start in a fresh background process')
     cfg={'style':'both','device':'AUTO'}
+    if a.standard:
+        check(a.action in ('build','atlas','probe'),'Saved scenes retain their build standard')
+        profile=HERE.parent/'profiles'/(a.standard+'.json')
+        cfg=merge(cfg,load(profile))
+        report['standard_sha256']=sha(profile)
     for path in (a.profile,a.project,a.overrides):
         cfg=merge(cfg,load(path))
+    check(cfg.get('standard') in (None,STANDARD) and (not a.standard or cfg.get('standard')==a.standard),
+          'Unknown or conflicting studio standard')
+    if a.preview:
+        check(a.action in ('build','atlas'),'Preview applies to new scenes only')
+        cfg.update(width=1600,samples=cfg.get('preview_samples',16))
     for name in ('style','device','samples','width','pack'):
         if getattr(a,name) is not None:
             cfg[name]=getattr(a,name)
@@ -90,7 +114,7 @@ def run(a,out,report):
     proto=None
     data=None
     if a.action=='build':
-        data=load(a.layout)
+        data=normalized(load(a.layout),cfg)
         solve(data,rules,coverage=report['source_checks'])
         check(.001<=cfg.get('radius',.044)<.15*min(n.get('scale',1) for n in data['parts']),
               'Choose a smaller positive beam radius or increase the smallest part scale')
@@ -132,7 +156,9 @@ def run(a,out,report):
         build(data,cfg,proto,font,rules)
         if proto and any(n['kind']=='mirror' for n in data['parts']):
             report['credit']=CREDIT
-        bundle=json.dumps({'layout':data,'credit':report.get('credit'),'constraints_sha256':stamp,'schema':2},ensure_ascii=False)
+        bundle=json.dumps({'layout':data,'credit':report.get('credit'),'constraints_sha256':stamp,'schema':2,
+                           'defaults':{k:cfg[k] for k in ('standard','plane','channel_defaults') if k in cfg}},
+                          ensure_ascii=False)
         for s in bpy.data.scenes:
             s['optical_layout']=bundle
         file=out/'optics.blend'
@@ -163,7 +189,7 @@ def run(a,out,report):
             check(name in s.collection.children and not s.collection.children[name].hide_render,
                   'Missing shared collection: '+name)
     if a.layout:
-        check(data==load(a.layout),'Supplied source differs from scene')
+        check(data==normalized(load(a.layout),bundle.get('defaults',{})),'Supplied source differs from scene')
     from checks import inspect
     from appearance import review
     views=report['views']={}
@@ -171,8 +197,11 @@ def run(a,out,report):
         check(json.loads(s['optical_layout'],object_pairs_hook=unique)==bundle,'Different scene inputs')
         if 'schema' in bundle:
             check(s.get('optics_readback')==bundle['schema'],'Missing scene validation markers')
+        check(s.get('standard')==bundle.get('defaults',{}).get('standard'),'Studio standard mismatch')
         views[s.name]={}
         views[s.name].update(inspect(s,data,rules,evidence=views[s.name]))
+        if 'view_choice' in s:
+            views[s.name]['view_choice']=json.loads(s['view_choice'])
         if views[s.name]['finite_mesh']=='UNVERIFIED':
             report['notes'].append('Finite beam or containment unverified: '+s.name)
         appearance=views[s.name]['appearance']=review(s,data)

@@ -4,6 +4,7 @@ import bpy
 from mathutils import Vector as V, Matrix
 from hardware import X
 from layout import segments, check
+from catalog import NAMES
 
 
 def choose_view(cfg, data, pos, model):
@@ -54,6 +55,12 @@ def choose_view(cfg, data, pos, model):
         return cost+len(roots)*(.36*sin(el)+2*compression)-3*fill-6*scale+.14*abs(yaw)
     def options(field,values):
         return [radians(cfg[field])] if field in cfg else list(map(radians,values))
+    if 'preferred_view' in cfg:
+        yaw,el=cfg['preferred_view']
+        choices=[(a,b) for a in options('yaw',(yaw,yaw-8,yaw+8))
+                 for b in options('elevation',(el,el-6,el+6))]
+        base=choices[0]
+        return min(choices,key=lambda p:score(*p)+5*(abs(p[0]-base[0])+abs(p[1]-base[1])))
     angles=[(a,b) for a in options('yaw',(-18,18,-32,32,-9,9))
             for b in options('elevation',(33,42,51,60))]
     return min(angles,key=lambda pair:score(*pair))
@@ -113,7 +120,7 @@ def legend_kinds(data):
 
 
 def legend_name(kind):
-    return {'linbo3':'LiNbO₃','yvo4':'YVO₄','stop':'Beam stop'}.get(kind,kind.upper())
+    return NAMES.get(kind,kind.upper())
 
 
 def miniatures(labels,model,data,rot,center,width,bottom,band,text,screen):

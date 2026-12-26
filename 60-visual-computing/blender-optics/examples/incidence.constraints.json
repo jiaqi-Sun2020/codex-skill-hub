@@ -1,0 +1,22 @@
+{
+  "version":1, "source":"Synthetic routing exercise. Two distinct spots on ONE polarizing surface; omit one output per spot. Side injection at the second splitter. No optical predictions.",
+  "strict":["parts","ports","omissions","tracks","settings","notices","functions","reference_inputs","channels","specifications"],
+  "parts":{"Start":"laser","Fork":"bd","Rail":"qwp_array","Face":"pbs","North":"apd","Side":"laser","Mix":"npbs","End":"detector","Beyond":"cut"},
+  "functions":{"Face":"pbs","Rail":"qwp_array"},
+  "ports":{"Start.out":"Fork","Fork.hi":"Rail","Fork.lo":"Rail","Rail.up":"Face","Rail.down":"Face","Face.forward":"Mix","Face.turn":"North","Side.out":"Mix","Mix.T":"End","Mix.R":"Beyond"},
+  "channels":{"Start.out":"Probe","Fork.hi":"Probe","Fork.lo":"Probe","Rail.up":"Probe","Rail.down":"Probe","Face.forward":"Probe","Face.turn":"Probe","Side.out":"Aux","Mix.T":"Probe","Mix.R":"Aux"},
+  "tracks":{
+    "Fork.hi":{"from":"Start.out","in":0,"out":0.24},
+    "Fork.lo":{"from":"Start.out","in":0,"out":-0.24},
+    "Rail.up":{"from":"Fork.hi","in":0.24,"out":0.24},
+    "Rail.down":{"from":"Fork.lo","in":-0.24,"out":-0.24},
+    "Face.forward":{"from":"Rail.up","in":-0.339411255,"side":-1,"route":"T","omit":"R"},
+    "Face.turn":{"from":"Rail.down","in":0.339411255,"side":-1,"route":"R","omit":"T"}
+  },
+  "specifications":{"Face":{"stage":true},"Fork":{"depth":1.3,"aperture":0.68,"displacement":{"hi":0.24,"lo":-0.24}},"Rail":{"depth":0.058,"aperture":0.72}},
+  "settings":{"Rail":{"unit":"deg","values":[17]}},
+  "reference_inputs":{"Mix":"Face.forward"},
+  "omissions":{"Face.forward.R":"omitted","Face.turn.T":"omitted","Beyond.end":"cut"},
+  "notices":{"Beyond":{"type":"omission","text":"omitted"}},
+  "labels":{"Start":["Input"],"Fork":["BD"],"Rail":["QWP 17°"],"Face":["PBS"],"North":["D₁"],"Side":["Aux"],"Mix":["NPBS"],"End":["D₂"],"Beyond":["Path / omitted"]}
+}

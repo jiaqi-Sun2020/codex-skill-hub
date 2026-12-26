@@ -115,11 +115,11 @@
 
 ## 示例展示：Blender Optics
 
-| 合成光路 · Optical Bench | 元件图鉴 · Scientific Light |
+| 共享波片与合束 · Optical Bench | 元件图鉴 · Scientific Light |
 |---|---|
-| ![深色平台上的多支路光路示意](60-visual-computing/blender-optics/examples/sample-01/optics/bench.png) | ![浅色背景下的三维光学元件图鉴](60-visual-computing/blender-optics/examples/sample-01/atlas/light.png) |
+| ![两路光穿过同一片半波片后合束，分至读出和损耗端](60-visual-computing/blender-optics/examples/sample/shared/bench.png) | ![单通道与共享光学元件三维图鉴](60-visual-computing/blender-optics/examples/sample/atlas/light.png) |
 
-[样例 1：四张高清图、两份可编辑工程与核对方法](60-visual-computing/blender-optics/examples/sample-01/index.md)。两份工程都使用 Blender 原生模型。图鉴展示五类元件的识别环，光路展示它们在合成装置中的位置和连接。颜色用于辨识，不表示实测光学性质或仿真结果。
+[正式样例：六张高清图、三份可编辑工程与独立约束](60-visual-computing/blender-optics/examples/sample/index.md)。对照两种光路，查看共用波片、多点入射和省略支路如何表达。颜色用于辨识，合成示意不代表实测或物理仿真。
 
 ## 快速开始
 

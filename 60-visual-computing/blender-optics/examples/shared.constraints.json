@@ -1,0 +1,27 @@
+{
+  "version":1, "source":"Synthetic brief: two parallel modes traverse one retarder, recombine at one BD exit, then reach two named receivers through an asymmetric splitter. Fractions are illustrative design inputs, not measured.",
+  "strict":["parts","ports","functions","tracks","settings","roles","channels","specifications","omissions","notices","wavelength_nm"],
+  "parts":{"Emitter":"laser","Fan":"bd","Plate":"hwp_array","Join":"bd","Trim":"compensator","Tap":"ppbs","Monitor":"apd","Sink":"stop"},
+  "functions":{"Fan":"bd","Plate":"hwp_array","Join":"bd","Tap":"ppbs"},
+  "ports":{"Emitter.out":"Fan","Fan.a":"Plate","Fan.b":"Plate","Plate.u":"Join","Plate.v":"Join","Join.out":"Trim","Trim.out":"Tap","Tap.T":"Monitor","Tap.R":"Sink"},
+  "roles":{"Emitter.out":"signal","Fan.a":"signal","Fan.b":"signal","Plate.u":"signal","Plate.v":"signal","Join.out":"signal","Trim.out":"signal","Tap.T":"readout","Tap.R":"loss"},
+  "channels":{"Emitter.out":"Signal","Fan.a":"Signal","Fan.b":"Signal","Plate.u":"Signal","Plate.v":"Signal","Join.out":"Signal","Trim.out":"Signal","Tap.T":"Readout","Tap.R":"Loss"},
+  "tracks":{
+    "Fan.a":{"from":"Emitter.out","in":0,"out":-0.62},
+    "Fan.b":{"from":"Emitter.out","in":0,"out":0.62},
+    "Plate.u":{"from":"Fan.a","in":-0.62,"out":-0.62},
+    "Plate.v":{"from":"Fan.b","in":0.62,"out":0.62},
+    "Join.out":{"from":"Plate.u","in":-0.62,"out":0,"also":[{"from":"Plate.v","in":0.62}]}
+  },
+  "specifications":{
+    "Fan":{"depth":1.5,"aperture":0.88,"displacement":{"a":-0.62,"b":0.62}},
+    "Plate":{"depth":0.058,"aperture":0.9},
+    "Join":{"depth":1.65,"aperture":0.92,"displacement":{"out":0.62,"out.1":-0.62}},
+    "Trim":{"material":"unspecified"},
+    "Tap":{"ratio":{"H":0.7,"V":0.25},"stage":true,"loss":0.03}
+  },
+  "settings":{"Plate":{"symbol":"θ"}},
+  "notices":{"Plate":{"type":"scan","text":"scan"}},
+  "labels":{"Emitter":["Laser"],"Fan":["BD₁"],"Plate":["HWP θ / scan"],"Join":["BD₂"],"Trim":["Comp."],"Tap":["PPBS"],"Monitor":["D₁"],"Sink":["Dump"]},
+  "transitions":[{"from":"Plate.v","to":"Join.out","allow":[["signal","signal"]]}]
+}

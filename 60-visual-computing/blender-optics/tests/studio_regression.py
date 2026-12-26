@@ -413,16 +413,74 @@ cut.data.size*=30
 assert not atlas_check()
 print('ATLAS contacts, projection, render inclusion and small print OK')
 
+# The shared-plate examples use strips. Keep the five round carriers under
+# test both on a real beam path and in the distributed atlas.
+def ring_controls(scene,alerts,atlas=False):
+    rings=[o for o in scene.objects if o.get('identifier_ring')]
+    carriers={r.parent for r in rings}
+    assert len(rings)==15 and len(carriers)==5
+    assert {p['kind'] for p in carriers}=={'hwp','qwp','filter','lens','polarizer'}
+    for parent in carriers:
+        bands=[r for r in rings if r.parent==parent]
+        assert len(bands)==3
+        ring=bands[0]
+        target=parent['kind'] if atlas else parent.name.removeprefix('Port.')
+        seat=list(ring['ring_seat'])
+        del ring['ring_seat']
+        assert 'identifier ring: '+target in alerts()
+        ring['ring_seat']=seat
+        assert not alerts()
+        start=ring.location.x
+        ring.location.x+=.1
+        if atlas:
+            rejects(alerts,'Catalog seating: '+ring.name)
+        else:
+            assert 'identifier ring: '+target in alerts()
+        ring.location.x=start
+        assert not alerts()
+    print('RINGS',scene.name,'atlas' if atlas else 'path','5 carriers, 15 rings, missing seats, displacement and restoration OK')
+
 bpy.ops.wm.read_factory_settings(use_empty=True)
+chain='SHQGFLXD'
 parts=[dict(id=i,kind=k,at=[3*j,0]) for j,(i,k) in enumerate(
-       zip('SHQXD',('laser','hwp','qwp','linbo3','detector')))]
-d=dict(parts=parts,channels={'path':'#218DF6'},rays=[[a,'out',b,'path'] for a,b in zip('SHQX','HQXD')])
-build(d,{'style':'both','materials':{'ring_hwp':'#965426'}},None,None)
+       zip(chain,('laser','hwp','qwp','polarizer','filter','lens','linbo3','detector')))]
+by_id={p['id']:p for p in parts}
+by_id['H'].update(label='HWP θ',setting='θ')
+by_id['Q'].update(label='QWP',angle=30)
+d=dict(parts=parts,channels={'path':'#218DF6'},rays=[[a,'out',b,'path'] for a,b in zip(chain,chain[1:])])
+plate_key={'version':1,'source':'Synthetic circular waveplates','strict':['settings'],
+           'settings':{'H':{'symbol':'θ'},'Q':{'unit':'deg','values':[30]}}}
+build(d,{'style':'both','materials':{'ring_hwp':'#965426'}},None,None,plate_key)
+
+def check_plates(view):
+    def verify():
+        result=inspect(view,d,plate_key)
+        assert result['source_checks']['status']=='PASS'
+    verify()
+    hwp=view.objects['Port.H']
+    hwp['setting_deg']=0
+    rejects(verify,'Unexpected dial value: H')
+    del hwp['setting_deg']
+    verify()
+    # Move the physical tick only; the declared 30° and its caption stay fixed.
+    dial,=(o for o in view.objects['Port.Q'].children if o.get('dial')=='Q')
+    start=dial.location.copy()
+    dial.location.x+=.05
+    rejects(verify,'Dial orientation: Q')
+    dial.location=start
+    verify()
+    print('CIRCULAR',view.name,'free HWP, fixed QWP, false zero, displaced dial and restoration OK')
+
+for view in bpy.data.scenes:
+    bpy.context.window.scene=view
+    check_plates(view)
 s=bpy.data.scenes['light']
+bpy.context.window.scene=s
 def alerts():
     return review(s,d)['alerts']
 inspect(s,d)
 assert not alerts()
+ring_controls(s,alerts)
 root=s.objects['Port.H']
 band=next(o for o in root.children if o.get('identifier_ring'))
 other=s.objects['Port.Q']['ring_finish']
@@ -474,41 +532,42 @@ del s['legend_notation']
 rejects(lambda:inspect(s,d),'Inconsistent legend notation')
 print('STUDIO custom ring, material override and mixed notation OK')
 
-# Exercise the distributed files too: a new build can pass while the examples drift.
+# Reopen the three public projects, never save injected faults.
+from catalog import STANDARD
+from optics import load, normalized
 from semantics import read_source
-sample=Path(__file__).resolve().parents[1]/'examples'/'sample-01'
-source,digest=read_source(sample/'optics'/'study.constraints.json')
-for book in ('optics','atlas'):
-    bpy.ops.wm.open_mainfile(filepath=str(sample/book/(book+'.blend')),load_ui=False,use_scripts=False)
+examples=Path(__file__).resolve().parents[1]/'examples'
+for book in ('shared','incidence','atlas'):
+    file=examples/'sample'/book/('atlas.blend' if book=='atlas' else 'optics.blend')
+    if book!='atlas':
+        source,digest=read_source(examples/(book+'.constraints.json'))
+        expected=normalized(load(examples/(book+'.json')),load(examples.parent/'profiles'/(STANDARD+'.json')))
+    bpy.ops.wm.open_mainfile(filepath=str(file),load_ui=False,use_scripts=False)
     assert set(bpy.data.scenes.keys())=={'light','bench'}
     for s in bpy.data.scenes:
         bpy.context.window.scene=s
         if book=='atlas':
-            assert not readback(s)['review']
+            assert s['atlas_standard']==STANDARD and not atlas_check()
         else:
             bundle=json.loads(s['optical_layout'])
-            assert bundle['constraints_sha256']==digest
+            assert s['standard']==STANDARD and bundle['constraints_sha256']==digest
             layout=bundle['layout']
+            assert layout==expected
             result=inspect(s,layout,source)
-            assert result['source_checks']['status']=='PASS' and result['finite_mesh']=='PASS'
+            assert result['source_checks']['status']==result['finite_mesh']==result['annotation_check']['status']=='PASS'
             assert review(s,layout)['status']=='CHECKED'
-    # The two scenes share hardware. Challenge one actual ring without saving.
-    rings=[o for o in s.objects if o.get('identifier_ring')]
-    assert len(rings)==15 and len({o.parent for o in rings})==5
-    ring=rings[0]
-    target=ring.parent['kind'] if book=='atlas' else ring.parent.name.removeprefix('Port.')
-    def ring_alerts():
-        return readback(s)['review'] if book=='atlas' else review(s,layout)['alerts']
-    seat=list(ring['ring_seat'])
-    del ring['ring_seat']
-    assert 'identifier ring: '+target in ring_alerts()
-    ring['ring_seat']=seat
-    start=ring.location.x
-    ring.location.x+=.1
-    assert 'identifier ring: '+target in ring_alerts()
-    ring.location.x=start
-    assert not ring_alerts()
-    print('SAMPLE 1',book,'both views, missing seat, displacement and restoration OK')
+    # Both views share the same hardware.
+    if book=='atlas':
+        ring_controls(s,atlas_check,atlas=True)
+    else:
+        strips=[o for o in s.objects if o.get('plate_strip')]
+        assert len(strips)==4 and len({o.parent for o in strips})==1
+        strip=strips[0]
+        strip.visible_camera=False
+        assert 'identifier ring: '+strip.parent.name.removeprefix('Port.') in review(s,layout)['alerts']
+        strip.visible_camera=True
+        assert review(s,layout)['status']=='CHECKED'
+    print('SAMPLE',book,'both views and restored hardware OK')
 
 # Parallel rails with different propagation directions. Only the part list
 # changes order; port order is physical input and must not be sorted.

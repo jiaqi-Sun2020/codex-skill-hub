@@ -115,11 +115,11 @@ The three documentation layers have distinct responsibilities:
 
 ## Showcase: Blender Optics
 
-| Synthetic beam path · Optical Bench | Component atlas · Scientific Light |
+| Shared waveplate and recombination · Optical Bench | Component atlas · Scientific Light |
 |---|---|
-| ![Multi-branch optical schematic on a dark bench](60-visual-computing/blender-optics/examples/sample-01/optics/bench.png) | ![3D optical component atlas on a light background](60-visual-computing/blender-optics/examples/sample-01/atlas/light.png) |
+| ![Two paths share a half-wave plate and recombine before the readout and loss branches](60-visual-computing/blender-optics/examples/sample/shared/bench.png) | ![3D atlas of single-channel and shared optics](60-visual-computing/blender-optics/examples/sample/atlas/light.png) |
 
-[Sample 1: four full-size renders, two editable Blender files and verification steps](60-visual-computing/blender-optics/examples/sample-01/index.md). Both files use native Blender models. The atlas shows the identification rings on five component types; the synthetic setup shows where they sit and how they connect. Colors identify components, not measured optical properties or simulation results.
+[Public sample: six full-size renders, three editable scenes and independent constraints](60-visual-computing/blender-optics/examples/sample/index.md). Compare shared waveplates, offset incidence and omitted branches. Colors aid identification; these synthetic diagrams are neither measurements nor physical simulations.
 
 ## Quick start
 

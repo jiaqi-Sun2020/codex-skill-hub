@@ -9,7 +9,8 @@ from math import radians, sin, cos, isclose
 from collections import Counter
 from contextlib import contextmanager
 from semantics import caption, instance
-from hardware import X
+from hardware import X, finish_signature
+from catalog import PLATES, SPLITTERS, BLOCKS, runs, specification, STANDARD
 from runtime import mirror_check
 from scene import overlaps
 from studio import prove_glyphs
@@ -192,6 +193,12 @@ def used_materials(obj,dg):
 
 def rings_intact(root,dg):
     bands=[o for o in root.children if o.get('identifier_ring')]
+    if root['kind'] in PLATES:
+        strips=[o for o in root.children if o.get('plate_strip')]
+        finish=root.get('ring_finish')
+        return (not bands and len(strips)==4 and finish and
+                finish.get('ring_kind')==root['kind'].split('_')[0] and
+                all(not o.hide_render and o.visible_camera and used_materials(o,dg)=={finish} for o in strips))
     if root['kind'] not in ('hwp','qwp','polarizer','filter','lens'):
         return not bands
     finish=root.get('ring_finish')
@@ -240,6 +247,48 @@ def _ring_geometry(root,bands,finish,dg):
     return abs(sum(seats))<1e-4*len(seats)
 
 
+def block_shell(ev):
+    """The native eight corners must actually bound six outward faces."""
+    mesh=ev.data
+    error='Incomplete optical block: '+ev.name
+    check(len(mesh.vertices)==8,error)
+    # One quad or two triangles per side. Opposite windings on shared edges
+    # rule out duplicate triangles, reversed faces and open seams.
+    edges=Counter()
+    sides=Counter()
+    for poly in mesh.polygons:
+        ids=poly.vertices[:]
+        check(len(ids) in (3,4) and len(set(ids))==len(ids),error)
+        axis=max(range(3),key=lambda j:abs(poly.normal[j]))
+        sign=1 if poly.normal[axis]>0 else -1
+        plane=max(sign*v.co[axis] for v in mesh.vertices)
+        check(abs(poly.normal[axis])>.99999 and
+              all(abs(sign*mesh.vertices[i].co[axis]-plane)<1e-5 for i in ids),error)
+        sides[axis,sign]+=len(ids)-2
+        edges.update(zip(ids,ids[1:]+ids[:1]))
+    check(len(sides)==6 and all(n==2 for n in sides.values()) and
+          all(n==edges[b,a]==1 for (a,b),n in edges.items()),error)
+
+
+def catalog_check(root,dg):
+    children=[o for o in root.children if o.type=='MESH']
+    check(len(children)==root.get('catalog_count'),'Catalog assembly: '+root.name)
+    local=root.evaluated_get(dg).matrix_world.inverted()
+    for o in children:
+        ev=o.evaluated_get(dg)
+        mat=o.get('catalog_mat')
+        check(o.get('catalog_owner')==root and not o.hide_render and o.visible_camera and
+              mat and used_materials(o,dg)=={mat} and finish_signature(mat)==o.get('catalog_surface'),
+              'Catalog finish or owner: '+o.name)
+        frame=local@ev.matrix_world
+        points=[v for pt in ev.bound_box for v in frame@V(pt)]
+        seat=o.get('catalog_bounds',[])
+        check(len(seat)==len(points) and all(abs(a-b)<1e-4 for a,b in zip(seat,points)),
+              'Catalog seating: '+o.name)
+        if o.get('optic_type') in BLOCKS:
+            block_shell(ev)
+
+
 def physical(node,root,face,axis,dg):
     i=node['id']
     check(face.get('optic_type')==node['kind'],'Optic type: '+i)
@@ -250,7 +299,7 @@ def physical(node,root,face,axis,dg):
     if 'angle' in node:
         angle=node['angle']
         check(isclose(root.get('setting_deg',float('inf')),angle,abs_tol=.0001),'Setting readback: '+i)
-        if node['kind'] in ('qwp','hwp','polarizer'):
+        if node['kind'] in PLATES|{'qwp','hwp','polarizer'}:
             marks=[o for o in root.children if o.get('dial')==i]
             check(len(marks)==1,'Missing dial: '+i)
             t=radians(angle)
@@ -258,10 +307,13 @@ def physical(node,root,face,axis,dg):
             expected=cos(t)*Z-sin(t)*Z.cross(axis)
             frame=marks[0].evaluated_get(dg).matrix_world
             offset=(.15*axis+.483*expected)*node.get('scale',1)
+            if node['kind'] in PLATES:
+                offset=(.15*axis+.064*expected-(node['aperture']+.28)*Z.cross(axis))*node.get('scale',1)
             check(same((frame.to_3x3()@Z).normalized(),expected) and
                   same(frame.translation-root.matrix_world.translation,offset),'Dial orientation: '+i)
     else:
-        check('setting_deg' not in root,'Unexpected dial value: '+i)
+        check('setting_deg' not in root and not any('dial' in o for o in root.children),
+              'Unexpected dial value: '+i)
     if node['kind']=='prism' and 'body' in node:
         check(root.parent and root.parent.get('body')==node['body'],'Assembly: '+i)
         # The reflective strip has a small edge inset. Measure the glass, not the strip.
@@ -516,14 +568,23 @@ def _inspect(s,data,constraints,evidence,labels):
         check(same(face.location,V(face['offset'])), 'Optic moved: '+i)
         if tagged:
             physical(node,root,face,axes[i],dg)
+        v2=s.get('standard')==STANDARD
+        if v2 or 'function' in node or 'function' in root:
+            check(root.get('function')==node.get('function',node['kind']),'Function readback: '+i)
+            check(root.get('specification')==json.dumps(specification(node),sort_keys=True),
+                  'Specification readback: '+i)
+        if v2 and face.get('role')!='imported':
+            catalog_check(root,dg)
         if face['role']=='imported':
             pt,normal=mirror_check(face,dg)
             check(same(pt,pos[i]) and same(normal,axes[i]),'Mirror surface: '+i)
         else:
-            axis=X if node['kind'] in ('bs','pbs','prism','linbo3','yvo4','bbo','relay') else Z
+            axis=X if node['kind'] in SPLITTERS|BLOCKS|{'prism','linbo3','yvo4','bbo','compensator'} else Z
             check(same(face.matrix_world.to_quaternion()@axis,axes[i]), 'Face rotated: '+i)
-            if node['kind']=='relay':
+            if node['kind'] in BLOCKS:
                 ev=face.evaluated_get(dg)
+                if not v2:
+                    block_shell(ev)
                 half=V((node['depth']/2,node['aperture'],.37))
                 corners=[ev.matrix_world@v.co for v in ev.data.vertices]
                 check(len(corners)==8 and all(any(same(q,root.matrix_world@V((x,y,z))) for q in corners)
@@ -544,6 +605,9 @@ def _inspect(s,data,constraints,evidence,labels):
     contacts=interferences(s.objects,dg,tagged,obstruction)
     actual=[o for o in s.objects if o.get('role')=='ray']
     paths=segments(data,pos)
+    if s.get('standard')==STANDARD:
+        check(all(not o.get('foot') and not o.get('post') for r in roots.values()
+                  if r['kind']=='cut' for o in r.children),'Materialized cut')
     check(len(actual)==len(paths),'Ray count changed')
     unchecked=[]
     radii={i:0 for i in roots}
@@ -555,7 +619,7 @@ def _inspect(s,data,constraints,evidence,labels):
         check(ray['to']==j and ray['channel']==color,'Beam identity: '+ray.name)
         if key.startswith('~'):
             part=next(p for p in data['parts'] if p['id']==i)
-            track=part['tracks'][key[1:]]
+            track=next(t for name,_,t in runs(part) if name==key[1:])
             check(ray.get('arrival')==track['from'],'Track arrival: '+ray.name)
             mesh=ray.evaluated_get(dg)
             inv=roots[i].matrix_world.inverted()
@@ -572,9 +636,15 @@ def _inspect(s,data,constraints,evidence,labels):
             for sign,anchor in [(-1,i),(1,j)]:
                 check(same(ray.matrix_world@(Z*sign*ray.bound_box[6][2]),pos[anchor]),'Off-center: '+ray.name)
     for i,root in roots.items():
+        node=next(n for n in data['parts'] if n['id']==i)
+        if 'tracks' in node:
+            # Check finite clearance again on the actual saved beam, not just its center.
+            for t in node['tracks'].values():
+                if node['kind'] in SPLITTERS:
+                    check(abs(t['in'])+2**.5*radii[i]/root.scale.x<.59,'Outside splitter film: '+i)
         # Graphic cuts have a hole; imported mirrors and shared relays use
         # the specialized surface checks above.
-        if root['kind'] not in ('cut','relay') and faces[i]['role']!='imported':
+        if root['kind'] not in BLOCKS|{'cut'} and faces[i]['role']!='imported':
             active_face(root,faces[i],radii[i],dg)
     boxes=[]
     view=s.camera.matrix_world.to_quaternion()@Z

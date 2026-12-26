@@ -1,0 +1,15 @@
+{
+  "standard": "scientific_v2",
+  "width": 4800, "samples": 128, "preview_samples": 16,
+  "plane": 1.24, "radius": 0.053, "halo": 2.15, "power": 2.12,
+  "light": {"background": "#F2F6FA", "preferred_view": [8,65]},
+  "bench": {"background": "#25354A", "preferred_view": [15,48]},
+  "materials": {
+    "ring_hwp": "#238BFF", "ring_qwp": "#14C784", "crystal_bd": "#79DBB9",
+    "coating_ppbs": "#FFBD72", "coating_npbs": "#91D5D0", "crystal_compensator": "#A7CFFF"
+  },
+  "channel_defaults": {
+    "pump":"#8940FA", "signal":"#F32139", "trigger":"#00A273",
+    "reference":"#008EF0", "loss":"#F77D0D", "readout":"#C13BA5"
+  }
+}

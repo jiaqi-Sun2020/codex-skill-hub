@@ -1,0 +1,25 @@
+{
+  "channels":{"Signal":"@signal","Readout":"@readout","Loss":"@loss"},
+  "parts":[
+    {"id":"Emitter","kind":"laser","at":[-10,0],"label":"Laser"},
+    {"id":"Fan","kind":"bd","function":"bd","label":"BD₁","at":[-7,0],"axis":[1,0],"depth":1.5,"aperture":0.88,
+     "tracks":{"a":{"from":"Emitter.out","in":0,"out":-0.62},"b":{"from":"Emitter.out","in":0,"out":0.62}},
+     "displacement":{"a":-0.62,"b":0.62}},
+    {"id":"Plate","kind":"hwp_array","function":"hwp_array","at":[-3,0],"axis":[1,0],"setting":"θ","label":"HWP θ",
+     "notice":{"type":"scan","text":"scan"},"depth":0.058,"aperture":0.9,
+     "tracks":{"u":{"from":"Fan.a","in":-0.62,"out":-0.62},"v":{"from":"Fan.b","in":0.62,"out":0.62}}},
+    {"id":"Join","kind":"bd","function":"bd","at":[1,0],"axis":[1,0],"label":"BD₂","depth":1.65,"aperture":0.92,
+     "tracks":{"out":{"from":"Plate.u","in":-0.62,"out":0,"also":[{"from":"Plate.v","in":0.62}]}},
+     "displacement":{"out":0.62,"out.1":-0.62}},
+    {"id":"Trim","kind":"compensator","at":[4,0],"label":"Comp.","material":"unspecified"},
+    {"id":"Tap","kind":"ppbs","function":"ppbs","at":[7,0],"label":"PPBS","ratio":{"H":0.7,"V":0.25},"loss":0.03,"stage":true},
+    {"id":"Monitor","kind":"apd","at":[11,0],"label":"D₁"},
+    {"id":"Sink","kind":"stop","at":[7,4],"label":"Dump"}
+  ],
+  "rays":[["Emitter","out","Fan","Signal"],["Fan","a","Plate","Signal"],["Fan","b","Plate","Signal"],
+          ["Plate","u","Join","Signal"],["Plate","v","Join","Signal"],["Join","out","Trim","Signal"],
+          ["Trim","out","Tap","Signal"],["Tap","T","Monitor","Readout"],["Tap","R","Sink","Loss"]],
+  "beam_info":{"Emitter.out":{"role":"signal"},"Fan.a":{"role":"signal"},"Fan.b":{"role":"signal"},
+    "Plate.u":{"role":"signal"},"Plate.v":{"role":"signal"},"Join.out":{"role":"signal"},
+    "Trim.out":{"role":"signal"},"Tap.T":{"role":"readout"},"Tap.R":{"role":"loss"}}
+}

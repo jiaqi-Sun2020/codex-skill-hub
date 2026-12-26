@@ -224,5 +224,138 @@ class ScopedEvidence(unittest.TestCase):
                 validate(self.d,self.key)
 
 
+class SharedOptics(unittest.TestCase):
+    def sample(self,name='shared'):
+        data=json.loads((ROOT/'examples'/(name+'.json')).read_text(encoding='utf8'))
+        source,_=read_source(ROOT/'examples'/(name+'.constraints.json'))
+        self.assertEqual(validate(data,source)['status'],'PASS')
+        return data,source,{p['id']:p for p in data['parts']}
+
+    def test_display_channels_independent_of_color_and_role(self):
+        for name,a,b in [('shared','Tap.T','Tap.R'),('incidence','Mix.T','Mix.R')]:
+            d,c,_=self.sample(name)
+            rows={r[0]+'.'+r[1]:r for r in d['rays']}
+            d['channels'][rows[a][3]]='#C67110'
+            validate(d,c)
+            rows[a][3],rows[b][3]=rows[b][3],rows[a][3]
+            with self.assertRaisesRegex(ValueError,'channels'):
+                validate(d,c)
+
+    def test_named_optics_and_unverified_caption(self):
+        for name,i in [('shared','Trim'),('shared','Join'),('shared','Tap'),
+                       ('incidence','Face'),('incidence','Mix')]:
+            d,c,n=self.sample(name)
+            n[i]['label']='Different'
+            with self.assertRaisesRegex(ValueError,'Caption'):
+                validate(d,c)
+            del c['labels'][i]
+            self.assertIn(i,validate(d,c)['unverified']['labels'])
+
+    def test_explicit_default_face(self):
+        d,c,n=self.sample('incidence')
+        route=n['Face']['tracks']['turn']
+        key=c['tracks']['Face.turn']
+        for explicit,implicit in [(route,key),(key,route)]:
+            explicit['face']=-1
+            validate(d,c)
+            self.assertNotIn('face',implicit)
+            for bad in (1,False,0):
+                explicit['face']=bad
+                with self.assertRaises(ValueError):
+                    validate(d,c)
+            del explicit['face']
+
+    def test_function_only(self):
+        for name,part,wrong in [('relay','Glass','ppbs'),('shared','Tap','pbs')]:
+            d,c,n=self.sample(name)
+            n[part]['function']=wrong
+            with self.assertRaisesRegex(ValueError,'Function conflicts'):
+                validate(d,c)
+
+    def test_identity_and_parameters(self):
+        for part,change in [('Plate',dict(kind='qwp_array',function='qwp_array')),
+                            ('Tap',dict(kind='npbs',function='npbs',ratio=.7)),
+                            ('Tap',dict(loss=.04)),('Tap',dict(ratio={'H':.25,'V':.7})),
+                            ('Trim',dict(material='invented')),('Fan',dict(displacement={'a':.62,'b':-.62})),
+                            ('Plate',dict(angle=0)),('Plate',dict(setting='φ'))]:
+            with self.subTest(change=change):
+                d,c,n=self.sample()
+                n[part].update(change)
+                with self.assertRaises(ValueError):
+                    validate(d,c)
+
+    def test_one_body_per_shared_optic(self):
+        for name,part in [('shared','Plate'),('incidence','Face')]:
+            d,c,n=self.sample(name)
+            d['parts'].append(dict(n[part],id='Other'))
+            with self.assertRaises(ValueError):
+                validate(d,c)
+
+    def test_rewired_split_needs_new_evidence(self):
+        # Keep both routes internally consistent. Only the independent source
+        # distinguishes two separate mounts from two spots on one optic.
+        for part,exit in [('Rail','down'),('Face','turn')]:
+            d,c,n=self.sample('incidence')
+            lane=n[part]['tracks'].pop(exit)
+            d['parts'].append(dict(n[part],id='Other',tracks={exit:lane}))
+            for row in d['rays']:
+                if row[0]+'.'+row[1]==lane['from']:
+                    row[2]='Other'
+                if row[:2]==[part,exit]:
+                    row[0]='Other'
+            if part=='Rail':
+                n['Face']['tracks']['turn']['from']='Other.down'
+            omissions=dict(c['omissions'])
+            if part=='Face':
+                omissions['Other.turn.T']=omissions.pop('Face.turn.T')
+            partial=dict(version=1,source='Only graphic omissions known',
+                         omissions=omissions,notices=c['notices'])
+            self.assertEqual(validate(d,partial)['scope'],'partial')
+            with self.assertRaisesRegex(ValueError,'Unexpected parts'):
+                validate(d,c)
+
+    def test_common_exit(self):
+        d,c,n=self.sample()
+        d['rays'].reverse()
+        d['parts'].reverse()
+        validate(d,c)
+        del n['Join']['tracks']['out']['also']
+        with self.assertRaisesRegex(ValueError,'Unmapped entrance'):
+            validate(d,c)
+
+    def test_evidence_for_omission(self):
+        d,c,n=self.sample('incidence')
+        del c['omissions']['Face.turn.T']
+        with self.assertRaisesRegex(ValueError,'omission'):
+            validate(d,c)
+
+    def test_setting_and_terminals(self):
+        for part,change in [('Rail',dict(angle=18)),('Beyond',dict(kind='stop')),
+                            ('Face',dict(stage=False)),('Beyond',dict(notice=None))]:
+            d,c,n=self.sample('incidence')
+            n[part].update(change)
+            with self.assertRaises(ValueError):
+                validate(d,c)
+        d,c,n=self.sample('incidence')
+        d['rays']=[[a,k,{'North':'End','End':'North'}.get(b,b),ch] for a,k,b,ch in d['rays']]
+        with self.assertRaisesRegex(ValueError,'ports'):
+            validate(d,c)
+
+    def test_missing_or_unsupported_evidence(self):
+        d,c,n=self.sample()
+        with self.assertRaisesRegex(ValueError,'independent evidence'):
+            validate(d)
+        del n['Plate']['notice']
+        self.assertEqual(validate(d)['status'],'UNVERIFIED')
+        d,c,n=self.sample()
+        d['beam_info']['Tap.R']['role']='readout'
+        with self.assertRaisesRegex(ValueError,'roles'):
+            validate(d,c)
+        d,c,n=self.sample()
+        d['parts'].remove(n['Plate'])
+        with self.assertRaises(ValueError):
+            validate(d,c)
+
+
 if __name__=='__main__':
     unittest.main()

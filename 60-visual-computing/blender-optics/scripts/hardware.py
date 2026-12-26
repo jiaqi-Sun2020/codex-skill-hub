@@ -3,6 +3,8 @@ from math import sin, cos, tau, radians, pi
 import bpy
 from mathutils import Vector as V, Quaternion
 from layout import Z, check
+from catalog import SPLITTERS, PLATES
+import json
 
 X, Y = V((1,0,0)), V((0,1,0))
 BLACK, STEEL, SILVER, GOLD = 'anodized', 'gunmetal', 'silver', 'brass'
@@ -52,6 +54,9 @@ def palette(cfg):
     # Dedicated, non-emissive identity finishes. Respect older palette overrides
     # without recoloring a laser, splitter or beam to match a retarder.
     custom=cfg.get('materials',{})
+    colors.update(crystal_bd=('#79DBB9',.05,.21,0,.58),
+                  crystal_compensator=('#A7CFFF',.12,.12,0,.31),
+                  coating_ppbs=('#FFBD72',.19,.1,0,.32),coating_npbs=('#91D5D0',.19,.1,0,.35))
     for kind,color,legacy in [('hwp','#238BFF','blue'),('qwp','#10C878','green'),
                               ('polarizer','#F2B632',GOLD),('filter','#A875F5','violet'),
                               ('lens','#C8D7E5',STEEL)]:
@@ -60,6 +65,37 @@ def palette(cfg):
                               ('yvo4','#FFAC36','amber')]:
         colors['crystal_'+kind]=(custom.get(legacy,color),.12,.12,0,.31)
     return {n:material(n,custom.get(n,c),*args) for n,(c,*args) in colors.items()}
+
+
+def finish_signature(mat):
+    """Generated finishes, not imported coatings or measured optical constants."""
+    shader=mat.node_tree.nodes.get('Principled BSDF') if mat and mat.use_nodes else None
+    check(shader is not None,'Missing catalog shader')
+    sockets=[shader.inputs[k] for k in ('Base Color','Metallic','Roughness','Transmission Weight')]
+    check(not any(s.is_linked for s in sockets),'Unexpected catalog texture')
+    output=next((n for n in mat.node_tree.nodes if n.type=='OUTPUT_MATERIAL' and n.is_active_output),None)
+    check(output and output.inputs[0].is_linked,'Disconnected catalog finish')
+    surface=output.inputs[0].links[0].from_node
+    mix=None
+    if mat.get('finish_family')=='glass':
+        check(surface.type=='MIX_SHADER' and not surface.inputs[0].is_linked and
+              surface.inputs[2].is_linked and surface.inputs[2].links[0].from_node.type=='BSDF_TRANSPARENT'
+              and surface.inputs[1].is_linked,'Disconnected catalog glass')
+        mix=surface.inputs[0].default_value
+        surface=surface.inputs[1].links[0].from_node
+    check(surface==shader,'Unexpected catalog shader')
+    return json.dumps([*sockets[0].default_value,*(s.default_value for s in sockets[1:]),mix])
+
+
+def seal(root):
+    # Relative to the optical port, before instancing and camera placement.
+    children=[o for o in root.children if o.type=='MESH']
+    root['catalog_count']=len(children)
+    for o in children:
+        o['catalog_owner']=root
+        o['catalog_mat']=o.active_material
+        o['catalog_surface']=finish_signature(o.active_material)
+        o['catalog_bounds']=[v for pt in o.bound_box for v in o.matrix_local@V(pt)]
 
 
 class Parts:
@@ -84,7 +120,7 @@ class Parts:
         obj = self.place(bpy.data.objects.new(name, mesh), at, rot, role)
         if self.parent and isinstance(key,str) and key.startswith('ring_'):
             # Bind by identity, not RGB or a mutable Blender display name.
-            obj['identifier_ring']=True
+            obj['plate_strip' if self.parent['kind'] in PLATES else 'identifier_ring']=True
             self.parent['ring_finish']=self.mats[key]
             self.parent['ring_count']=self.parent.get('ring_count',0)+1
             self.mats[key]['ring_kind']=key[5:]
@@ -156,11 +192,44 @@ class Parts:
         for a in [-1,1]:
             d(foot+.095*Z+a*.26*X,.044,.026,'rubber',Z,n=6)
 
+    def shared_plate(self,node):
+        # One continuous sheet, a clear rectangle and a single side adjuster.
+        a=node['aperture']
+        shade='ring_'+node['kind'].split('_')[0]
+        for sign in (-1,1):
+            self.box(sign*.445*Z,(.24,2*a+.32,.15),BLACK)
+            self.box(sign*(a+.081)*Y,(.24,.16,.74),BLACK)
+            self.box(sign*.481*Z,(.258,2*a+.26,.066),shade,.008)
+            self.box(sign*.404*Z,(.246,2*a+.26,.018),SILVER,.004)
+            self.box(sign*(a+.083)*Y,(.253,.074,.74),shade,.008)
+        hub=-(a+.28)*Y
+        self.drum(hub,.16,.18,STEEL)
+        self.drum(hub+.1*X,.136,.04,SILVER)
+        self.drum(hub+.13*X,.11,.035,BLACK)
+        if 'angle' in node:
+            angle=radians(node['angle'])
+            tick=self.box(hub+.15*X+.064*(cos(angle)*Z-sin(angle)*Y),
+                          (.01,.019,.074),'warn',.002,Quaternion(X,angle))
+            tick['dial']=node['id']
+        return self.box(V(),(node['depth'],2*a,.74),'film',0,role='optic')
+
     def port(self, node, height, proto):
         k = node['kind']
         d,b = self.drum,self.box
         stage = node.get('stage',False)
-        if k=='relay':
+        if k in PLATES:
+            self.post(0,.52,height,stage)
+            surface=self.shared_plate(node)
+        elif k=='bd':
+            depth,a=node['depth'],node['aperture']
+            self.post(0,.51,height,stage)
+            b(-.445*Z,(depth+.1,2*a+.2,.15),STEEL)
+            for sign in (-1,1):
+                b(sign*(a+.048)*Y,(depth+.075,.09,.83),BLACK)
+                b(sign*(a+.048)*Y+.412*Z,(depth,.078,.036),SILVER,.006)
+                b(sign*(a+.048)*Y+.438*Z,(depth*.76,.064,.024),'crystal_bd',.004)
+            surface=b(V(),(depth,2*a,.74),'crystal_bd',0,role='optic')
+        elif k=='relay':
             self.post(0,.47,height,stage)
             width=2*node['aperture']
             b(-.42*Z,(node['depth'],width+.08,.10),STEEL)
@@ -196,11 +265,14 @@ class Parts:
                 d(center+X*.57+Z*.46,.052,.012,'warn',Z,n=16)
             else:
                 d(center+.423*Z-.34*X,.043,.029,'led',Z)
+                if k=='apd':
+                    for x in (-.31,-.21):
+                        b(center+x*X+.31*Y+.426*Z,(.046,.19,.016),GOLD,.003)
                 d(center+X*(length/2+.07),.096,.14,GOLD)
                 d(center+X*(length/2+.19),.072,.10,BLACK)
                 for j in range(4):
                     d(center+X*(length/2+.24+j*.025),.083,.018,STEEL)
-        elif k in ('bs','pbs','prism'):
+        elif k in SPLITTERS or k=='prism':
             self.post(0,.52,height,stage)
             rot=Quaternion(Z,pi/4)
             b(-Z*.48,(1.04,1.04,.105),STEEL,.025,rot)
@@ -213,10 +285,14 @@ class Parts:
                 prism['glass_for']=node['id']
             else:
                 b((0,0,0),(.86,.86,.86),'glass',.012,rot,role='optic')
-            surface = b((0,0,0),(.018,2*reach-.014,.852),'film' if k!='prism' else 'chrome',.003,role='optic')
-            edge={'bs':.042,'pbs':.064,'prism':.018}[k]
+            coating={'prism':'chrome','ppbs':'coating_ppbs','npbs':'coating_npbs'}.get(k,'film')
+            surface = b((0,0,0),(.018,2*reach-.014,.852),coating,.003,role='optic')
+            edge={'bs':.042,'pbs':.064,'prism':.018,'npbs':.048,'ppbs':.075}[k]
             b(.435*Z,(edge,2*reach-.022,.01),
-              {'bs':'rubber','pbs':'blue','prism':STEEL}[k],.002,role='optic')
+              {'bs':'rubber','pbs':'blue','prism':STEEL,'ppbs':'brass','npbs':'silver'}[k],.002,role='optic')
+            if k in ('ppbs','npbs'):
+                for side in (-1,1):
+                    b(side*.38*Y+.446*Z,(.126,.074,.022),coating,.004,role='optic')
         elif k=='mirror':
             self.post(-.145,.53,height,stage)
             d(-.16*X,.553,.205,STEEL,bore=.454)
@@ -232,12 +308,16 @@ class Parts:
                 d(at-X*.386,.042,.18,GOLD)
                 d(at-X*.484,.086,.10,SILVER,n=16)
                 d(at-X*.538,.047,.012,BLACK,n=6)
-        elif k in ('bbo','linbo3','yvo4'):
+        elif k in ('bbo','linbo3','yvo4','compensator'):
             self.post(0,.47,height,stage)
             b(-.42*Z,(.64,1,.10),STEEL)
             surface=b((0,0,0),(.37,.86,.74),'crystal_'+k,.012,role='optic')
             if k=='bbo':
                 b((0,0,0),(.014,.868,.747),'film',.001,role='optic')
+            if k=='compensator':
+                for sign in (-1,1):
+                    b(sign*.465*Y,(.52,.066,.8),STEEL,.01)
+                    d(sign*.465*Y+.41*Z,.05,.06,GOLD,Z)
         elif k=='stop':
             self.post(.31,.406,height,stage)
             for j in range(8):
@@ -261,7 +341,7 @@ class Parts:
                 for i in range(24):
                     a=i*tau/24+radians(node.get('angle',0))
                     tick=b(.15*X+.483*(Z*cos(a)-Y*sin(a)),(.01,.019,.08 if i%6==0 else .036),
-                           'warn' if i==0 else 'rubber',.002,Quaternion(X,a))
+                           'warn' if i==0 and 'angle' in node else 'rubber',.002,Quaternion(X,a))
                     if i==0 and 'angle' in node:
                         tick['dial']=node['id']
             surface=d((0,0,0),.414,.058,'film',role='optic')

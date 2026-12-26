@@ -1,0 +1,22 @@
+{
+  "channels":{"Probe":"@reference","Aux":"@trigger"},
+  "parts":[
+    {"id":"Start","kind":"laser","label":"Input","at":[-10,0]},
+    {"id":"Fork","kind":"bd","label":"BD","at":[-7,0],"axis":[1,0],"depth":1.3,"aperture":0.68,
+     "tracks":{"hi":{"from":"Start.out","in":0,"out":0.24},"lo":{"from":"Start.out","in":0,"out":-0.24}},
+     "displacement":{"hi":0.24,"lo":-0.24}},
+    {"id":"Rail","kind":"qwp_array","function":"qwp_array","angle":17,"label":"QWP","at":[-3.6,0],"axis":[1,0],"depth":0.058,"aperture":0.72,
+     "tracks":{"up":{"from":"Fork.hi","in":0.24,"out":0.24},"down":{"from":"Fork.lo","in":-0.24,"out":-0.24}}},
+    {"id":"Face","kind":"pbs","function":"pbs","label":"PBS","at":[0,0],"axis":[-1,1],"stage":true,
+     "tracks":{"forward":{"from":"Rail.up","in":-0.339411255,"side":-1,"route":"T","omit":"R"},
+               "turn":{"from":"Rail.down","in":0.339411255,"side":-1,"route":"R","omit":"T"}}},
+    {"id":"North","kind":"apd","at":[-0.24,4],"label":"D₁"},
+    {"id":"Side","kind":"laser","at":[4.3,-3.8],"label":"Aux"},
+    {"id":"Mix","kind":"npbs","primary":"Face.forward","at":[4.3,0.24],"label":"NPBS"},
+    {"id":"End","kind":"detector","at":[8.6,0.24],"label":"D₂"},
+    {"id":"Beyond","kind":"cut","at":[4.3,4.2],"label":"Path","notice":{"type":"omission","text":"omitted"}}
+  ],
+  "rays":[["Start","out","Fork","Probe"],["Fork","hi","Rail","Probe"],["Fork","lo","Rail","Probe"],
+          ["Rail","up","Face","Probe"],["Rail","down","Face","Probe"],["Face","turn","North","Probe"],
+          ["Side","out","Mix","Aux"],["Face","forward","Mix","Probe"],["Mix","T","End","Probe"],["Mix","R","Beyond","Aux"]]
+}

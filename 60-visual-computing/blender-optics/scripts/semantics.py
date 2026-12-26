@@ -6,10 +6,11 @@ import re
 import sys
 from pathlib import Path
 from coverage_fields import compare
+from catalog import BLOCKS, PLATES, SPLITTERS, runs, specification
 
 SECTIONS = ('ports','parts','paths','settings','labels','unique_labels','channels',
             'roles','wavelength_nm','transitions','zones','bodies','reference_inputs',
-            'omissions','tracks','facts','relations')
+            'omissions','tracks','facts','relations','functions','specifications','notices')
 
 
 def require(value, message):
@@ -57,6 +58,8 @@ def caption(node):
     label = node.get('label', node['id'])
     if 'angle' in node:
         label = (label+'  '+str(node['angle'])+'°').strip()
+    if 'notice' in node:
+        label=(label+' / '+node['notice']['text']).strip()
     return label
 
 
@@ -83,6 +86,55 @@ def binding(node):
     require(divisor>0 and math.isfinite(divisor) and
             math.isclose(number(values[match[1]])/divisor, angle, rel_tol=0, abs_tol=1e-6),
             'Inconsistent symbol value: '+key)
+
+
+def validate_tracks(p,arrivals,ports,omitted):
+    i,k=p['id'],p['kind']
+    tracks=p['tracks']
+    require(set(tracks)=={key.split('.')[1] for key in ports if key.startswith(i+'.')},
+            'Track outputs: '+i)
+    entries={}
+    routes={}
+    shifts={}
+    arrivals_per_exit=set()
+    for key,track in tracks.items():
+        require(isinstance(track,dict) and {'from','in'}<=track.keys(),'Track format: '+i)
+        if 'also' in track:
+            require(k=='bd' and isinstance(track['also'],list) and track['also']
+                    and all(isinstance(a,dict) and set(a)=={'from','in'} for a in track['also']),
+                    'Invalid common exit: '+i)
+    for name,key,t in runs(p):
+        a=t['from']
+        offset=number(t['in'])
+        require(a in arrivals,'Track input: '+i)
+        require((a,key) not in arrivals_per_exit,'Repeated internal route: '+i)
+        arrivals_per_exit.add((a,key))
+        entry=(offset,t.get('side'),t.get('face',-1))
+        require(entries.setdefault(a,entry)==entry,'Conflicting entrance: '+i)
+        if k in SPLITTERS:
+            require(set(t)-{'omit','face'}=={'from','in','side','route'} and number(t.get('face',-1)) in (-1,1) and
+                    number(t['side']) in (-1,1) and t['route'] in ('T','R'),'Splitter incidence: '+i)
+            seen=routes.setdefault(a,set())
+            require(t['route'] not in seen,'Duplicate branch: '+i)
+            seen.add(t['route'])
+            if 'omit' in t:
+                require(t['omit'] in {'T','R'}-seen,'Bad shared omission: '+i)
+                seen.add(t['omit'])
+                omitted[i+'.'+key+'.'+t['omit']]='omitted'
+        else:
+            require(set(t)-{'also'}=={'from','in','out'},'Invalid internal route: '+i)
+            shifts[name]=number(t['out'])-offset
+            if k in PLATES:
+                require(shifts[name]==0,'Shared plate cannot displace: '+i)
+    require(set(entries)==set(arrivals),'Unmapped entrance: '+i)
+    require(all(v=={'T','R'} for v in routes.values()),'Missing splitter branch: '+i)
+    if k in PLATES:
+        require(len(entries)==len(tracks) and len(set(entries.values()))==len(entries),
+                'Expected distinct shared plate lanes: '+i)
+    if k=='bd':
+        require(isinstance(p.get('displacement'),dict) and p['displacement'].keys()==shifts.keys()
+                and all(abs(number(p['displacement'][a])-b)<1e-7 for a,b in shifts.items()),
+                'BD displacement: '+i)
 
 
 def validate(data, source=None, *, audit=None):
@@ -127,26 +179,58 @@ def _validate(data, source, summary):
             require(number(info['wavelength_nm'])>0,'Invalid wavelength: '+port)
         if 'role' in info:
             require(isinstance(info['role'],str) and info['role'].strip(),'Invalid role: '+port)
-    dual={i for i,v in incoming.items() if len(v)==2 and parts[i]['kind'] in ('bs','pbs')}
+    dual={i for i,v in incoming.items() if len(v)==2 and parts[i]['kind'] in SPLITTERS
+          and 'tracks' not in parts[i]}
     critical={i for i,p in parts.items() if 'angle' in p or 'setting' in p
-              or p['kind'] in ('linbo3','yvo4','bbo')}
+              or p['kind'] in BLOCKS | SPLITTERS | {'linbo3','yvo4','bbo','compensator'}}
     primary={}
     omitted={}
     tracks={}
     for i,p in parts.items():
+        k=p['kind']
+        require(p.get('function',k)==k,'Function conflicts with kind: '+i)
+        if 'material' in p:
+            require(isinstance(p['material'],str) and p['material'].strip(),'Missing material: '+i)
+        require('displacement' not in p or k=='bd','Unexpected displacement: '+i)
+        if k=='cut':
+            require(not {'angle','setting','material','loss','stage'}.intersection(p),
+                    'Graphic cut is not an optic: '+i)
+        if 'stage' in p:
+            require(type(p['stage']) is bool and k!='cut','Invalid stage: '+i)
+        if 'ratio' in p:
+            ratio=p['ratio']
+            require(k in SPLITTERS and (k!='ppbs' or isinstance(ratio,dict)),
+                    'Invalid splitter ratio: '+i)
+            if isinstance(ratio,dict):
+                require(k=='ppbs' and set(ratio)=={'H','V'},'Expected H/V intensity fractions: '+i)
+            for value in ratio.values() if isinstance(ratio,dict) else [ratio]:
+                require(0<=number(value)<=1,'Invalid transmission: '+i)
+        if 'loss' in p:
+            require(0<=number(p['loss'])<=1,'Invalid loss fraction: '+i)
+        if 'notice' in p:
+            note=p['notice']
+            require(isinstance(note,dict) and set(note)=={'type','text'} and
+                    note['type'] in ('scan','omission') and isinstance(note['text'],str)
+                    and note['text'].strip(),'Invalid graphic notice: '+i)
+        if k in PLATES:
+            require(number(p['depth'])==.058,'Plate thickness: '+i)
+        if k in BLOCKS:
+            require('tracks' in p and number(p['depth'])>0 and number(p['aperture'])>0,
+                    'Missing shared optic geometry: '+i)
         if 'primary' in p:
             require(i in dual and p['primary'] in incoming[i],'Bad primary input: '+i)
         if i in dual:
             primary[i]=p.get('primary',incoming[i][0])
         if 'omit' in p:
             port=p['omit']
-            require(p['kind'] in ('bs','pbs') and port in ('T','R') and i+'.'+port not in ports,
+            require(k in SPLITTERS and 'tracks' not in p and port in ('T','R') and i+'.'+port not in ports,
                     'Invalid omitted branch: '+i)
             omitted[i+'.'+port]='omitted'
         if p['kind']=='cut':
             omitted[i+'.end']='cut'
         if 'tracks' in p:
-            require(p['kind']=='relay' and isinstance(p['tracks'],dict),'Tracks need a relay: '+i)
+            require(k in BLOCKS|SPLITTERS and isinstance(p['tracks'],dict) and p['tracks'],'Invalid tracks: '+i)
+            validate_tracks(p,incoming.get(i,[]),ports,omitted)
             tracks.update({i+'.'+k:v for k,v in p['tracks'].items()})
     facts=data.get('facts',{})
     require(isinstance(facts,dict),'Expected facts object')
@@ -154,7 +238,10 @@ def _validate(data, source, summary):
                 roles={k:m['role'] for k,m in meta.items() if 'role' in m},
                 wavelength_nm={k:m['wavelength_nm'] for k,m in meta.items() if 'wavelength_nm' in m},
                 settings={i:p for i,p in parts.items() if 'angle' in p or 'setting' in p},
-                reference_inputs=primary,tracks=tracks,omissions=omitted,facts=facts)
+                reference_inputs=primary,tracks=tracks,omissions=omitted,facts=facts,
+                functions={i:p['function'] for i,p in parts.items() if 'function' in p},
+                specifications={i:specification(p) for i,p in parts.items() if specification(p)},
+                notices={i:p['notice'] for i,p in parts.items() if 'notice' in p})
     summary.update(status='UNVERIFIED',coverage={},not_checked=list(SECTIONS),
                    mated_prisms=bodies,unverified={})
     if source is not None:
@@ -164,7 +251,7 @@ def _validate(data, source, summary):
     source=source or {}
     summary['unknown']={k:sorted(ports.keys()-actual[k].keys()) for k in ('roles','wavelength_nm')}
     summary['unknown']['settings']=sorted(i for i,p in parts.items()
-        if p['kind'] in ('hwp','qwp','polarizer') and i not in actual['settings'])
+        if p['kind'] in PLATES|{'hwp','qwp','polarizer'} and i not in actual['settings'])
     if source:
         summary['source']=source['source']
     extra=set(source)-set(SECTIONS)-{'version','source','strict'}
@@ -183,7 +270,8 @@ def _validate(data, source, summary):
     def follows(a,b):
         # Sharing a node is insufficient: an exit can belong to another track.
         j=b.split('.',1)[0]
-        return ports[a]==j and (parts[j]['kind']!='relay' or tracks[b]['from']==a)
+        return ports[a]==j and (b not in tracks or any(out==b.split('.')[1] and t['from']==a
+                                for _,out,t in runs(parts[j])))
     for route in source.get('paths',[]):
         require(set(route)=={'nodes','allow'} and isinstance(route['allow'],list),'Invalid route')
         ids=route['nodes']
@@ -220,8 +308,17 @@ def _validate(data, source, summary):
             require('angle' in p and any(within_angle(p['angle'],v,tol,unit) for v in allowed),'Angle: '+i)
         else:
             require(not {'unit','tolerance'}.intersection(spec),'Range without values: '+i)
+    # Compare the effective incidence, without changing either signed input.
+    if 'tracks' in source:
+        def defaults(table):
+            return {k: {'face':-1, **v} if isinstance(v,dict) and
+                    parts.get(k.partition('.')[0],{}).get('kind') in SPLITTERS else v
+                    for k,v in table.items()}
+        actual['tracks']=defaults(tracks)
+        source=dict(source,tracks=defaults(source['tracks']))
     compare(actual,source,data.get('illustrative',{}),setting_check,summary)
     require(not summary['extra'].get('omissions'),'Omission or cut requires independent evidence')
+    require(not summary['extra'].get('notices'),'Scan or omission notice needs independent evidence')
     summary['unverified']['labels']=sorted(critical-source.get('labels',{}).keys())
     summary['scope']='partial' if any(summary['unverified'].values()) else 'listed fields only'
     if not source:
