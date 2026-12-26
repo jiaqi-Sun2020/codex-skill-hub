@@ -200,6 +200,109 @@ class FigureContractTests(unittest.TestCase):
         }
         self.assertEqual([], MODULE.compare_contracts(previous, current))
 
+    def test_visual_revision_cannot_serialize_branches_or_replace_addition(self):
+        previous = base_contract()
+        links = [("x", "f"), ("x", "g"), ("f", "y"), ("g", "y")]
+        previous["architecture"] = {
+            "nodes": [
+                {"node_id": name, "evidence_refs": ["source/model.txt"]}
+                for name in ("x", "f", "g", "y")
+            ],
+            "edges": [
+                {"edge_id": a + b, "from": a, "to": b, "evidence_refs": ["source/model.txt"]}
+                for a, b in links
+            ],
+        }
+        previous["architecture"]["nodes"][-1]["operation"] = "add"
+        current = copy.deepcopy(previous)
+        current["revision"] = {
+            "change_class": "visual", "changed_refs": ["style_manifest"], "invalidated_outputs": []
+        }
+        self.assertEqual([], MODULE.compare_contracts(previous, current))
+        for change in ("sequential", "concatenate"):
+            with self.subTest(change=change):
+                altered = copy.deepcopy(current)
+                graph = altered["architecture"]
+                if change == "sequential":
+                    graph["edges"][1]["from"] = "f"  # g now consumes f(x).
+                else:
+                    graph["nodes"][-1]["operation"] = "concatenate"
+                # Both changes still reference existing nodes. Compare the
+                # actual revision against its accepted scientific baseline.
+                errors = MODULE.compare_contracts(previous, altered)
+                self.assertTrue(any("change_class is visual" in issue for issue in errors))
+                self.assertTrue(any("invalidated_outputs" in issue for issue in errors))
+
+    def test_node_declaration_order_is_not_operand_order(self):
+        prev = base_contract()
+        prev["architecture"] = {
+            "nodes": [
+                {"node_id": key, "evidence_refs": ["source/model.txt"]}
+                for key in ("b", "a", "y")
+            ],
+            "edges": [
+                {"edge_id": key + "y", "from": key, "to": "y", "evidence_refs": ["source/model.txt"]}
+                for key in ("b", "a")
+            ],
+        }
+        prev["architecture"]["nodes"][-1].update(operation="subtract", operands=["a", "b"])
+        current = copy.deepcopy(prev)
+        current["architecture"]["nodes"].reverse()
+        current["revision"] = {"change_class": "visual", "changed_refs": [], "invalidated_outputs": []}
+        snapshots = copy.deepcopy((prev, current))
+        self.assertEqual([], self.validate(current, previous=prev)[0])
+        self.assertEqual(snapshots, (prev, current))
+        for field in ("operands", "edges", "node_order_semantic"):
+            with self.subTest(field=field):
+                a, b = copy.deepcopy(snapshots)
+                if field == "operands":
+                    b["architecture"]["nodes"][0][field].reverse()
+                elif field == "edges":
+                    b["architecture"][field].reverse()
+                else:
+                    for contract in (a, b):
+                        contract["architecture"][field] = True
+                self.assertTrue(any("change_class is visual" in e for e in MODULE.compare_contracts(a, b)))
+
+    def test_legacy_numeric_ids_and_malformed_edges(self):
+        c = base_contract()
+        c["architecture"] = {
+            "nodes": [{"node_id": i, "evidence_refs": ["m"]} for i in (2, 1)],
+            "edges": [{"edge_id": 1, "from": 1, "to": 2, "evidence_refs": ["m"]}],
+        }
+        self.assertEqual([], self.validate(c)[0])
+        reordered = copy.deepcopy(c)
+        reordered["architecture"]["nodes"].reverse()
+        self.assertEqual(MODULE.semantic_fingerprint(c), MODULE.semantic_fingerprint(reordered))
+        c["architecture"]["edges"][0]["from"] = [1]
+        self.assertTrue(any("endpoints" in e for e in self.validate(c)[0]))
+
+    def test_only_finite_numeric_graph_identifiers_are_valid(self):
+        c = base_contract()
+        # JSON numeric overflow can produce infinity without literal Infinity.
+        for invalid in (json.loads("1e400"), float("-inf"), float("nan"), True, 0):
+            with self.subTest(invalid=invalid):
+                c["architecture"] = {
+                    "nodes": [{"node_id": value, "evidence_refs": ["m"]} for value in (1.5, 2, invalid)],
+                    "edges": [{"edge_id": invalid, "from": invalid, "to": 2, "evidence_refs": ["m"]}],
+                }
+                errors = self.validate(c)[0]
+                for field in ("nodes[2].node_id", "edge_id", "endpoints"):
+                    self.assertTrue(any(field in e for e in errors), errors)
+                self.assertFalse(any("nodes[0]" in e for e in errors), errors)
+
+    def test_ambiguous_nodes_cannot_hide_a_change(self):
+        c = base_contract()
+        c["architecture"] = {"nodes": [
+            {"node_id": "x", "operation": op, "evidence_refs": ["m"]} for op in ("add", "divide")
+        ]}
+        reordered = copy.deepcopy(c)
+        reordered["architecture"]["nodes"].reverse()
+        self.assertNotEqual(MODULE.semantic_fingerprint(c), MODULE.semantic_fingerprint(reordered))
+        self.assertTrue(any("duplicate" in e for e in self.validate(c)[0]))
+        c["architecture"]["node_order_semantic"] = "false"
+        self.assertTrue(any("boolean required" in e for e in self.validate(c)[0]))
+
     def test_architecture_rejects_dangling_edge(self):
         contract = base_contract()
         contract["architecture"] = {

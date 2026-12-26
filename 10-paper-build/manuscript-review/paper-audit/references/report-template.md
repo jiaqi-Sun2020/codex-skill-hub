@@ -6,6 +6,8 @@ and ledger outputs; it does not grant writing permission.
 
 Local content update 2026-11-13: made dependency, figure and bilingual
 findings actionable within the existing single-report and stable-ID contract.
+Local update 2026-12-26. Clarified evidence for readability findings and
+closure of broken links in the argument.
 
 Use one report per invocation, inline by default. Include only applicable parts;
 do not create empty matrices, supplementary ledgers or separate lens reports.
@@ -19,6 +21,8 @@ Write in the user's language and clearly label any illustrative rewrite.
   inaccessible or unreliable content, including extraction problems. For visual
   findings, identify whether the final PDF layout was inspected and any applicable
   author-selected benchmark; a source-image preview alone is not that check.
+  Distinguish markup or structure, observed rendering and any actual reader
+  feedback. Label a simulated first impression and identify unverified views.
 - Source/evidence boundary, applicable venue criteria or venue fit unchecked.
 - Same-agent review passes; any separately authorized isolation and its limits.
 - Relevant external checks actually completed, unchecked or failed.
@@ -34,6 +38,13 @@ evidence supports -> where the conclusion stops. Mark a missing link as missing,
 rather than completing the authors' argument; no full matrix is required.
 Distinguish "the authors report" from independent verification. State concrete
 strengths only where supported; do not invent compliments to balance concerns.
+
+For a disputed main conclusion, identify the earliest break between the
+question, comparison and answer. Distinguish the supported result from
+any unsupported explanation. Link affected summary, caption and conclusion
+under the same ID. Close against the revised claim and its evidence.
+Use the existing coverage notes to separate an unviewed export from an
+observed defect. No new score or parallel report.
 
 ## 3. Major Concerns / 4. Minor Comments
 
@@ -57,6 +68,9 @@ For each substantive concern:
 - **Why it matters:** explain the consequence for understanding the method,
   judging the evidence or interpreting the claim. For logic/narrative concerns,
   name the broken relation, not merely "poor flow."
+  For a readability concern, say what the reader could mistake for what.
+  Close it when the supplied revision resolves that ambiguity without
+  changing the evidence. For a visual defect, specify the view to recheck.
 - **Severity / blocking:** major or minor; whether and why it blocks the central
   case, not whether it is easy to fix.
 - **Minimum remedy and linked locations:** state the smallest adequate change

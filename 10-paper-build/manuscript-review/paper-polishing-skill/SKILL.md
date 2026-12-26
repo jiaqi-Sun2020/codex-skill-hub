@@ -1,13 +1,16 @@
 ---
 name: paper-polishing-skill
-description: Translate, polish, and structurally revise author-approved scientific manuscripts for Nature, PRL, and PRA style. Use when Codex needs to turn a Chinese author-review manuscript or full LaTeX paper into final English after user approval, polish English manuscript prose, improve inter-sentence logic and academic diction, audit PRL/PRA/Nature section logic, protect claims, preserve LaTeX labels/citations/equations, integrate with latex-paper-build-skill workflows, or enforce journal-specific abstract, title, introduction, results, discussion, and conclusion moves without inventing evidence.
+description: Polish Chinese or English scientific prose, diagnose formulaic writing (中文学术润色、论文 AI 味、套话、图文重复), and translate author-reviewed manuscripts. Use for passage-level editing, argument and claim checks, LaTeX-safe revision, journal-specific writing for Nature, PRL and PRA, and final Chinese-to-English paper translation after approval. Preserve the author's voice, scientific meaning, citations, equations and evidence boundaries.
 ---
 
 # Paper Polishing Skill
 
 ## Purpose
 
-Use this skill after the scientific content of a manuscript has been drafted or reviewed. It owns post-review language transformation and polishing, not experiment invention. It can polish English drafts directly, but its default role inside the hub's `10-paper-build` workflow is:
+Use this skill on existing text. Keep the manuscript language unless asked to
+translate. Chinese passage editing can happen during author review. Preserve
+scientific decisions and leave unsupported ones open. For final translation
+in the hub's `10-paper-build` workflow, the default sequence is
 
 ```text
 Chinese author-review manuscript
@@ -50,40 +53,37 @@ Do not create a competing review ledger or overwrite an old report.
    - `nature`: broad conceptual significance, non-specialist accessibility, strong but bounded significance.
    - `prl`: one central physics result, fast motivation, compact evidence chain, strict claim discipline.
    - `pra`: complete physics context, reproducible method detail, careful notation, mechanisms, limitations, and parameter regimes.
-   - `generic`: clear scientific English without venue-specific compression.
-   - Modes: Chinese-to-English finalization, English polishing, section logic audit, title/abstract polish, LaTeX-safe revision.
-2. Build a terminology ledger before rewriting.
+   - `generic`: clear scientific prose in the requested language.
+   - Distinguish local Chinese or English edits, diagnosis only, translation, and authorized structural revision.
+2. Check terminology in the affected passage. Reuse an existing ledger when available.
    - Record canonical method names, abbreviations, physical quantities, metrics, datasets, symbols, and notation.
    - Use one canonical form throughout; do not vary technical terms for style.
 3. Diagnose the highest-level problem first.
-   - Paper type and venue fit.
+   - For full drafts, check the question, evidence and conclusion across sections. For a passage, start with its local purpose. Flag structural gaps outside the requested edit.
+   - Paper type and venue fit where relevant.
    - Section job.
    - Paragraph logic.
    - Claim, evidence, boundary.
    - Sentence-level polish.
 4. Load only the needed references.
-   - Always read `references/claim-safety.md`.
+   - Read [claim safety](references/claim-safety.md) and [academic expression](references/academic-expression.md) for diagnosis and prose work, including Chinese-only edits.
+   - For a contested change, apply [the disputed edit check](references/claim-safety.md#resolve-a-disputed-edit). Compare the delivered wording with the source and any locked author term. Preserve the original where no specific improvement survives that reading.
    - For Nature, PRL, PRA, or target-style work, read `references/journal-styles.md`.
-   - For Chinese drafts or Chinese-influenced English, read `references/translation-workflow.md`.
+   - For translation into English or Chinese-influenced English, read `references/translation-workflow.md`. Skip it for Chinese-only editing.
    - For `.tex` files or LaTeX snippets, read `references/latex-preservation.md`.
    - For whole-paper `.tex` translation or English-version generation, read `references/latex-full-paper-translation.md` and, when available, the sibling `../../workflow-tools/latex-paper-build-skill/SKILL.md`.
-5. Rewrite in controlled passes.
-   - Extract propositions and evidence before drafting prose.
-   - Reconstruct missing logical links without adding new science.
-   - Improve sentence-to-sentence links by making only source-supported relations explicit: contrast, mechanism, consequence, scope, condition, and transition.
-   - Avoid over-compressed sentence-by-sentence translation. Rebuild paragraphs as academic argument units with an explicit progression such as scene -> mechanism -> data-shape change -> task reformulation -> model requirement.
-   - Apply venue-specific compression or expansion.
-   - Prefer precise academic diction over literal translation, but keep technical terminology stable across the manuscript.
-   - Polish sentence mechanics last.
-   - Report structural changes and unresolved evidence gaps.
+5. Apply the requested level of editing.
+   - In diagnosis mode, locate the problem, explain the likely misreading and suggest the smallest remedy. A clear passage may need no edit.
+   - For polishing or translation, keep the argument in place. Make implicit links explicit only when supported. Preserve the strength and scope of each proposition.
+   - Change argument order only in an authorized structural revision. Never supply a missing scientific premise.
+   - Apply venue guidance within those limits. Use the [voice comparison](references/academic-expression.md#voice-comparison) for authorized examples. Recheck the evidence after style edits. If the source already serves the reader, keep it unchanged.
 
 ## Output Contract
 
-For passage-level work, return:
-
-1. Polished text.
-2. `Terminology ledger:` when a ledger is new or changed.
-3. `Revision notes:` with 3-5 short bullets on logic, style, and claim-boundary changes.
-4. `Needs author check:` only for unresolved scientific or terminology decisions.
+For passage edits, return the proposed text in the requested language.
+Include a terminology ledger only for new or changed terms. Use `Revision notes:`
+for material edits and `Needs author check:` for unresolved scientific or
+terminology decisions. Match a request for text only. In diagnosis mode
+report the findings without silently revising the passage.
 
 For whole-manuscript or LaTeX work, preserve the user's file structure unless they ask for a rewrite. Return proposed wording in chat unless file output is authorized; prefer a sibling English file such as `<main>_EN.tex` to overwriting the original. Keep each citation and cross-reference attached to the proposition it supports. If editing files, keep references in `.bib` files and figures in `figures/` according to the paper-build rules.

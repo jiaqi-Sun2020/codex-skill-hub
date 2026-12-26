@@ -1,4 +1,4 @@
 interface:
   display_name: "Research HTML Report"
-  short_description: "Render research plans as HTML"
-  default_prompt: "Use $research-html-report to synthesize my research idea, innovation points, and experiment plan into an HTML webpage."
+  short_description: "Present research findings or plans in standalone HTML"
+  default_prompt: "Use $research-html-report to present my finding or plan in a standalone HTML report. Keep the evidence and its limits visible, and check any equations offline."

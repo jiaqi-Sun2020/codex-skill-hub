@@ -14,6 +14,58 @@ Use this reference after creating or revising any submission-quality plot, diagr
 
 Do this loop before calling the figure final. For data plots, run this after applying `data-visualization-advisor.md`.
 
+## Reader checks
+
+Use the checks that apply to each figure or affected region. Record specific
+misreadings and retest the smallest repair in the actual output.
+
+1. **Main comparison.** Squint at a thumbnail for about three seconds. What
+   dominates, and where is the key change? Compare with the intended reading.
+   If an inset or decoration wins, lower its emphasis. This diagnoses hierarchy,
+   not detailed comprehension. Label a self-check simulated. Report a human
+   response only if a reader actually gave one.
+2. **Relationships.** At placement size, cover the long explanations. Can
+   positions, links and marks still convey the comparison or process? Replace
+   redundant prose boxes with aligned objects or direct labels. Retain the
+   short labels, conditions and legend needed to decode the evidence.
+3. **Operation.** Trace one input through the most ambiguous step against
+   its definition. Check branch independence, operand order, dimensions and
+   output. Preserve the difference between matrix and elementwise products,
+   summation and concatenation. An exact equation can suffice.
+4. **Color.** State what each color encodes and why it helps. Check comparable
+   panels for consistent units, ranges and direction. Disclose necessary
+   scale differences. Inspect a grayscale version and check color-vision
+   accessibility separately. Retain group identity with labels, positions,
+   shapes or line patterns. Never recolor measured signals to force agreement.
+5. **Typesetting.** Inspect visible math in each delivered format, including
+   SVG labels and the placed page when available. Compare signs, grouping,
+   indices, fractions, matrix boundaries, transpose versus adjoint and
+   conditions with the source. Repair raw TeX, missing glyphs and clipping
+   in the editable original, then re-export. Author source is allowed.
+   Text scans and valid XML cannot establish correct rendering.
+
+### Check a complex figure against its inputs
+
+A magnitude can answer “which exceed the threshold?” while hiding which
+are overpredicted. If direction matters, keep the population view and consider
+a signed detail with a zero line, both thresholds and an explicit subtraction
+order. Select the case by the stated criterion, identify post-hoc selection
+and trace the same entity through time. Missing observation, zero baseline
+and positive reference can coexist. Distinguish them visually. Opposite signs
+alone cannot establish transport or causation. Check labels against unrounded
+values and use a redundant encoding for grayscale.
+
+For a changed panel, select a case where two plausible interpretations
+would give different answers. Trace a removed connection, a changed time
+point or an extreme observation into the rendered marks. Recompute a
+small supplied example when the evidence permits. Compare the element
+itself with the source, including direction, local labels, units, missing
+cases and uncertainty. A correct record may accompany an incorrect export.
+Inspect the assembled page at the intended width as well as isolated
+panels. Keep the relevant before/after views and note the check performed
+in existing QA notes. If the source, placement or viewer is missing,
+name the outstanding check. Do not infer reader feedback from a screenshot.
+
 ## Programmatic Checks
 
 When Matplotlib or another script generated the figure, inspect what can be checked deterministically:
@@ -52,7 +104,7 @@ Inspect the rendered preview at the intended final width, then answer:
 - Are panel labels aligned consistently and placed at the visual start of each panel?
 - Are axes, baselines, and comparable panels aligned?
 - Does any line/scatter axes rectangle look unintentionally tall or narrow even though the outer SVG is not stretched?
-- Is the reading order obvious within five seconds?
+- Does the detailed reading order support the main comparison identified in the thumbnail?
 - Does the figure still work in grayscale or for common color-vision deficiencies?
 - Are category colors consistent across panels?
 - Are continuous color scales perceptually appropriate and labeled with units/meaning?
@@ -104,7 +156,8 @@ Report:
 ```text
 Rendered preview:
 Preview inspected: yes/no
-Visual QA result: pass/fail
+Visual QA result by inspected output: pass/fail/unverified
+Reading evidence: simulated check, actual reader feedback, or untested
 Programmatic checks:
 Vector/editability checks:
 Issues fixed:

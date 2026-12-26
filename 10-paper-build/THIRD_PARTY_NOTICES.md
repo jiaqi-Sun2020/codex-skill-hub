@@ -1,5 +1,25 @@
 # Third-party notices: literature, scientific reasoning, goal clarification, mock review, and figure workflow
 
+## Academic expression and figure exemplars
+
+Local guidance added 2026-12-26. The references below informed method
+selection only. No upstream prose, source code, stylesheets, palettes,
+paper images or data are redistributed or required at runtime.
+
+- [AIScientists-Dev/academic-humanizer](https://github.com/AIScientists-Dev/academic-humanizer)
+  v0.3.3, [MIT](https://github.com/AIScientists-Dev/academic-humanizer/blob/main/LICENSE),
+  Copyright (c) 2026 AIScientists-Dev. The reviewed [SKILL.md](https://github.com/AIScientists-Dev/academic-humanizer/blob/main/SKILL.md)
+  (Git blob `afb7d8da3cba41b47365730ceed40fa5a72d8097`) informed the
+  [local expression guide](manuscript-review/paper-polishing-skill/references/academic-expression.md)
+  on diagnosing prose, preserving author voice and matching claims to evidence.
+- [daydayup-xq/CNS Paper Figure Gallery](https://daydayup-xq.github.io/cns-paper-figure-gallery/),
+  [MIT for project code](https://github.com/daydayup-xq/cns-paper-figure-gallery/blob/fc4aa3805ea7ddc0844fbed394326bf812bafe4a/LICENSE),
+  Copyright (c) 2026 CNS Paper Figure Gallery Contributors.
+  The [curated index](https://github.com/daydayup-xq/cns-paper-figure-gallery/blob/fc4aa3805ea7ddc0844fbed394326bf812bafe4a/api/v1/curated.json)
+  informed [exemplar selection](figures-and-reports/academic-figure-workflow/references/figure-method-selection.md#select-a-comparable-exemplar)
+  for hierarchy, comparison geometry and color roles. Original figures remain
+  subject to the rights and licenses of their respective sources.
+
 ## Paper Audit sources (2026-10-28)
 
 The standalone [paper-audit](manuscript-review/paper-audit/SKILL.md) locally adapts bounded

@@ -14,6 +14,9 @@ Local content update 2026-11-13: integrated reading dependencies, object
 identity, bilingual meaning and figure review into the existing checks.
 Retained annotated-review intake, stable concern IDs and the read-only scope.
 
+Local update 2026-12-26. Added checks for unsupported emphasis and how
+readers may interpret visual relationships and typeset math.
+
 Evaluate the author's completed manuscript from a fair, skeptical referee's
 perspective. Understand the paper before criticizing it. Judge the case actually
 made, not the study you would prefer to have conducted.
@@ -101,6 +104,9 @@ Do not install dependencies, invoke automatic updates, or acquire credentials.
    [figure review](references/figure-review.md) for two-way text correspondence
    and readability in the supplied final PDF. An author-selected visual benchmark
    applies to that paper only; an unavailable final layout remains unassessed.
+   For concerns about formulaic prose or figures, identify the specific
+   inference at risk. Distinguish a source check, an inspected rendering and
+   actual reader feedback. Use the same concern and closure rule for all.
 4. **Challenge candidate criticism.** Seek the strongest reasonable answer in
    the supplied manuscript. Remove misreadings, distinguish missing evidence
    from proved error, merge duplicates and calibrate impact. A request for more

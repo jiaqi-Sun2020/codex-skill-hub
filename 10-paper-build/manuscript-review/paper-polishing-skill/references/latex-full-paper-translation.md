@@ -24,25 +24,15 @@ Borrow the robust document-handling discipline of GPT-Academic-style LaTeX trans
 
 ## Logic-Link Polish
 
-Chinese academic prose often leaves sentence relations implicit. Make the relation explicit only when it is already supported by the source. For whole-paper translation, prefer paragraph-level argument reconstruction over isolated sentence compression:
+Apply the [translation workflow](translation-workflow.md#pass-2-preserve-the-authors-argument)
+to each logical unit and use [claim safety](claim-safety.md) to check the
+verbs. Keep the author's argument and technical terms. A change of language
+does not license a new sequence of claims or a new causal link.
 
-- argument progression: scene -> mechanism -> data-shape change -> task reformulation -> model requirement;
-- contrast: `however`, `by contrast`, `whereas`;
-- mechanism: `this arises because`, `this reflects`, `this mechanism`;
-- consequence: `therefore`, `as a result`, `this enables`;
-- scope: `under this setting`, `within this regime`, `for the tested cases`;
-- boundary: `does not hold uniformly`, `is conditional on`, `should not be interpreted as`.
-
-Avoid adding new premises, new limitations, new causal claims, or new statistical significance. Expand implicit links only when they are already present in the Chinese source. Avoid over-strong explanations such as `should have been sampled` or `unknown timestamps` when the source only says fixed-interval sampling or uncertain valid-step positions.
-
-## Academic Diction
-
-Prefer precise verbs that match evidence strength:
-
-- Use `propose`, `construct`, `derive`, `evaluate`, `compare`, `observe`, `indicate`, `suggest`, and `examine`.
-- Use `demonstrate` only when the evidence directly supports a completed claim.
-- Avoid casual or inflated wording such as `greatly`, `obviously`, `perfect`, `prove`, and `breakthrough` unless the source explicitly supports it.
-- Prefer stable technical forms: `continuous-time quantum walk`, `normalized Laplacian`, `spectral phase modulation`, `valid observation interval`, `missingness pattern`, `gated residual fusion`.
+For example, translate a proven result as a proof on its stated domain.
+Keep a simulation finding tied to its tested cases. Recheck a caption
+without its surrounding text so that compression cannot detach a qualifier
+from the values or a citation from its claim.
 
 ## Validation
 

@@ -56,7 +56,7 @@ If a panel does not add unique evidence, merge or drop it.
 
 Revise the layout if:
 
-- the main claim is not visible within five seconds;
+- the [thumbnail check](rendered-figure-qa.md#reader-checks) draws attention away from the main comparison;
 - a reader must jump between distant legends and marks repeatedly;
 - two panels answer the same question;
 - any axis, legend, or label becomes unreadable at target width;

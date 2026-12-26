@@ -270,9 +270,9 @@ Artifact:
 
 Exit gate:
 
-- report states the exact claim;
-- mechanism, experiment plan, evidence matrix, risks, and TODOs are visible;
-- missing evidence is marked as TODO rather than implied as complete.
+- the report states the question, precise finding or proposal, source and relevant limits;
+- include a mechanism, plan, evidence comparison, risk or open action only where it affects the reader's decision. One negative result may stand alone;
+- identify missing evidence and inspect any typeset math offline and in the requested exports. Mark unchecked rendering explicitly.
 
 ## Optional Figure Evidence Lane
 
@@ -318,6 +318,22 @@ This skill owns this stage. By default in the hub's `10-paper-build` workflow, g
 
 Use the evidence version for each claim. An open research branch need not hold up unrelated drafting; return a substantive gap to the [after-analysis decision](#after-analysis), not to project initialization.
 
+For actual prose, including the first Chinese draft, use the shared
+[academic expression](../../../manuscript-review/paper-polishing-skill/references/academic-expression.md)
+and [claim safety](../../../manuscript-review/paper-polishing-skill/references/claim-safety.md)
+guidance when available. Retain the author's reasoning, tested population,
+comparators, uncertainty, negations and source attribution. Check a caption
+on its own before cutting repetition. Let the text explain what the figure
+changes about the answer. Skip this writing step for import, scaffolding or
+compilation alone. This does not initiate English finalization.
+
+Check one consequential claim at the point of delivery. Name its exact
+comparator, the support for its scope and a relevant author choice. Compare
+the final text to these facts using [the disputed edit check](../../../manuscript-review/paper-polishing-skill/references/claim-safety.md#resolve-a-disputed-edit).
+When auditing, cite the actual wording and evidence in existing notes.
+If a required source is unavailable, mark that check unresolved. Do not
+deduce compliance merely from a link or from the writer's declaration.
+
 Follow [the config contract](paper-config.md). Full generation uses one root config; local edits, imports and venue/build checks reuse verified manuscript facts. Never replace imported authors, abstract or preamble with draft defaults.
 
 Artifacts:
@@ -359,6 +375,34 @@ Exit gate:
 - manuscript prose explains what each included figure shows and the comparison
   it supports; conditions that change that reading are clear at the point of use.
   There is no separate caveat or mechanism requirement for every figure.
+
+### Whole-paper argument check
+
+**Before drafting.** Reuse the question and competing explanations from
+`research-logic`, the comparison from `experiment-design` and verified
+results from `data-analysis` where available. Identify the object and
+conditions, the specific gap and why it matters, the author's consequential
+choice, the strongest supported answer and the uncertainty that remains.
+For a derivation, use its assumptions and logical steps. Do not invent an
+experiment, prespecified prediction or missing mechanism. Leave a question
+open if its answer is unknown. No extra intake, file or fixed outline.
+
+Decide what each major section and main figure adds to this answer. For
+instance, cutting edges, recovering a signal with a complete model and
+isolating the effect of local observations are three different contrasts.
+Even complete recovery does not identify which input caused it. Without
+the isolating control, state the measured recovery and leave attribution
+open. A simulation or illustrative example cannot substitute for the control.
+
+**After drafting.** Read the abstract and conclusion in isolation. Trace
+each main answer back through its figure or result and actual comparison
+to the original question. Check units, population, uncertainty and scope
+across the introduction, methods and discussion. Preserve contrary evidence.
+Mentally remove each suspect paragraph or panel. Keep the premise, rationale,
+counterexample, reproducibility detail or independent caption a reader would
+lose. Combine interchangeable recaps when authorized. For unresolved gaps,
+use the existing author notes or after-analysis route. A proofread,
+translation or compilation alone never grants permission to reorganize.
 
 ### Using a research diary in the manuscript
 

@@ -1,6 +1,6 @@
 ---
 name: academic-figure-workflow
-description: "Plan, create, revise, assemble, validate, caption, and package publication-ready academic figures. Use for reference-image style migration, paper-wide style locking, final-size architecture or plot review, legend/marker/font cleanup, SVG/Draw.io neural-network diagrams, real-data plots, multi-panel figures, editable PowerPoint figure kits, default model-diagram templates, detailed panel explanations inside PPT, plot-to-PPT scale control, evidence trace, and rendered QA. Chinese triggers include 论文作图, 参考图风格, 论文架构图审核, 默认模型图模板, 沿用模型图模板, 最终尺寸可读性, 图例混乱, 标记太多, 字体混乱, 简化图例, PPT图表缩放, 神经网络架构图, 实验数据绘图, 图注, 所有图的图注, PPT详细图注, 逐图解释, 可编辑PPT, 论文图片PPT, 清理预览文件. English triggers include reference-image style, default model-diagram template, model figure template, final-size plot review, legend cleanup, marker cleanup, typography cleanup, detailed panel annotations, plot-to-PPT scale, figure caption, clean figure package, neural network architecture, editable PowerPoint, figure assembly, and component board."
+description: "Plan, create, revise, assemble, validate, caption, and package publication-ready academic figures. Use for reference-image style migration, paper-wide style locking, final-size architecture or plot review, legend/marker/font cleanup, SVG/Draw.io neural-network diagrams, real-data plots, multi-panel figures, editable PowerPoint figure kits, default model-diagram templates, detailed panel explanations inside PPT, plot-to-PPT scale control, evidence trace, and rendered QA. Chinese triggers include 科研绘图, 论文作图, CNS 画廊选例, 公式可视化, 配色与灰度检查, 参考图风格, 论文架构图审核, 默认模型图模板, 沿用模型图模板, 最终尺寸可读性, 图例混乱, 标记太多, 字体混乱, 简化图例, PPT图表缩放, 神经网络架构图, 实验数据绘图, 图注, 所有图的图注, PPT详细图注, 逐图解释, 可编辑PPT, 论文图片PPT, 清理预览文件. English triggers include model figure template, final-size plot review, legend cleanup, marker cleanup, typography cleanup, detailed panel annotations, plot-to-PPT scale, figure caption, clean figure package, neural network architecture, figure assembly, and component board."
 ---
 
 # Academic Figure Workflow
@@ -85,7 +85,11 @@ If key evidence is missing, stop at a specification, storyboard, style report, o
 | Photorealistic or illustrative bitmap asset | OpenAI image generation after explicit confirmation |
 | Simple numeric comparison | Native manuscript table/chart when scientifically sufficient |
 
-Read [figure-method-selection.md](references/figure-method-selection.md) when more than one method is plausible.
+For new figures, redesigns or reference selection, start with
+[figure-method-selection.md](references/figure-method-selection.md) before styling.
+Match the reader's task to a representation. When an exemplar helps, prefer a
+comparable Nature, Science or Cell example from the CNS Paper Figure Gallery.
+A local correction can keep the approved method and layout.
 
 ## Core Contracts
 
@@ -125,7 +129,7 @@ not-applicable.
 
 - confirm method, panel claims, and evidence trace;
 - validate the style manifest when present or required, and confirm semantic-colour consistency;
-- inspect editable sources and rendered previews at intended final size;
+- apply the [rendered checks](references/rendered-figure-qa.md#reader-checks) to affected figures and actual outputs. Inspect the main comparison at a glance, relationships, mathematical operations, color roles and typeset expressions at the appropriate scale. Distinguish a simulated reading from a reader test.
 - check overlap, clipping, font consistency, line weight, contrast, grayscale and colour-blind interpretation;
 - check that legends, direct labels, markers, annotations, and fonts follow one declared visual grammar, with no redundant method identities or undefined decorative markers;
 - for SVG/Draw.io delivery, verify SVG text remains editable and Draw.io files are genuine editable XML as applicable;

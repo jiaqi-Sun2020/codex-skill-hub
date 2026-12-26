@@ -6,6 +6,7 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
+import math
 import os
 import re
 import sys
@@ -33,9 +34,26 @@ def sha256_file(path: Path) -> str:
     return digest.hexdigest()
 
 
+def _graph_id(value: Any) -> bool:
+    """Allow legacy nonzero numeric IDs as well as nonempty strings."""
+    if isinstance(value, str):
+        return bool(value.strip())
+    if type(value) is int:
+        return value != 0
+    return type(value) is float and math.isfinite(value) and value != 0
+
+
 def semantic_payload(contract: dict[str, Any]) -> dict[str, Any]:
     """Return only meaning-bearing fields; visual-only changes stay outside."""
     architecture = contract.get("architecture")
+    # Only the declarations of uniquely identified nodes are unordered.
+    # Keep operand, edge, stage and panel order. Never mutate the caller's record.
+    if isinstance(architecture, dict) and architecture.get("node_order_semantic", False) is False:
+        nodes = architecture.get("nodes")
+        if isinstance(nodes, list) and nodes:
+            ids = [n.get("node_id") if isinstance(n, dict) else None for n in nodes]
+            if all(_graph_id(i) for i in ids) and len(set(ids)) == len(ids):
+                architecture = {**architecture, "nodes": sorted(nodes, key=lambda n: json.dumps(n["node_id"]))}
     if isinstance(architecture, dict) and isinstance(architecture.get("template_baseline"), dict):
         architecture = dict(architecture)
         baseline = dict(architecture["template_baseline"])
@@ -328,6 +346,8 @@ def validate_contract(
         if not isinstance(architecture, dict):
             errors.append("architecture: object required")
         else:
+            if "node_order_semantic" in architecture and not isinstance(architecture["node_order_semantic"], bool):
+                errors.append("architecture.node_order_semantic: boolean required")
             nodes = architecture.get("nodes", [])
             edges = architecture.get("edges", [])
             if not isinstance(nodes, list):
@@ -336,23 +356,25 @@ def validate_contract(
             if not isinstance(edges, list):
                 errors.append("architecture.edges: list required")
                 edges = []
-            node_ids: set[str] = set()
+            node_ids: set[str | int | float] = set()
             for index, node in enumerate(nodes):
                 node_id = node.get("node_id") if isinstance(node, dict) else None
-                if not node_id or node_id in node_ids:
+                if not _graph_id(node_id) or node_id in node_ids:
                     errors.append(f"architecture.nodes[{index}].node_id: missing or duplicate")
                 else:
                     node_ids.add(node_id)
                 if not isinstance(node, dict) or not node.get("evidence_refs"):
                     errors.append(f"architecture.nodes[{index}].evidence_refs: required")
-            edge_ids: set[str] = set()
+            edge_ids: set[str | int | float] = set()
             for index, edge in enumerate(edges):
                 edge_id = edge.get("edge_id") if isinstance(edge, dict) else None
-                if not edge_id or edge_id in edge_ids:
+                if not _graph_id(edge_id) or edge_id in edge_ids:
                     errors.append(f"architecture.edges[{index}].edge_id: missing or duplicate")
                 else:
                     edge_ids.add(edge_id)
-                if not isinstance(edge, dict) or edge.get("from") not in node_ids or edge.get("to") not in node_ids:
+                if not isinstance(edge, dict) or any(
+                    not _graph_id(edge.get(k)) or edge[k] not in node_ids for k in ("from", "to")
+                ):
                     errors.append(f"architecture.edges[{index}]: endpoints must reference declared nodes")
                 if not isinstance(edge, dict) or not edge.get("evidence_refs"):
                     errors.append(f"architecture.edges[{index}].evidence_refs: required")

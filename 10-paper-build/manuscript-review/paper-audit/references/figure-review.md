@@ -57,6 +57,40 @@ significance from error-bar appearance, or comparable runs from a common label.
 Report a misleading scale, clipped error bar or omitted condition only with the
 specific information or inference it changes.
 
+## Reading the supplied view
+
+Use the applicable probes below. A missing view limits the check. Do not
+compile a manuscript, modify figures or claim a test with human readers.
+
+- **Focus.** At thumbnail size, squint for about three seconds. Name the
+  first comparison or change you notice. If a secondary cue dominates,
+  explain the likely misreading. Label this a simulated check. Elapsed
+  time alone is no reason to reject a figure.
+- **Structure.** Mentally cover the long sentences. Can a reader still
+  follow the relationship from positions, marks and short labels? Suggest
+  removing a box only if it obscures the relation or repeats it needlessly.
+- **Operations.** Follow one input to the output against the equation.
+  Check parallel versus sequential paths, operand order and the distinction
+  between addition and concatenation. A clear formula may suffice on its own.
+- **Color.** Identify what each color explains or highlights. Does a group
+  remain identifiable by position, line, shape or label? Check the grayscale
+  view if available. Compare units and colorbar limits across matched panels.
+  State which checks were possible.
+- **Math.** Compare visible formulas and labels against the supplied source.
+  Check index attachment, fraction scope, matrix brackets, operators and
+  conditions. Typesetting commands visible in the reader's copy, missing
+  glyphs or clipping need a located finding. Raw author source and extraction
+  artifacts alone do not establish a defect in the rendered page.
+
+For a complex panel, choose one revealing path through the supplied
+evidence. Follow a stable vertex across a cut, the same unit across time,
+or a specific row through an operation. Check identity, direction and
+scale against the caption and the actual placed artwork. Compare a
+displayed summary with its reported population and missing records.
+A visually restored edge supplies no evidence of model recovery by
+itself. Separate an illustrative construction from a measured result.
+State which check needs an unavailable source or final view.
+
 ## Final-PDF readability
 
 Judge the supplied paper at its intended placed size: inspect the whole page and

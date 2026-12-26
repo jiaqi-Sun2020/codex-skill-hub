@@ -100,6 +100,22 @@ Use conditional sections only when applicable:
 The validator checks consistency and traceability. It cannot decide whether a
 scientific method or conclusion is correct.
 
+### Architecture and contribution checks
+
+In `architecture.nodes`, declare each node once with a stable string ID.
+Declaration order is immaterial for unique IDs. When list position encodes
+execution, set `architecture.node_order_semantic` to `true` on both versions.
+Keep operands explicit and ordered for operations such as subtraction.
+Edges and operand lists remain order-sensitive. Compare the drawing itself
+to the defining formula or source, even when the records agree.
+
+For each central panel, identify the question it settles and what comparison
+allows that inference. A full system versus a baseline estimates their joint
+difference. An individual component's contribution requires a comparison that
+isolates it. Separate unsupported attribution from the measured result. Keep a
+panel that supplies a necessary control, counterexample or uncertainty even
+if it weakens the main claim. Drop a duplicate unless it enables another reading.
+
 ## Quality Gate
 
 | Gate | Pass condition |

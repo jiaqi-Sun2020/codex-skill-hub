@@ -6,7 +6,7 @@ Encoding rule: read Chinese source, LaTeX source, and terminology ledgers as UTF
 
 ## Pass 1: Proposition Extraction
 
-For each paragraph, identify:
+For each paragraph, identify the applicable elements.
 
 - the core claim;
 - the evidence or equation supporting it;
@@ -14,30 +14,24 @@ For each paragraph, identify:
 - any condition needed to interpret the claim, separately from an author TODO;
 - terms that must enter the terminology ledger.
 
-## Pass 2: Logic Reconstruction
+## Pass 2. Preserve the author's argument
 
-Chinese academic drafts often leave links implicit. Rebuild only the links that are already supported by the source:
+Check how adjacent claims are connected. A contrast, a mechanism, a
+consequence and a condition call for different language. Preserve the
+distinction even when the original leaves it implicit. No transition is
+needed between independent observations unless it improves orientation.
 
-- contrast: however, by contrast, whereas;
-- cause or mechanism: because, this reflects, this arises from;
-- consequence: therefore, as a result, this enables;
-- boundary: under this condition, within this parameter regime, for the tested cases.
+Keep the degree of certainty that the original evidence warrants. Put
+unresolved questions in the author notes according to [claim safety](claim-safety.md).
 
-Do not add a new premise to make a paragraph sound smoother. Keep the translation as definite (or uncertain) as the original evidence warrants. Extraction is not an instruction to put a TODO in the translation; use [claim safety](claim-safety.md) for its disposition.
+Keep the source paragraph's order of claims and their evidence. Change
+sentence boundaries only as needed for intelligible English. A translation
+request alone does not authorize a new argument or a stronger conclusion.
 
-## Pass 2.5: Paragraph Argumentation
-
-When a Chinese paragraph carries a hidden argumentative chain, rewrite it as a coherent English paragraph rather than a sequence of short translated sentences. Preserve the source logic, but make the progression readable:
-
-- scene or phenomenon;
-- cause or operational mechanism;
-- resulting data form or modeling condition;
-- task reformulation;
-- model requirement.
-
-For example, traffic-sensing prose should read as a problem reformulation chain: real deployment scenario -> sensor/communication/roadwork missingness -> sparse uneven observation records -> forecasting is no longer regular graph-signal prediction -> models must capture spatiotemporal patterns from irregular valid records.
-
-Use richer academic phrasing when it stays faithful, such as `real urban traffic sensing scenarios`, `communication breakdowns`, `sparse sequences with uneven gaps between valid records`, `cannot be reduced to`, `is better viewed as`, and `capture spatial and temporal dependency patterns`.
+For instance, if a traffic-sensing study explicitly ties a communication
+failure to irregular gaps, retain that relation. If it reports only a gap
+in the record, the cause remains unknown. Do not insert a proposed cause,
+task reformulation or model requirement merely to complete a narrative.
 
 Avoid semantic drift from over-explanation:
 
@@ -49,9 +43,10 @@ Avoid semantic drift from over-explanation:
 
 ## Pass 3: Venue Rewrite
 
-- For Nature, broaden the opening frame and reduce specialist density.
-- For PRL, compress toward one result and one evidence chain.
-- For PRA, keep the mathematical and procedural details needed for trust.
+Use the requested venue's level of detail within the scope of the source.
+For Nature, explain specialist terms where needed. For PRL, compress wording
+around the central result. For PRA, retain the necessary mathematical and
+procedural detail. Flag any change requiring new context or reorganization.
 
 ## Pass 4: Sentence Polish
 

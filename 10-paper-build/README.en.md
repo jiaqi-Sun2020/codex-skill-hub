@@ -135,7 +135,7 @@ The four directories locate Skill packages; they are not four workflow stages. I
 | `figures-and-reports` | [`research-html-report`](figures-and-reports/research-html-report/SKILL.md) | Standalone HTML briefs, evidence and risk displays, and scoped revisions | Replacing research design or manufacturing evidence |
 | `figures-and-reports` | [`academic-figure-workflow`](figures-and-reports/academic-figure-workflow/SKILL.md) | Figure arguments, editable sources, style, exports, captions, evidence trace, and rendered QA | Inventing data, mechanisms, modules, or scientific support |
 | `manuscript-review` | [`paper-audit`](manuscript-review/paper-audit/SKILL.md) | Completed-manuscript mock review and revision re-review, one evidence-anchored report | Automatic edits, research execution, author approval or real editorial decisions |
-| `manuscript-review` | [`paper-polishing-skill`](manuscript-review/paper-polishing-skill/SKILL.md) | Translation, structural revision, and Nature/PRL/PRA polishing of approved content | Inventing data, citations, or stronger claims |
+| `manuscript-review` | [`paper-polishing-skill`](manuscript-review/paper-polishing-skill/SKILL.md) | Chinese or English passage edits, authorized structural revision and journal English for approved manuscripts | Inventing data, citations, or stronger claims |
 | `manuscript-review` | [`prl-manuscript-polisher`](manuscript-review/prl-manuscript-polisher/SKILL.md) | PRL compression, adaptation, and evidence calibration for a technically complete physics manuscript | Hiding weak evidence with stronger prose |
 
 `latex-paper-build-skill` is the paper-pipeline orchestrator but does not own the other Skills' specialist capabilities. `interactive-skill-builder` is a peer utility, not a mandatory paper-lifecycle stage.
@@ -150,7 +150,7 @@ The four directories locate Skill packages; they are not four workflow stages. I
 | 1 Logic and optional literature | Question, contribution, context or combination is unclear | logic / review / matrix | `research_logic.md`, requested literature artifacts | Question, source limits, candidates and unresolved decisions are explicit |
 | 2 Experiment and evidence design | The claim is known but the evidence plan is weak | `experiment-design` | `experiment_plan.md`, optional Figure Evidence Plan | Every claim maps to evidence or an explicit TODO |
 | 3 Research execution and analysis | Results must be produced or reviewed | Project/domain executor + `data-analysis` | Raw results, analysis code, statistics, and interpretation | Sources, units, transforms, uncertainty, and boundaries are reviewable |
-| 4 Research brief | A shareable or printable plan is useful | `research-html-report` | Standalone HTML report | Claim, evidence matrix, risk, and TODOs are visible |
+| 4 Research brief | A plan or finding needs sharing or printing | `research-html-report` | Standalone HTML report | Claim, evidence and limits are clear. Check typesetting in requested outputs. |
 | 5 Figures and Chinese manuscript | Formal figures or manuscript structure are needed | Figure Skill + LaTeX Pipeline | Figure packets, `caption.md`, Chinese LaTeX manuscript | Paths, captions, prose interpretation, and build relationships resolve |
 | 6 Mock pre-review and author gate | The complete manuscript and applicable figures exist | paper-audit → Author/domain expert | Applicable review, author decision and unresolved items | Version, coverage and findings are traceable; scientific approval remains human-owned |
 | 7 English polishing and submission checks | Scientific content is author-approved | Polishing / PRL Skill | English manuscript and build/submission report | PDF, citations, figures, anonymity, and venue checks pass or expose gaps |
@@ -160,6 +160,8 @@ Completing a stage means only that its contract is satisfied. Work completion, d
 ## HTML reports and local revisions
 
 `research-html-report` can independently present research plans, derivations or existing results. Oral briefings give each screen one question and visual focus; flow diagrams appear when they help explain a process. Comparisons identify common conditions, differences, scales and units, distinguishing teaching examples, theoretical calculations, observations and unchecked proposals. Null results remain reportable, and missing values are not borrowed from examples.
+
+One negative finding may stand alone without contribution or status cards. Readers should see typeset math offline and in any requested print output. Use the [standalone example](figures-and-reports/research-html-report/SKILL.md#standalone-example) to check fractions, indices, matrices and conditions.
 
 For a named passage or figure, preserve the rest of the report, navigation and existing notes. Explain the reach of shared style or script changes before proceeding. Claims that interaction still works require applicable navigation, save, reload, summary and export checks, rather than markup inspection alone. See the [Skill's output requirements](figures-and-reports/research-html-report/SKILL.md#output-requirements) for execution boundaries.
 
@@ -182,7 +184,7 @@ For mathematical or computational claims, [technical consistency](manuscript-rev
 
 Stage 6 returns the report to the author. Before final whole-manuscript delivery, the Stage 7 shortcut and both polishers check the review version, coverage, open issues and author disposition. If `paper-audit` is missing, reuse a verifiable equivalent human review or leave review pending. After polishing, check semantic impact and reopen affected methods, data, evidence, formulas, figure meaning, scope or claim strength. Permission to continue is not review clearance.
 
-Results writing and English polishing use the shared [claim-safety reference](manuscript-review/paper-polishing-skill/references/claim-safety.md) to match evidence type, claim strength and necessary conditions. Review handoffs distinguish confirmed problems, risks to verify and optional suggestions; optional experiments stay in the report or author notes. Passage polishing proposes wording in chat by default; file output follows the actual authorization, and author-locked wording stays verbatim.
+Chinese drafting and Chinese or English polishing share [academic expression](manuscript-review/paper-polishing-skill/references/academic-expression.md) and [claim safety](manuscript-review/paper-polishing-skill/references/claim-safety.md). Locate a possible misreading of the object, comparison or inference and make the smallest useful edit. Keep the author's judgment, terms, values, negation and uncertainty. Compilation leaves prose untouched. Translation preserves the argument order. Review handoffs distinguish confirmed problems, risks to verify and optional suggestions; optional experiments stay in the report or author notes. Passage polishing proposes wording in chat by default; file output follows the actual authorization, and author-locked wording stays verbatim.
 
 The generator adds navigation only, never reviews or empty reports. When saving is authorized and no location exists, use `06_review_gate/paper_audit_report.md`; reuse legacy workspaces and reports without a new ledger. Copying the standalone package neither globally installs it nor verifies host auto-discovery.
 
@@ -207,6 +209,8 @@ Do not create three placeholders or a hidden `.research/` system. Standalone use
 The record tool does not search databases and defaults to stdout; explicit file outputs refuse overwrite. Unknown years are pending; duplicate/version data are retained. DOI checks are optional metadata/registration checks, not claim validation. No automatic dependencies, manuscript uploads or deletion of unresolved references. Commands: [literature-review](research-cycle/literature-review/SKILL.md).
 
 ## Optional figure-evidence lane
+
+Choose a sentence, table, plot or diagram by the [reader's task](figures-and-reports/academic-figure-workflow/references/figure-method-selection.md). Apply the [rendered checks](figures-and-reports/academic-figure-workflow/references/rendered-figure-qa.md#reader-checks) as needed. Is the main comparison apparent in a three-second thumbnail glance? Do relationships survive without long explanations? Are the operations faithful? What does each color contribute, and can readers still distinguish groups in grayscale? Does the delivered layout preserve the math? Separate structural checks, observed renderings and human feedback.
 
 Experiment design plans what a figure must answer; it does not draw the figure. The minimum handoff to `academic-figure-workflow` includes:
 
@@ -278,6 +282,7 @@ Directory numbers are compatibility contracts and are not renumbered for the fig
 | A shareable research brief is needed | Stage 4 |
 | A figure, caption, style lock, or figure QA is needed | Optional figure lane, then return to Stage 5 |
 | A `.tex` manuscript needs restructuring or configuration | Stage 5 |
+| A Chinese or English passage needs a local edit | `paper-polishing-skill` in the original language. Keep final translation separate. |
 | A complete manuscript needs mock review, or revisions need re-review | paper-audit standalone, or return to the Stage 6 author gate |
 | Chinese scientific content awaits an author decision | Stage 6 |
 | Content is approved and needs English or PRL adaptation | Check applicable pre-review before Stage 7; unchecked versions remain pending-review drafts |
@@ -285,6 +290,8 @@ Directory numbers are compatibility contracts and are not renumbered for the fig
 Small edits do not restart from Stage 0. Missing evidence, an unapproved decision, or a failed gate returns the workflow to the earliest affected stage rather than being hidden by polishing.
 
 ## Usage and verification
+
+For a substantial draft, follow the [whole-paper argument check](workflow-tools/latex-paper-build-skill/references/paper-pipeline.md#whole-paper-argument-check) and compare [author voice](manuscript-review/paper-polishing-skill/references/academic-expression.md#voice-comparison) only with designated samples. For [complex figures](figures-and-reports/academic-figure-workflow/references/figure-method-selection.md#complex-comparisons), trace one observation into the delivered artwork. The [24 review cases](workflow-tools/latex-paper-build-skill/tests/communication-cases.md) separate semantic judgment from automated regression tests.
 
 Create a complete eight-stage pipeline only when explicitly requested, from the repository root:
 
@@ -296,25 +303,36 @@ python -X utf8 -B ".\10-paper-build\workflow-tools\latex-paper-build-skill\scrip
 
 When attaching an existing LaTeX manuscript, add `--latex-source`, `--bib`, and `--copy-figures` as needed. The generator creates scaffolding and routes only; agents invoke the two literature Skills on demand, not automatic searches or source appraisal. It does not run experiments, generate scientific conclusions, or approve a submission. DOI registration, metadata matching, content support, retraction screening and scientific quality are recorded independently; unchecked axes remain unassessed.
 
-Validate this category:
+Run from the repository root in PowerShell. The paper initializer requires Python 3.11 or newer. Skill Creator validation also needs PyYAML. Set `$pythonExe` to the full interpreter path if `python` points elsewhere.
+The two suites cover writing and formula examples and changes to diagram operations. Some export tests skip without Matplotlib or the PPT backend. Report skipped cases separately and inspect the actual rendering.
 
 ```powershell
+$pythonExe = 'python'
+$codexHome = if ($env:CODEX_HOME) { $env:CODEX_HOME } else { Join-Path $HOME '.codex' }
+$validator = Join-Path $codexHome 'skills\.system\skill-creator\scripts\quick_validate.py'
+if (-not (Test-Path -LiteralPath $validator -PathType Leaf)) { throw "Missing validator: $validator" }
 $paperGroups = 'workflow-tools', 'research-cycle', 'figures-and-reports', 'manuscript-review'
 $entries = @(foreach ($group in $paperGroups) {
     Get-ChildItem -Path ".\10-paper-build\$group\*\SKILL.md" -File -ErrorAction Stop
 })
 if ($entries.Count -ne 13) { throw "Expected 13 paper Skills, found $($entries.Count)" }
 foreach ($entry in $entries) {
-    python -X utf8 -B "$env:USERPROFILE\.codex\skills\.system\skill-creator\scripts\quick_validate.py" $entry.DirectoryName
+    & $pythonExe -X utf8 -B $validator $entry.DirectoryName
     if ($LASTEXITCODE -ne 0) { throw "Validation failed: $entry" }
 }
-
-python -X utf8 -B -m unittest discover `
-  -s ".\10-paper-build\workflow-tools\latex-paper-build-skill\tests" `
-  -p "test_*.py"
+$suites = @(
+    '.\10-paper-build\workflow-tools\latex-paper-build-skill\tests'
+    '.\10-paper-build\figures-and-reports\academic-figure-workflow\tests'
+)
+foreach ($suite in $suites) {
+    & $pythonExe -X utf8 -B -m unittest discover -s $suite -p 'test_*.py'
+    if ($LASTEXITCODE -ne 0) { throw "Tests failed: $suite" }
+}
 ```
 
 ## Migration, provenance, and license
+
+[AIScientists-Dev's Academic Humanizer](https://github.com/AIScientists-Dev/academic-humanizer) (MIT) informed checks of author voice and evidence. The [CNS Paper Figure Gallery maintained by daydayup-xq](https://daydayup-xq.github.io/cns-paper-figure-gallery/) (MIT code, separate image rights) provided examples of hierarchy, layout and color roles from Nature, Science and Cell. No external Skill or artwork is bundled. See the [source notes](THIRD_PARTY_NOTICES.md#academic-expression-and-figure-exemplars).
 
 On 2026-11-24 the 13 Skill packages moved one level down into the four groups listed above. Update any hard-coded external source paths using the index; existing paper workspaces need no migration. Initializer previews bind tool paths: inspect any partially completed work, generate a new preview, and check its authority rather than replaying a pre-move plan.
 

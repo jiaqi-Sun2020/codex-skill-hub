@@ -135,7 +135,7 @@ flowchart TD
 | `figures-and-reports` | [`research-html-report`](figures-and-reports/research-html-report/SKILL.md) | 独立 HTML 简报、证据与风险展示，以及指定范围修订 | 替代研究设计或制造证据 |
 | `figures-and-reports` | [`academic-figure-workflow`](figures-and-reports/academic-figure-workflow/SKILL.md) | 图件论点、可编辑源、样式、导出、图注、证据追踪和渲染 QA | 虚构数据、机制、模块或科学支持 |
 | `manuscript-review` | [`paper-audit`](manuscript-review/paper-audit/SKILL.md) | 完整稿件的模拟审稿与修订回审，一份证据定位报告 | 自动改稿、执行研究、替代作者批准或真实编辑决定 |
-| `manuscript-review` | [`paper-polishing-skill`](manuscript-review/paper-polishing-skill/SKILL.md) | 获批内容的翻译、结构修订和 Nature/PRL/PRA 风格润色 | 发明数据、引用或更强主张 |
+| `manuscript-review` | [`paper-polishing-skill`](manuscript-review/paper-polishing-skill/SKILL.md) | 中英文局部润色、经授权的结构修订及获批内容的期刊英文定稿 | 发明数据、引用或更强主张 |
 | `manuscript-review` | [`prl-manuscript-polisher`](manuscript-review/prl-manuscript-polisher/SKILL.md) | 技术完整物理稿件的 PRL 压缩、适配和证据校准 | 用措辞掩盖证据不足 |
 
 `latex-paper-build-skill` 是论文 Pipeline 的编排入口，但不拥有其他 Skill 的专业能力。`interactive-skill-builder` 是同级辅助工具，不是论文生命周期的强制阶段。
@@ -150,7 +150,7 @@ flowchart TD
 | 1 研究逻辑与可选文献支线 | 问题、贡献、研究现状或组合关系不清 | logic / review / matrix | `research_logic.md`、按需文献产物 | 问题、来源边界、候选与未决事项明确 |
 | 2 实验与证据设计 | 主张已知但证据计划不足 | `experiment-design` | `experiment_plan.md`、可选 Figure Evidence Plan | 每个主张映射到证据或明确 TODO |
 | 3 研究执行与分析 | 需要产生或核验结果 | 项目/领域执行者 + `data-analysis` | 原始结果、分析代码、统计与解释 | 来源、单位、变换、不确定性和边界可审查 |
-| 4 研究简报 | 需要共享或打印研究计划 | `research-html-report` | 独立 HTML 报告 | 主张、证据矩阵、风险和 TODO 可见 |
+| 4 研究简报 | 需要共享或打印计划或结果 | `research-html-report` | 独立 HTML 报告 | 结论、依据和必要限制清楚，按交付格式核对公式 |
 | 5 图件与中文稿 | 需要正式图件或论文结构 | 图件 Skill + LaTeX Pipeline | 图件包、`caption.md`、中文 LaTeX 稿件 | 路径解析、图注、正文解读和编译关系成立 |
 | 6 整稿预审与作者审核 | 完整稿件和适用图件已形成 | paper-audit → 作者/领域专家 | 适用预审报告、作者决定和未决项 | 版本、覆盖和意见可核；科学批准仍由作者决定 |
 | 7 英文润色与投稿检查 | 作者已批准科学内容 | polishing / PRL Skill | 英文稿、构建与投稿检查 | PDF、引用、图件、匿名和期刊约束通过或列明缺口 |
@@ -160,6 +160,8 @@ flowchart TD
 ## HTML 报告与局部修订
 
 `research-html-report` 可独立呈现研究计划、推导或已有结果。口头汇报按每屏一个问题和视觉焦点组织；流程图只在确实需要解释过程时使用。比较图说明共同条件、差异、尺度和单位，区分教学例子、理论计算、观测结果与待核方案；负结果仍可报告，缺失值不借用示例数值。
+
+一项负结果可单独成篇，无需补贡献或状态卡。读者在离线页面和所需打印件上应看到排版后的公式。可用[自包含示例](figures-and-reports/research-html-report/SKILL.md#standalone-example)检查分式、上下标、矩阵和条件。
 
 只修改某一段或图时，保留其余内容、导航和已有笔记功能。若改动涉及共享样式或脚本，先说明影响范围；交互仍正常的结论须通过适用的导航、保存、重载、汇总和导出检查，不能仅凭 HTML 标记判断。正式执行边界见 [Skill 的输出要求](figures-and-reports/research-html-report/SKILL.md#output-requirements)。
 
@@ -182,7 +184,7 @@ flowchart TD
 
 Stage 6 把报告交回作者。Stage 7 快捷入口和两个润色入口交付最终整稿前，均核对预审版本、覆盖范围、未决项与作者意见。缺少 `paper-audit` 时可复用可核实的等价人工审查，否则保持待审。润色后复核语义影响，方法、数据、证据、公式、图义或主张强度改变时重开相关部分。授权继续工作不等于预审通过。
 
-结果写作和英文润色通过共享的[主张安全参考](manuscript-review/paper-polishing-skill/references/claim-safety.md)匹配证据类型、主张强度与必要条件。审稿交接区分已确认问题、待核风险与可选建议；可选实验留在报告或作者笔记中。局部润色默认在聊天中提出措辞，文件输出按实际授权执行，作者锁定文字原样保留。
+中文初稿与中英文润色共用[学术表达参考](manuscript-review/paper-polishing-skill/references/academic-expression.md)和[主张安全参考](manuscript-review/paper-polishing-skill/references/claim-safety.md)。先找出读者可能误解的对象、比较或推断，再做最小修改。保留作者判断、术语、数值、否定和不确定性。纯编译不改文字，纯翻译保持论证顺序。审稿交接区分已确认问题、待核风险与可选建议；可选实验留在报告或作者笔记中。局部润色默认在聊天中提出措辞，文件输出按实际授权执行，作者锁定文字原样保留。
 
 生成器只增加导航，不执行审稿或生成空报告。授权保存且没有已有位置时，可使用 `06_review_gate/paper_audit_report.md`；旧工作区与既有报告优先复用，不新增台账。只复制独立 Skill 包不会自动全局安装或验证宿主自动发现。
 
@@ -207,6 +209,8 @@ Stage 6 把报告交回作者。Stage 7 快捷入口和两个润色入口交付�
 记录处理工具不搜索数据库，默认 stdout；文件输出必须显式指定且不能覆盖。年份未知为待审核，去重保留重复版本线索。DOI 工具只做可选注册与元数据检查，不自动装依赖、上传稿件或删除服务未解析的引用。具体命令见 [literature-review](research-cycle/literature-review/SKILL.md)。
 
 ## 可选图件证据支线
+
+先按[读者要完成的任务](figures-and-reports/academic-figure-workflow/references/figure-method-selection.md)选短句、表格、数据图或示意图。逐图按需[检查成品](figures-and-reports/academic-figure-workflow/references/rendered-figure-qa.md#reader-checks)。缩览约三秒能否辨出主线？去掉长句后关系是否清楚？运算是否忠实？颜色有何作用，灰度下还能否辨认？公式在交付版面是否完整？结构校验、渲染观察和真人试读分别说明。
 
 实验设计阶段只规划图件要回答的问题，不直接画图。交给 `academic-figure-workflow` 前，最小输入包括：
 
@@ -278,6 +282,7 @@ paper_pipeline/
 | 需要可分享研究简报 | Stage 4 |
 | 需要图件、图注、风格锁定或图件 QA | 可选图件支线，然后返回 Stage 5 |
 | 已有 `.tex`，需要重组或接入配置 | Stage 5 |
+| 只需修改一段中文或英文表达 | `paper-polishing-skill` 沿用原文语言，整稿英文定稿另行处理 |
 | 完整稿件需模拟审稿，或修订后需回审 | paper-audit；可独立调用，Pipeline 中返回 Stage 6 作者门禁 |
 | 中文科学内容等待作者决定 | Stage 6 |
 | 内容已经批准，需要英文稿或 PRL 适配 | 核对适用预审后进入 Stage 7；未核版本只作为待审核稿 |
@@ -285,6 +290,8 @@ paper_pipeline/
 不要求小修改从 Stage 0 重跑。任何缺失证据、未批准决定或失败门禁都应返回最早受影响阶段，而不是靠润色绕过。
 
 ## 使用与验证
+
+整稿起草前后可用[全文主线检查](workflow-tools/latex-paper-build-skill/references/paper-pipeline.md#whole-paper-argument-check)核对问题和结论。作者指定样稿时再做[写作风格对照](manuscript-review/paper-polishing-skill/references/academic-expression.md#voice-comparison)。对[复杂图件](figures-and-reports/academic-figure-workflow/references/figure-method-selection.md#complex-comparisons)，从证据追踪到成品中的具体标记。[24 项对抗用例](workflow-tools/latex-paper-build-skill/tests/communication-cases.md)区分了需要阅读判断的内容和程序能复查的事实。
 
 只有明确要求完整八阶段时，才从仓库根目录生成：
 
@@ -296,25 +303,36 @@ python -X utf8 -B ".\10-paper-build\workflow-tools\latex-paper-build-skill\scrip
 
 接入已有 LaTeX 稿件时，可以增加 `--latex-source`、`--bib` 和 `--copy-figures`。生成器只创建框架与路由，两个文献 Skill 由代理按需调用，不自动执行检索或文献评价；也不会自动执行实验、生成科学结论或批准投稿。DOI 注册、元数据匹配、来源内容支持、撤稿检查与科学质量分别记录，未检查的保持未检查。
 
-验证本分类：
+从仓库根目录在 PowerShell 中执行。论文初始化器需要 Python 3.11 以上版本，Skill Creator 校验器还需要 PyYAML。如果 `python` 未指向该环境，把 `$pythonExe` 设为相应解释器的完整路径。
+两组测试涵盖写作与公式样例，以及图中运算被改动的反例。Matplotlib 或 PPT 后端不可用时，部分导出检查会跳过。跳过项须单列，实际渲染效果另行检查。
 
 ```powershell
+$pythonExe = 'python'
+$codexHome = if ($env:CODEX_HOME) { $env:CODEX_HOME } else { Join-Path $HOME '.codex' }
+$validator = Join-Path $codexHome 'skills\.system\skill-creator\scripts\quick_validate.py'
+if (-not (Test-Path -LiteralPath $validator -PathType Leaf)) { throw "Missing validator: $validator" }
 $paperGroups = 'workflow-tools', 'research-cycle', 'figures-and-reports', 'manuscript-review'
 $entries = @(foreach ($group in $paperGroups) {
     Get-ChildItem -Path ".\10-paper-build\$group\*\SKILL.md" -File -ErrorAction Stop
 })
 if ($entries.Count -ne 13) { throw "Expected 13 paper Skills, found $($entries.Count)" }
 foreach ($entry in $entries) {
-    python -X utf8 -B "$env:USERPROFILE\.codex\skills\.system\skill-creator\scripts\quick_validate.py" $entry.DirectoryName
+    & $pythonExe -X utf8 -B $validator $entry.DirectoryName
     if ($LASTEXITCODE -ne 0) { throw "Validation failed: $entry" }
 }
-
-python -X utf8 -B -m unittest discover `
-  -s ".\10-paper-build\workflow-tools\latex-paper-build-skill\tests" `
-  -p "test_*.py"
+$suites = @(
+    '.\10-paper-build\workflow-tools\latex-paper-build-skill\tests'
+    '.\10-paper-build\figures-and-reports\academic-figure-workflow\tests'
+)
+foreach ($suite in $suites) {
+    & $pythonExe -X utf8 -B -m unittest discover -s $suite -p 'test_*.py'
+    if ($LASTEXITCODE -ne 0) { throw "Tests failed: $suite" }
+}
 ```
 
 ## 迁移、来源与许可
+
+表达检查借鉴 [AIScientists-Dev 的 Academic Humanizer](https://github.com/AIScientists-Dev/academic-humanizer)（MIT）对作者语气与证据的处理。制图选例参考 [daydayup-xq 维护的 CNS Paper Figure Gallery](https://daydayup-xq.github.io/cns-paper-figure-gallery/)（项目代码为 MIT，原图权利另计）中 Nature、Science、Cell 的构图、配色角色与信息层级。只借鉴方法，不引入外部 Skill 或图件。详见[来源记录](THIRD_PARTY_NOTICES.md#academic-expression-and-figure-exemplars)。
 
 2026-11-24，13 个 Skill 包从本目录下移一层至上表的四组。外部脚本若写死旧源码路径，请按表更新；已有论文工作区不用迁移。初始化预览绑定工具路径，迁移前未执行完的预览不要直接重放：先检查现状，再重新预览并核对授权。
 

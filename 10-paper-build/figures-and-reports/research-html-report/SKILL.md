@@ -1,31 +1,27 @@
 ---
 name: research-html-report
-description: Use when Codex needs to synthesize research logic, innovation points, paper outlines, experiment design, model claims, ablations, datasets, and mechanism analysis into a polished standalone HTML webpage or report. Use after research-logic or experiment-design outputs, or when the user asks to present research ideas as an HTML page, visual research brief, paper planning dashboard, shareable project summary, printable academic report, or paper-style HTML with figures, tables, equations, citations, publication-like CSS, and explicit explanations for all research, visual, formula, table, and diagram elements.
+description: Present a research finding, negative result, plan, or paper as a standalone HTML report (研究简报、单项结果汇报、离线公式、可打印报告). Use for visual research briefs, experiment summaries, printable academic pages and HTML with offline equations, figures, tables or citations. Accepts research-logic and experiment-design outputs or a single supplied result.
 ---
 
 # Research HTML Report
 
 ## Purpose
 
-Turn research reasoning into a polished standalone HTML report. The page must help the reader inspect the paper idea at once: motivation, claim, mechanism, innovation, experiment evidence, risks, and next steps.
+Start with the question the reader needs to answer. Show the finding or
+proposal, the evidence needed to read it and the limit that could change the
+interpretation. Include only the parts that serve that purpose.
 
-For a research plan with a proposed mechanism, a useful flow is:
+For a Pipeline report, carry forward the [after-analysis decision](../../workflow-tools/latex-paper-build-skill/references/paper-pipeline.md#after-analysis) where it affects interpretation or next steps.
+Mark an absent decision open. Return a separate request to resolve a research
+question to the Pipeline if in use. Rendering alone never reopens research.
+A standalone report needs no Pipeline.
 
-```text
-research idea -> claim -> innovation -> mechanism -> experiment evidence -> risk boundary -> HTML report
-```
-
-This skill presents research; it does not choose a new direction. In a Pipeline report, reference the existing [after-analysis decision](../../workflow-tools/latex-paper-build-skill/references/paper-pipeline.md#after-analysis) in risks/next steps. If no decision was supplied, mark it open; do not reopen research merely to render the same evidence. For a separate request to resolve a scientific question or design gap, hand it back to the Pipeline if in use. A standalone report needs no Pipeline.
-
-## Design Principles
-
-- Treat HTML as the final artifact, not a Markdown wrapper.
-- Keep the report self-contained unless the user explicitly allows external assets or libraries.
-- Do not invent fake results, metrics, citations, datasets, or placeholder image URLs.
-- Mark missing evidence as concrete `TODO`, not as polished certainty.
-- Use layout to clarify reasoning: cards for repeated claims, tables for evidence, diagrams for mechanisms, and LaTeX-style panels for formulas.
-- Explain every meaningful visible element: badges, variables, arrows, colors, table columns, formula symbols, risks, abbreviations, and TODO markers.
-- Keep visual design academic, restrained, readable, responsive, and print-friendly.
+- Keep the HTML self-contained. Use external assets only with explicit permission.
+- Never invent metrics, citations, data or image URLs. Identify a specific missing
+  source or check where needed. Omit unrelated empty sections.
+- Use a sentence for one result, a table for exact lookup, a plot for a pattern,
+  a diagram for relationships. Give repeated items a common layout only when
+  readers need to compare them. Use semantic HTML and embedded responsive CSS.
 
 ## Acknowledgements
 
@@ -36,29 +32,17 @@ This skill is inspired by:
 
 Do not copy either project's source text, branding, or stylesheet wholesale.
 
-## Required Structure
-
-For a new report, generate a complete `.html` file with embedded CSS. Use semantic HTML such as:
-
-```html
-<header>, <main>, <article>, <section>, <figure>, <figcaption>, <table>, <caption>, <aside>
-```
-
-Recommended sections:
-
-1. Hero or paper header: title, one-sentence claim, status tags.
-2. Motivation: problem, gap, why existing methods are insufficient.
-3. Central claim: precise claim and claim boundary.
-4. Innovation map: 3-5 contribution cards.
-5. Method logic: state variables, transition rule, update rule, readout.
-6. Deep integration: why this is not shallow module stacking.
-7. Experiment design: RQs, datasets, baselines, ablations, metrics.
-8. Evidence matrix: what supports each claim.
-9. Risk ledger: failure modes and reviewer objections.
-10. Minimum viable plan: next implementation and validation steps.
-11. Citation ledger: real references if provided; otherwise explicit citation TODOs.
-
 ## Report Modes
+
+For a short brief, a specific title and one bounded finding with its source
+can be enough. Keep a negative result visible. Never add a contribution,
+risk list, status card or next step just to fill the page. A group of independent
+statuses may merit a table or cards. Preserve a requested structure.
+
+For a plan, connect the question to the proposed change, comparison and
+decisive check. Distinguish expected outcomes from measurements. Explain a
+novelty claim only if its comparator, source and validation path are available.
+Add risks or decisions where they affect what should be done next.
 
 For a paged oral briefing, give each screen one question and one visual focus:
 a conclusion, a key figure, or a comparison (several aligned panels can be one
@@ -68,87 +52,55 @@ the focus. Use labels, shapes or line patterns as well as color; if everything
 is bold, nothing stands out. Do not add speaker notes to an ordinary report
 just to satisfy this presentation convention.
 
-### Research Brief
+For a publication-style report, follow the supplied venue or document format.
+Use its front matter and section order, number referenced items consistently,
+and set `@page` and `@media print` rules. Check pagination with actual
+captions and equations. Supply real citations or identify the gap.
 
-Use for shareable planning reports and visual research summaries.
+## Equations offline
 
-Must include:
+- Keep editable TeX in the author source. The reader must see typeset math on
+  first load, offline and in each requested export. Do not expose commands or
+  delimiters in prose, expanded details, tables, captions, SVG labels, tooltips
+  or accessibility labels. Keep a requested source listing separate.
+- Simple indices can use `sub` and `sup`. For structured expressions use native
+  MathML supported by the target viewer, a bundled renderer, or an equation
+  typeset to verified local vector artwork with a meaningful text alternative.
+  In SVG, use positioned glyphs or verified paths. HTML math scripts may skip
+  SVG text. A remote renderer requires permission and a working offline version.
+- Define unfamiliar symbols near first use. Align multi-step expressions by
+  operation when that helps. Keep conditions, units and operator order visible.
+- Open the finished file with network disabled and cache empty. Check narrow
+  and intended widths, then inspect the applicable print/PDF pages after fonts
+  and equations settle. Compare actual glyphs to the definition, including
+  fraction extent, index attachment, matrix grouping, transpose, signs and
+  conditions. Check line breaks and clipping. If rendering fails, change the
+  representation and retest. Mark any unviewed surface unverified. A source
+  scan alone cannot pass this check.
 
-- dual-zone hero with central claim and 2-4 status cards;
-- section kickers such as `Claim`, `Innovation Map`, `Method Logic`, `Experiment Design`, `Evidence Matrix`, `Risk Ledger`;
-- a flow diagram when the reader needs to understand a mechanism or process;
-- evidence-aware TODOs;
-- risk ledger;
-- next-step ledger such as `P0`, `P1`, `P2`.
-
-### Publication Mode
-
-Use for paper-like, printable, ACM/IEEE-inspired, lab memo, thesis note, or arXiv-style concept pages.
-
-Must include:
-
-- title, abstract, keywords, and contribution summary;
-- numbered sections, figures, tables, equations, and references using CSS counters when useful;
-- `@page` and `@media print` rules;
-- readable formulas, captions, legends, and claim boundaries;
-- no fake citations. If citations are missing, add `TODO: add related-work citations`.
-
-## Formula Rules
-
-Important equations must be bright, readable, labeled, and preferably LaTeX-style.
-
-Do not render key formulas as dark monospace code blocks.
-
-Use a bright formula panel:
-
-```html
-<div class="equation">
-  <div class="equation-title">State transition</div>
-  <div class="formula-row">
-    <div class="formula-label">Inter-event evolution</div>
-    <div class="math-display">\[
-      \Psi(t_k^-)=\exp\!\left(-iH(t_{k-1})\Delta t_k\right)\Psi(t_{k-1}^+)
-    \]</div>
-    <p class="formula-note">Explain what this equation does.</p>
-  </div>
-  <details class="latex-source">
-    <summary>LaTeX source</summary>
-    <code>\Psi(t_k^-)=...</code>
-  </details>
-</div>
-```
-
-Rules:
-
-- Use LaTeX display math for central formulas when the user asks for LaTeX or the method is equation-heavy.
-- If using MathJax, include minimal config. If external resources are not allowed, show readable LaTeX source and explanation without relying on rendering.
-- Split multi-step equations into labeled rows such as `Inter-event evolution`, `Event correction`, `Prediction readout`.
-- Add a symbol legend for non-obvious symbols.
-- Do not expose raw LaTeX fragments such as `t_{k-1}` in prose, tables, SVG text, captions, or status cards; use inline MathJax, HTML sub/sup, Unicode, MathML, or a clear fallback.
-- Keep LaTeX source only inside formula blocks or explicit source details.
+For a numerical example, recompute one informative case from the supplied
+operands and compare the displayed operation, units and result with the prose.
+Test a case where the wrong operation yields a different value. For example,
+a zero sum also gives a zero mean. Check the denominator and the overbar
+separately and use a nonzero control in a test copy only. Never alter reported
+data for a demonstration. At screen and print size check for hidden, transparent
+or clipped math even if its markup is present. Inspect expanded reader controls
+and visible unformatted indices. Keep source annotations separate.
 
 ## Diagram Rules
 
-If a model or algorithm's process needs a flow diagram, place it near the method
-section. Trace the steps that actually apply; for example:
+Show a mechanism only if positions or marks help explain it. Keep the input
+recognizable, mark what changes, and follow the output through the actual
+dependencies. Draw independent branches side by side. Distinguish a sum
+from concatenation, and training loss from a prediction. Keep the exact
+formula nearby when the drawing suppresses detail.
 
-```text
-input / event / graph
--> state encoder
--> core operator or mechanism
--> update module
--> readout
--> loss / metric / prediction target
-```
-
-Rules:
-
-- Prefer inline SVG or CSS boxes so the report remains standalone.
-- Label each stage by role, not only module name.
-- Explain every node, arrow, color, branch, operator, and formula-like label in the caption or a diagram legend.
-- If a diagram label contains `H(t)=f(A,w,s)`, define `H(t)`, `f`, `A`, `w`, and `s`, and say why this construction matters.
-- Avoid raw LaTeX in SVG text because MathJax will not render it there.
-- Avoid decorative-only diagrams.
+Prefer inline SVG with short direct labels. Cover the explanatory sentences
+and check whether the marks still express the relation. Keep labels needed
+for decoding. Put interpretation in the caption or text once. For each
+color, identify the object, scale or emphasis it encodes and why. Preserve
+that meaning within the comparison and test the same reading in grayscale
+with labels, line patterns, shapes or position.
 
 ## Chart and SVG Label Rules
 
@@ -170,30 +122,13 @@ Tables must be readable research artifacts.
 - Preserve readable headers such as `Evidence Needed`, `Success Criterion`, and `Claim Supported`.
 - Use `letter-spacing: 0`, normal casing, and natural wrapping.
 - Explain non-obvious columns in the caption or a short note.
-- Use tables for experiment plans, ablations, datasets, metrics, evidence matrices, risks, and next-step ledgers.
+- Preserve the comparator, units, uncertainty and sample definition where relevant.
 
-## Element Explanation Rules
+## Reading a figure or table
 
-Every meaningful element must answer:
-
-```text
-What is it?
-Why is it here?
-How should it affect the research argument?
-```
-
-Use the smallest useful explanation surface:
-
-```text
-caption -> figures and tables
-symbol legend -> formulas
-diagram legend -> arrows, colors, modules
-status note -> badges and state labels
-column note -> ambiguous table headers
-inline definition -> abbreviations
-```
-
-Explain status cards, badges, colors, variables, formulas, abbreviations, method names, table fields, figure nodes, TODO markers, risks, and priority labels. Remove decorative-only elements that cannot be explained.
+Define unfamiliar terms where they first matter. Attach the key to the marks
+it decodes. Keep a standalone caption intelligible when detached from the
+body. Avoid narrating every label again in the surrounding paragraph.
 
 For a key visual, point to the marks that answer the question and show how to
 read them. In a process diagram, follow one input through an operation to its
@@ -209,59 +144,17 @@ visual with the sourced settings, selections and results; mark missing entries
 unverified instead of borrowing example values. State what the comparison
 establishes and what it leaves open; agreement in one pair is not universal agreement.
 
-## Content Rules
+## Claim Discipline
 
-### Central Claim
+State what was derived, observed or proposed and under which conditions.
+Use causal language only where supported. A plan may name the outcome that
+would weaken a claim. A completed experiment should report what actually
+happened, including null or conflicting observations.
 
-Near the top, say what was derived, observed or is being proposed, under which
-conditions. A null result is still a result. Give a causal explanation only
-when the evidence supports it; otherwise label it as a hypothesis or omit it.
-
-### Innovation Cards
-
-Each card must include:
-
-- title;
-- mechanism;
-- why it is new;
-- validation path.
-
-### Method Logic
-
-Show the method as:
-
-```text
-state after previous event
--> principle-governed evolution
--> state before next event
--> event-induced correction
--> prediction
-```
-
-For CTQW dynamic graph ideas, render equations as formula panels, not code:
-
-```text
-Psi(t_k^-) = exp(-i H(t_{k-1}) Delta t_k) Psi(t_{k-1}^+)
-Psi(t_k^+) = EventUpdate(Psi(t_k^-), e_k)
-```
-
-### Experiment Plan
-
-Use tables:
-
-```text
-Research Question | Evidence Needed | Dataset | Baseline | Metric | Success Criterion
-Variant | What It Tests | Expected Outcome | Claim Supported
-```
-
-### Claim Discipline
-
-End with:
-
-```text
-If results show ___, we can claim ___.
-If results show ___, we must weaken the claim to ___.
-```
+Preserve the author's distinctions. For example, in a continuous-time quantum
+walk with event updates, separate evolution between events from the correction
+at an event. Retain the supplied before/after indices in the typeset equations.
+Use that sequence only when the model specifies it.
 
 ## Output Requirements
 
@@ -276,38 +169,32 @@ explain its reach and get confirmation first. To claim interaction still works,
 test navigation and a note's save, reload, summary and export as
 applicable in an isolated copy; markup alone does not verify persistence.
 
-1. Choose a clear path, usually `reports/<topic-name>.html`.
-2. Create parent directories if needed.
-3. Write a complete standalone HTML file.
-4. Use embedded CSS.
-5. Avoid external CDN dependencies unless the user allows them or rendering requires them; if used, make fallback content readable.
-6. Include no placeholder sections unless marked as actionable TODOs.
-7. Include acknowledgement footer only when the user asks or the report is about HTML generation.
-8. Report the file path and summarize the page contents.
+For a new report, write a complete file, usually `reports/<topic-name>.html`.
+Create parent directories as needed. Include an acknowledgement footer only
+when requested or when explaining HTML generation. Return the path, finding
+or decision, and verification limits.
 
 ## Quality Checklist
 
-Before finishing, verify:
+- Squint at a thumbnail for about three seconds. Can you locate the main
+  comparison or change? Reduce competing emphasis if it is hard to find.
+  Describe a self-check as a simulation. Claim a reader test only if performed.
+- At reading size verify evidence, conditions, units and uncertainty against
+  the source. Check labels, legends, table headers and diagram dependencies.
+  Keep decisive caveats visible.
+- Read the headline, standalone chart and conclusion separately. Confirm
+  the same comparator, aggregation level and scope. Label a selected case
+  and keep the population result visible. A lower mean need not imply that
+  every case improved or that a separate acceptance rule was met.
+- Inspect the delivered layouts and equations as above. Check anchors,
+  controls, page breaks and numbering where applicable. For a local edit
+  limit checks to the affected content and its dependencies.
 
-1. Title is specific.
-2. Hero/header states the exact claim.
-3. Every innovation card has a validation path.
-4. Every table has meaningful headers, captions, and no empty rows.
-5. Claims have boundaries.
-6. No section or visual element is decorative-only.
-7. Mobile and print layouts are readable.
-8. Fonts, colors, spacing, and cards are consistent.
-9. Tags are closed and anchors work.
-10. Figures, tables, equations, and references are numbered when in publication mode.
-11. Formulas are bright, readable, LaTeX-style when needed, and symbol-explained.
-12. Where a flow diagram is needed, its steps match the process being explained.
-13. Table headers use normal letter spacing and readable casing.
-14. Every meaningful visible element has a caption, legend, note, or nearby explanation.
-15. Chart and SVG labels do not overlap bars, axes, values, nodes, captions, or nearby text.
-16. Horizontal charts reserve label columns and right margins before plotting begins.
-17. Missing evidence is marked as TODO, not implied as complete.
+## Standalone example
 
-## Minimal Skeleton
+This synthetic pair illustrates cancellation. The measurements belong only
+to this example. Replace them with verified inputs in a real report.
+The MathML needs no script or network.
 
 ```html
 <!doctype html>
@@ -315,26 +202,58 @@ Before finishing, verify:
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Research Plan</title>
+  <title>两次配对测量的平均误差变化</title>
   <style>
-    :root { color-scheme: light; }
-    body { margin: 0; font-family: Arial, sans-serif; color: #172033; background: #f7f8fb; line-height: 1.6; }
-    main, article { max-width: 1180px; margin: 0 auto; padding: 32px 20px; }
-    section { margin: 28px 0; }
-    .panel { background: #fff; border: 1px solid #dde3ee; border-radius: 8px; padding: 20px; }
-    table { width: 100%; border-collapse: collapse; }
-    th, td { border-bottom: 1px solid #e2e7f0; padding: 10px; text-align: left; vertical-align: top; }
-    th { letter-spacing: 0; text-transform: none; }
-    figure, table, .equation { break-inside: avoid; }
-    @page { size: A4; margin: 18mm 16mm; }
+    body { margin: 0; color: #192735; background: white; font: 1.05rem/1.8 system-ui, sans-serif; }
+    main { max-width: 36em; margin: auto; padding: 2em 1.2em; }
+    h1 { font-size: 1.6em; line-height: 1.35; text-wrap: balance; }
+    p { text-wrap: pretty; }
+    h1 span, .unit { display: inline-block; }
+    math[display="block"] { font-size: 1.22em; margin: 1.2em 0; break-inside: avoid; }
+    @page { size: A4; margin: 18mm; }
+    @media print { body { font-size: 11pt; } main { padding: 0; } }
   </style>
 </head>
 <body>
-  <main></main>
+  <main>
+    <small>教学示例 · 合成数据</small>
+    <h1><span>误差一增一减，</span><span>平均差为零</span></h1>
+    <p>两次测量中，方法 A 的绝对误差分别为 2 和 <span class="unit">4 毫米</span>，方法 B 均为 <span class="unit">3 毫米</span>。</p>
+    <p>记绝对误差为 <math><mi>e</mi></math>，每次用 B 的误差减去 A 的误差。</p>
+    <math display="block">
+      <msub><mi>d</mi><mi>i</mi></msub><mo>=</mo>
+      <msubsup><mi>e</mi><mi>i</mi><mi>B</mi></msubsup><mo>−</mo>
+      <msubsup><mi>e</mi><mi>i</mi><mi>A</mi></msubsup><mo>,</mo><mspace width="0.5em"></mspace>
+      <mi>i</mi><mo>∈</mo><mo>{</mo><mn>1</mn><mo>,</mo><mn>2</mn><mo>}</mo>
+    </math>
+    <p>上标表示方法，下标表示测量次序。差值和均值都以毫米计。</p>
+    <math display="block">
+      <mrow>
+        <mo>[</mo><mtable>
+          <mtr><mtd><msub><mi>d</mi><mn>1</mn></msub></mtd></mtr>
+          <mtr><mtd><msub><mi>d</mi><mn>2</mn></msub></mtd></mtr>
+        </mtable><mo>]</mo>
+        <mo>=</mo>
+        <mo>[</mo><mtable>
+          <mtr><mtd><mn>3</mn><mo>−</mo><mn>2</mn></mtd></mtr>
+          <mtr><mtd><mn>3</mn><mo>−</mo><mn>4</mn></mtd></mtr>
+        </mtable><mo>]</mo>
+        <mo>=</mo>
+        <mo>[</mo><mtable>
+          <mtr><mtd><mn>1</mn></mtd></mtr>
+          <mtr><mtd><mo>−</mo><mn>1</mn></mtd></mtr>
+        </mtable><mo>]</mo>
+      </mrow>
+    </math>
+    <math display="block">
+      <mover accent="true"><mi>d</mi><mo stretchy="true">‾</mo></mover><mo>=</mo>
+      <mfrac>
+        <mrow><msub><mi>d</mi><mn>1</mn></msub><mo>+</mo><msub><mi>d</mi><mn>2</mn></msub></mrow>
+        <mn>2</mn>
+      </mfrac><mo>=</mo><mn>0</mn>
+    </math>
+    <p>两个差值恰好抵消。仅凭这两次测量，无法判定两种方法等效。</p>
+  </main>
 </body>
 </html>
 ```
-
-## One-Sentence Summary
-
-Create standalone HTML research reports that make the claim, mechanism, evidence, risks, formulas, diagrams, and every visible element easy to understand.

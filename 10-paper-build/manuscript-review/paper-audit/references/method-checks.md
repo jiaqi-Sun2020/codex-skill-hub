@@ -7,6 +7,8 @@ not their multi-reviewer, editing or research-execution workflow.
 
 Local content update 2026-11-13: integrated reading dependencies, citation
 scope, figure evidence and bilingual meaning into the existing review lenses.
+Local update 2026-12-26. Added tests for misleading emphasis, deletions,
+whole-paper inference and component attribution.
 
 Use only checks relevant to the manuscript's actual claims. The Skill entry
 owns permissions and handoff; this file owns review methods. There is no minimum
@@ -113,6 +115,50 @@ rewrite, ban punctuation/passive voice, substitute defined terms for variety or
 infer AI authorship. Concision cannot justify hiding a decisive counterexample,
 necessary definition, heterogeneity or limitation. Diagnose and propose the
 smallest repair direction; do not turn this check into manuscript rewriting.
+
+When language feels formulaic, try removing the disputed line mentally.
+Does a reader lose a premise, the author's reason for a choice, a contrast,
+an uncertainty or the condition that keeps the claim true? Check the
+abstract and standalone caption independently. Preserve those functions.
+If praise replaces the comparison, or a transition implies an unsupported
+cause, locate the words and state the inference at risk. For example,
+“no clear decrease in this sample” cannot support “the methods are
+equivalent” by itself. A bounded null result can stand alone. Do not score
+vocabulary, infer authorship with a detector or require a rewrite when
+the passage is clear.
+
+### Challenge the main answer
+
+For a complete manuscript, read the abstract's and conclusion's strongest
+answers independently. Trace each to the result or derivation, actual
+comparison, design assumptions and original question. Then follow each
+central promise forward to its answer or explicit unresolved status.
+Name the first unsupported step and its locations. A valid aggregate
+comparison may coexist with an unsupported component attribution.
+Check whether a control isolates that component and whether the conditions
+match. With no such control, preserve the aggregate result and narrow only
+the attribution. Do not prescribe a new experiment by default.
+
+Run a contrast check before escalating a semantic finding. Try an alternate
+wording that reverses the subject and comparator without changing the fact.
+Then change just one condition, negation, quantifier or denominator. Explain
+which version the source contradicts. Treat equivalent wording as acceptable
+and insufficient evidence as unresolved. Check reported speech and quoted
+claims in context. A condition attached to one cited study need not describe
+the present work.
+
+For version comparisons distinguish the physical or naive baseline from
+the incumbent chosen for acceptance. Verify selection split, averaging unit,
+threshold inequality and the identities behind counts. Read the actual
+abstract, plotted marks, caption and final decision independently. A checklist
+or linked reference cannot establish compliance. Record an issue only when
+the delivered statement, inference or figure warrants it.
+
+Try deleting a suspect paragraph or panel. Identify the information or
+reading aid lost, especially a negative result or a limit needed by a
+standalone caption. Withdraw a style concern that changes no inference
+or appreciable reading effort. For re-review trace only changed claims
+and dependencies unless a new central question changes the whole case.
 
 ## Internal consistency
 
