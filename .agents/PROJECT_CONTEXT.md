@@ -8,11 +8,11 @@
 ## Purpose
 
 `My_skills` is the owner-confirmed central navigation and source hub for local Codex
-skills. It separates thirty-eight directly maintained active Skills, versioned shared
+skills. It separates thirty-nine directly maintained active Skills, versioned shared
 skills, and project-owned forks. `.agents/AGENTS.md`
 is the single project entrypoint for `.agents/memory/MEMORY.md`; the trusted
 project-local `.codex/` Hook explicitly loads that entrypoint.
-The bilingual root READMEs document the thirty-eight Skills stored in this repository
+The bilingual root READMEs document the thirty-nine Skills stored in this repository
 and route readers to eight numbered categories. Each numbered category has a
 bilingual README pair for its human-facing framework, contents, boundaries, and
 maintenance entry points; individual `SKILL.md` files remain the formal execution
@@ -61,7 +61,7 @@ independent state axes, without duplicating the repository overview.
   the single Registry source under `50-core-utils/skill-registry/`.
 - `50-core-utils/README.md` and `README.en.md`: reusable utility and Registry
   infrastructure map.
-- `60-visual-computing/README.md` and `README.en.md`: real-time web visual-computing
+- `60-visual-computing/README.md` and `README.en.md`: web graphics and Blender illustration
   Skill map and public-boundary statement.
 
 - `98-inbox/README.md` and `README.en.md`: untrusted staging-area safety rules.
@@ -74,8 +74,8 @@ independent state axes, without duplicating the repository overview.
 - `50-core-utils/skill-registry/tools/skill_registry.py`: version release and synchronization tool.
 - `10-paper-build/`: thirteen centrally stored peer paper-building Skills and their
   bilingual category map.
-- `60-visual-computing/`: nine centrally stored visual-computing Skills:
-  `celestial-body-formation-skill` plus `gsap-core`, `gsap-timeline`,
+- `60-visual-computing/`: ten centrally stored visual-computing Skills:
+  `blender-optics`, `celestial-body-formation-skill`, `gsap-core`, `gsap-timeline`,
   `gsap-scrolltrigger`, `gsap-plugins`, `gsap-utils`, `gsap-react`,
   `gsap-performance`, and `gsap-frameworks`.
 - `50-core-utils/agent-team/SKILL.md`: explicitly requested, read-only team investigation with native subagents.
@@ -178,6 +178,11 @@ independent state axes, without duplicating the repository overview.
 - `experiment-design` owns research questions, hypotheses, evidence gaps,
   datasets, baselines, ablations, metrics, controls, and claim boundaries. It
   does not own experiment execution, runners, adapters, or runtime gates.
+- `blender-optics` provides editable Blender optical schematics and component
+  atlases. It separates source coverage, saved-scene readback, visual review and
+  physical conclusions. Its curated `examples/sample-01/` scenes and PNGs are
+  public native-model examples; external packs and private run reports stay outside
+  publication. Windows and Linux CI run its Blender-independent semantic tests.
 - `celestial-body-formation-skill` is stored under `60-visual-computing/`. It
   covers real-time web visuals for planets, stars, neutron stars, black holes,
   their surfaces, emission structures, and motion. Its generic material

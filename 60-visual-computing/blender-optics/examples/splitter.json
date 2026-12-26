@@ -1,0 +1,54 @@
+{
+  "source": "Synthetic A. From the input looking along +X, straight arm to D1; +Y arm folded right to D2.",
+  "channels": {
+    "in": "#9145ff",
+    "straight": "#fd3544",
+    "folded": "#00bdaa"
+  },
+  "expected": {
+    "L.out": "S",
+    "S.T": "D1",
+    "S.R": "M",
+    "M.R": "D2"
+  },
+  "parts": [
+    {
+      "id": "L",
+      "kind": "laser",
+      "at": [-3.6,0],
+      "label": "Laser"
+    },
+    {
+      "id": "S",
+      "kind": "bs",
+      "at": [0,0],
+      "label": "BS"
+    },
+    {
+      "id": "M",
+      "kind": "mirror",
+      "at": [0,3.9],
+      "label": "M"
+    },
+    {
+      "id": "D1",
+      "kind": "apd",
+      "at": [4.3,0],
+      "axis": [1,0],
+      "label": "D₁"
+    },
+    {
+      "id": "D2",
+      "kind": "apd",
+      "at": [4.3,3.9],
+      "axis": [1,0],
+      "label": "D₂"
+    }
+  ],
+  "rays": [
+    ["L","out","S","in"],
+    ["S","T","D1","straight"],
+    ["S","R","M","folded"],
+    ["M","R","D2","folded"]
+  ]
+}

@@ -62,8 +62,8 @@ codex-skill-hub/
   `LICENSE`, `.gitignore`, and Git metadata.
 - Maintain the thirteen paper-build Skill sources under `10-paper-build/`, the six
   project-build core Skill sources under `20-project-build/`, the ten reusable
-  core Skill sources under `50-core-utils/`, and the nine real-time visual-computing
-  Skills under `60-visual-computing/`; these thirty-eight active Skills remain
+  core Skill sources under `50-core-utils/`, and the ten visual-computing
+  Skills under `60-visual-computing/`; these thirty-nine active Skills remain
   canonical at their designated paths.
 - Paper Skill sources live under `10-paper-build/<group>/<skill>/`, using
   `workflow-tools`, `research-cycle`, `figures-and-reports`, or `manuscript-review`.

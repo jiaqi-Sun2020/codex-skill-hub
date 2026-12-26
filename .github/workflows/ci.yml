@@ -79,6 +79,7 @@ jobs:
           )
           $standaloneScripts = @(
             (Join-Path $repoRoot '50-core-utils\find-skills\evals\test_inspect_patterns.py')
+            (Join-Path $repoRoot '60-visual-computing\blender-optics\tests\semantics_test.py')
           )
           $failedSuites = @()
           Push-Location $externalCwd
@@ -289,6 +290,7 @@ jobs:
           ) + @($projectSuites) + @((Join-Path $repoRoot '50-core-utils/skill-registry/tests'))
           $standaloneScripts = @(
             (Join-Path $repoRoot '50-core-utils/find-skills/evals/test_inspect_patterns.py')
+            (Join-Path $repoRoot '60-visual-computing/blender-optics/tests/semantics_test.py')
           )
           $failedSuites = @()
           Push-Location $externalCwd

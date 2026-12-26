@@ -1,0 +1,4 @@
+interface:
+  display_name: "Blender Optics"
+  short_description: "Build editable scientific optical setups in Blender"
+  default_prompt: "Use $blender-optics to turn my optical setup into an editable scene and two scientific renders."

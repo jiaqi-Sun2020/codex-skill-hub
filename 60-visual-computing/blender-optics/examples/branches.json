@@ -1,0 +1,137 @@
+{
+  "source": "Synthetic B. Pump terminated after the crystal. Upper analyzer transmits toward A1, reflects down to A2. Lower transmits toward B1, reflects up to B2. Colors identify arms, not wavelengths.",
+  "channels": {
+    "pump": "#8552ff",
+    "signal": "#ff303d",
+    "idler": "#009fc8"
+  },
+  "expected": {
+    "X.out": "Dump",
+    "X.pairA": "MA",
+    "X.pairB": "MB",
+    "PA.T": "A1",
+    "PA.R": "A2",
+    "PB.T": "B1",
+    "PB.R": "B2"
+  },
+  "zones": [
+    {"bounds":[0.32,0.20,11.36,6.32],"label":"Arm A"},
+    {"bounds":[0.32,-6.24,11.36,-0.20],"label":"Arm B"}
+  ],
+  "parts": [
+    {
+      "id": "L",
+      "kind": "laser",
+      "at": [-8,0],
+      "scale": 1.16,
+      "label": "Laser"
+    },
+    {
+      "id": "H",
+      "kind": "hwp",
+      "at": [-5.35,0],
+      "angle": 15
+    },
+    {
+      "id": "X",
+      "kind": "bbo",
+      "at": [-3,0],
+      "label": "BBO"
+    },
+    {
+      "id": "Dump",
+      "kind": "stop",
+      "at": [0,0]
+    },
+    {
+      "id": "MA",
+      "kind": "mirror",
+      "at": [-1.1,4.25],
+      "label": "MA"
+    },
+    {
+      "id": "QA",
+      "kind": "qwp",
+      "at": [1.25,4.25],
+      "label": "QA"
+    },
+    {
+      "id": "FA",
+      "kind": "filter",
+      "at": [3.45,4.25],
+      "label": "Filter"
+    },
+    {
+      "id": "PA",
+      "kind": "pbs",
+      "at": [5.8,4.25],
+      "label": "PBS A"
+    },
+    {
+      "id": "A1",
+      "kind": "apd",
+      "at": [8.8,4.25],
+      "label": "A1"
+    },
+    {
+      "id": "A2",
+      "kind": "detector",
+      "at": [5.8,2.32],
+      "label": "A2"
+    },
+    {
+      "id": "MB",
+      "kind": "mirror",
+      "at": [-1.1,-4.25],
+      "label": "MB"
+    },
+    {
+      "id": "QB",
+      "kind": "qwp",
+      "at": [1.25,-4.25],
+      "label": "QB"
+    },
+    {
+      "id": "FB",
+      "kind": "lens",
+      "at": [3.45,-4.25],
+      "label": "Lens",
+      "stage": true
+    },
+    {
+      "id": "PB",
+      "kind": "pbs",
+      "at": [5.8,-4.25],
+      "label": "PBS B"
+    },
+    {
+      "id": "B1",
+      "kind": "apd",
+      "at": [8.8,-4.25],
+      "label": "B1"
+    },
+    {
+      "id": "B2",
+      "kind": "detector",
+      "at": [5.8,-2.32],
+      "label": "B2"
+    }
+  ],
+  "rays": [
+    ["L","out","H","pump"],
+    ["H","out","X","pump"],
+    ["X","out","Dump","pump"],
+    ["X","pairA","MA","signal"],
+    ["MA","R","QA","signal"],
+    ["QA","out","FA","signal"],
+    ["FA","out","PA","signal"],
+    ["PA","T","A1","signal"],
+    ["PA","R","A2","signal"],
+    ["X","pairB","MB","idler"],
+    ["MB","R","QB","idler"],
+    ["QB","out","FB","idler"],
+    ["FB","out","PB","idler"],
+    ["PB","T","B1","idler"],
+    ["PB","R","B2","idler"]
+  ]
+}

@@ -66,6 +66,7 @@ My_skills/
 |   `-- .pipeline-interface-backups/
 |-- 60-visual-computing/
 |   |-- README.md / README.en.md
+|   |-- blender-optics/
 |   |-- GSAP_SKILLS_LICENSE
 |   |-- celestial-body-formation-skill/
 |   |-- gsap-core/
@@ -151,6 +152,7 @@ My_skills/
 - `50-core-utils/humanizer/SKILL.md`
 - `50-core-utils/humanizer/UPSTREAM.md`
 - `50-core-utils/skill-registry/README.md`
+- `60-visual-computing/blender-optics/SKILL.md`
 - `60-visual-computing/celestial-body-formation-skill/SKILL.md`
 - `60-visual-computing/gsap-core/SKILL.md`
 - `60-visual-computing/gsap-timeline/SKILL.md`
@@ -211,7 +213,7 @@ My_skills/
 ## Boundary Notes
 
 - The root README pair owns repository-wide purpose, category routing, and the
-  compact thirty-eight-Skill index. Every numbered category README pair owns only the
+  compact thirty-nine-Skill index. Every numbered category README pair owns only the
   human-facing map and boundaries for that category; `SKILL.md` files own formal
   execution contracts.
 - `20-project-build/` owns the six direct project-build Skill sources: Protocol
@@ -235,12 +237,15 @@ My_skills/
   or global-rule change.
   `humanizer` uses a fixed MIT-licensed base with scoped file-edit authority rules; its source-only import
   does not authorize file edits, detector-evasion claims, or scientific review.
-- `60-visual-computing/` owns `celestial-body-formation-skill` plus eight
+- `60-visual-computing/` owns `blender-optics`, `celestial-body-formation-skill` and eight
   GreenSock GSAP Skill contracts for core animation, timelines, scroll, plugins,
   utilities, React, performance, and other frameworks. Celestial sources retain
   generic rendering and verification references only; GSAP contracts retain their
   upstream MIT notice and neither set replaces a project-selected library or
   project-specific evidence.
+  Blender optical schematics use the local Blender runtime and optional external
+  assets; curated native-model examples are public, while generated private reports
+  and third-party packs remain outside the Hub. Offline semantic tests run in CI.
 - Project-owned external Skills remain behind their shortcut targets. The shortcuts
   do not transfer ownership to this folder, and the `30-papertrace` and
   `40-skill-registry` README pairs do not make those shortcut targets repository

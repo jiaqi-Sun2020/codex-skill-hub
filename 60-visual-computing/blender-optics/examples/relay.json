@@ -1,0 +1,144 @@
+{
+  "channels": {
+    "copper": "#ec4c2a",
+    "ice": "#319ae3",
+    "mint": "#2aa882"
+  },
+  "parts": [
+    {
+      "id": "Glass",
+      "kind": "relay",
+      "label": "Relay",
+      "at": [
+        0,
+        0
+      ],
+      "axis": [
+        1,
+        0
+      ],
+      "depth": 1.6,
+      "aperture": 2.65,
+      "tracks": {
+        "lo": {
+          "from": "Alpha.out",
+          "in": -1.95,
+          "out": -2.2
+        },
+        "mid": {
+          "from": "Beta.out",
+          "in": 0.2,
+          "out": -0.4
+        },
+        "hi": {
+          "from": "Gamma.out",
+          "in": 2.15,
+          "out": 1.7
+        }
+      }
+    },
+    {
+      "id": "Alpha",
+      "kind": "laser",
+      "at": [
+        -5,
+        -1.95
+      ],
+      "label": "A"
+    },
+    {
+      "id": "Beta",
+      "kind": "laser",
+      "at": [
+        -5,
+        0.2
+      ],
+      "label": "B"
+    },
+    {
+      "id": "Gamma",
+      "kind": "laser",
+      "at": [
+        -5,
+        2.15
+      ],
+      "label": "C"
+    },
+    {
+      "id": "West",
+      "kind": "detector",
+      "at": [
+        5,
+        -2.2
+      ],
+      "label": "U"
+    },
+    {
+      "id": "Middle",
+      "kind": "detector",
+      "at": [
+        5,
+        -0.4
+      ],
+      "label": "V"
+    },
+    {
+      "id": "East",
+      "kind": "detector",
+      "at": [
+        5,
+        1.7
+      ],
+      "label": "W"
+    }
+  ],
+  "rays": [
+    [
+      "Gamma",
+      "out",
+      "Glass",
+      "mint"
+    ],
+    [
+      "Alpha",
+      "out",
+      "Glass",
+      "copper"
+    ],
+    [
+      "Glass",
+      "lo",
+      "West",
+      "copper"
+    ],
+    [
+      "Glass",
+      "mid",
+      "Middle",
+      "ice"
+    ],
+    [
+      "Beta",
+      "out",
+      "Glass",
+      "ice"
+    ],
+    [
+      "Glass",
+      "hi",
+      "East",
+      "mint"
+    ]
+  ],
+  "facts": {
+    "gap": {
+      "value": 1,
+      "unit": "mm"
+    },
+    "limit": {
+      "value": 8,
+      "unit": "mm"
+    },
+    "draw": "detail"
+  }
+}

@@ -2,9 +2,9 @@
 
 [中文](README.md) | [English](README.en.md)
 
-`codex-skill-hub` 是可复用 Codex Skill 的中央源码与导航仓库。它把项目治理、论文交付、跨项目工具（包括逻辑链教学）和实时视觉计算能力分开维护，使每项能力只有一个正式源码位置，同时让使用者能够从一个简洁入口找到正确流程。
+`codex-skill-hub` 是可复用 Codex Skill 的中央源码与导航仓库。它把项目治理、论文交付、跨项目工具（包括逻辑链教学）和视觉计算能力分开维护，使每项能力只有一个正式源码位置，同时让使用者能够从一个简洁入口找到正确流程。
 
-本仓库当前直接维护 38 个活动 Skill：`10-paper-build` 13 个、`20-project-build` 6 个、`50-core-utils` 10 个、`60-visual-computing` 9 个。版本注册基础设施、外部项目快捷入口、暂存区和归档区不计入活动 Skill。
+本仓库当前直接维护 39 个活动 Skill：`10-paper-build` 13 个、`20-project-build` 6 个、`50-core-utils` 10 个、`60-visual-computing` 10 个。版本注册基础设施、外部项目快捷入口、暂存区和归档区不计入活动 Skill。
 
 论文 Skill 按用途分为工作流工具、研究与证据、图件与报告、稿件与审稿四组；可从[论文分类索引](10-paper-build/README.md)直达各入口。分组不改变调用名或论文阶段。
 
@@ -16,7 +16,7 @@
 首次项目接入与持续治理   → 20-project-build
 研究成果到论文交付       → 10-paper-build
 跨项目维护与质量工具     → 50-core-utils
-实时网页视觉计算         → 60-visual-computing
+网页动画与三维光路图     → 60-visual-computing
 学习与逻辑链教学         → 50-core-utils/logic-chain-tutor
 外部与兼容入口           → 30-papertrace / 40-skill-registry
 待审核与历史材料         → 98-inbox / 99-archive
@@ -41,13 +41,13 @@
 | `30-papertrace` | 外部导航 | 指向 PaperTrace 项目拥有的阅读、教学和资讯 Skill | [PaperTrace 入口](30-papertrace/README.md) |
 | `40-skill-registry` | 兼容导航 | 指向仓库内唯一 Skill Registry 源码 | [Registry 入口](40-skill-registry/README.md) |
 | `50-core-utils` | 活动源码与基础设施 | 项目信息维护、Skill 发现与审查、交接、Skill 审计、训练代码架构、逻辑链教学和版本治理 | [核心工具](50-core-utils/README.md) |
-| `60-visual-computing` | 活动源码 | 网页实时图形、GSAP 交互动画、渲染表示、性能与验证 | [实时视觉计算](60-visual-computing/README.md) |
+| `60-visual-computing` | 活动源码 | 网页实时图形、GSAP 交互动画、性能验证与 Blender 科研光路图 | [视觉计算](60-visual-computing/README.md) |
 | `98-inbox` | 未审核暂存 | 保存尚未批准应用的补丁、计划和候选文档 | [暂存规则](98-inbox/README.md) |
 | `99-archive` | 历史归档 | 保存不参与当前发现和运行的历史材料 | [归档规则](99-archive/README.md) |
 
 `.agents/` 保存项目 Agent 上下文与长期知识，`.codex/` 保存项目级启动加载。二者不是人类总览的替代品，也不会在根目录生成另一份 `AGENTS.md`。
 
-## 38 个活动 Skill
+## 39 个活动 Skill
 
 | 分类 | Skill | 一句话职责 |
 |---|---|---|
@@ -80,6 +80,7 @@
 | 核心工具 | `design-taste-frontend` | Taste v2：为公开网页提供艺术方向、版式、配图、动效与视觉检查 |
 | 核心工具 | `archify` | 将描述或代码证据转为可交互的独立 HTML 图解及按需的一页解释 |
 | 核心工具 | `humanizer` | 在保留原意和事实的前提下减少模板化表达，按授权润色文本 |
+| 科研三维绘图 | `blender-optics` | 用 Blender 构建、核对和渲染可编辑的光路示意图 |
 | 实时视觉计算 | `celestial-body-formation-skill` | 构建、改进或审核网页中的实时天体视觉效果 |
 | 实时视觉计算 | `gsap-core` | 使用 GSAP 核心补间、缓动、交错和响应式动画 API |
 | 实时视觉计算 | `gsap-timeline` | 用 GSAP 时间线编排多步骤动画与播放控制 |
@@ -107,9 +108,18 @@
 | 设计或改进落地页、作品集、品牌或产品展示页 | 使用 [Taste Skill](50-core-utils/taste-skill/SKILL.md)；仪表盘和应用屏幕不属于其默认范围 |
 | 将系统、流程、关系或代码架构解释为交互图，或明确要求一页解释 | 使用 [Archify](50-core-utils/archify/SKILL.md)；中央快照不等于全局安装或运行授权 |
 | 去除文本中的冗余、空泛拔高或模板化表达 | 使用 [Humanizer](50-core-utils/humanizer/SKILL.md)；文件改写需授权，不替代科学审稿 |
+| 从装置草图或元件清单生成可编辑的三维光路图 | 使用 [blender-optics](60-visual-computing/blender-optics/SKILL.md)，不用于光学物理仿真 |
 | 构建实时网页图形，或用 GSAP 实现交互、滚动和框架动画 | 使用 [60-visual-computing](60-visual-computing/README.md) 的图形与动画入口 |
 | 准备提交、交付或换会话 | 分别使用提交审计与任务交接，不把二者视为自动提交授权 |
 | 学习陌生概念、公式或论文方法 | 使用核心工具中的 [logic-chain-tutor](50-core-utils/logic-chain-tutor/SKILL.md) |
+
+## 示例展示：Blender Optics
+
+| 合成光路 · Optical Bench | 元件图鉴 · Scientific Light |
+|---|---|
+| ![深色平台上的多支路光路示意](60-visual-computing/blender-optics/examples/sample-01/optics/bench.png) | ![浅色背景下的三维光学元件图鉴](60-visual-computing/blender-optics/examples/sample-01/atlas/light.png) |
+
+[样例 1：浅色与深色原图、说明及可编辑工程](60-visual-computing/blender-optics/examples/sample-01/index.md)。两份工程均使用原生模型；光路是合成示意，图鉴展示元件外观，不表示实验测量、器件连接或物理仿真结果。
 
 ## 快速开始
 

@@ -1,0 +1,44 @@
+{
+  "version": 1,
+  "source": "Synthetic demonstration / independently specified destinations: straight to D1, folded arm via M to D2.",
+  "ports": {
+    "L.out": "S",
+    "S.T": "D1",
+    "S.R": "M",
+    "M.R": "D2"
+  },
+  "paths": [
+    {
+      "nodes": [
+        "S",
+        "M",
+        "D2"
+      ],
+      "allow": [
+        [
+          "bs",
+          "mirror",
+          "apd"
+        ]
+      ]
+    }
+  ],
+  "unique_labels": [
+    [
+      "D1",
+      "D2"
+    ]
+  ],
+  "labels": {
+    "D1": [
+      "D₁"
+    ],
+    "D2": [
+      "D₂"
+    ]
+  },
+  "channels": {
+    "S.T": "straight",
+    "S.R": "folded"
+  }
+}

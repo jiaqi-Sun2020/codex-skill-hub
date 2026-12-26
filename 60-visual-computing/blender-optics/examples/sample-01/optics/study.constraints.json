@@ -1,0 +1,57 @@
+{
+  "version": 1,
+  "source": "Synthetic design: blue launch through free H to PBS. T via 30 deg Q, Filter, Lens reaches APD; R via Polarizer, Mirror, BBO, LiNbO3, YVO4 to Detector. No propagation claims.",
+  "strict": [
+    "ports",
+    "parts",
+    "settings"
+  ],
+  "parts": {
+    "S": "laser",
+    "H": "hwp",
+    "P": "pbs",
+    "Q": "qwp",
+    "F": "filter",
+    "L": "lens",
+    "A": "apd",
+    "G": "polarizer",
+    "M": "mirror",
+    "X": "bbo",
+    "Y": "linbo3",
+    "Z": "yvo4",
+    "D": "detector"
+  },
+  "ports": {
+    "S.out": "H",
+    "H.out": "P",
+    "P.T": "Q",
+    "P.R": "G",
+    "Q.out": "F",
+    "F.out": "L",
+    "L.out": "A",
+    "G.out": "M",
+    "M.R": "X",
+    "X.out": "Y",
+    "Y.out": "Z",
+    "Z.out": "D"
+  },
+  "settings": {
+    "H": {
+      "symbol": "θ"
+    },
+    "Q": {
+      "unit": "deg",
+      "values": [
+        30
+      ]
+    }
+  },
+  "labels": {
+    "Y": [
+      "LiNbO₃"
+    ],
+    "Z": [
+      "YVO₄"
+    ]
+  }
+}

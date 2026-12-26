@@ -1,0 +1,71 @@
+{
+  "version": 1,
+  "source": "Synthetic parallel relay specification: A to U, B to V, C to W; non-uniform offsets in local units. No claim of physical performance.",
+  "strict": [
+    "tracks",
+    "ports",
+    "parts",
+    "settings",
+    "roles",
+    "wavelength_nm",
+    "facts"
+  ],
+  "parts": {
+    "Alpha": "laser",
+    "Beta": "laser",
+    "Gamma": "laser",
+    "Glass": "relay",
+    "West": "detector",
+    "Middle": "detector",
+    "East": "detector"
+  },
+  "ports": {
+    "Alpha.out": "Glass",
+    "Beta.out": "Glass",
+    "Gamma.out": "Glass",
+    "Glass.lo": "West",
+    "Glass.mid": "Middle",
+    "Glass.hi": "East"
+  },
+  "tracks": {
+    "Glass.hi": {
+      "from": "Gamma.out",
+      "in": 2.15,
+      "out": 1.7
+    },
+    "Glass.mid": {
+      "from": "Beta.out",
+      "in": 0.2,
+      "out": -0.4
+    },
+    "Glass.lo": {
+      "from": "Alpha.out",
+      "in": -1.95,
+      "out": -2.2
+    }
+  },
+  "facts": {
+    "draw": {
+      "one_of": [
+        "detail",
+        "overview"
+      ]
+    },
+    "limit": {
+      "unit": "mm",
+      "value": 8
+    },
+    "gap": {
+      "unit": "mm",
+      "value": 1,
+      "tolerance": 0.01
+    }
+  },
+  "relations": [
+    {
+      "left": "gap",
+      "op": "lt",
+      "right": "limit"
+    }
+  ]
+}

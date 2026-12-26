@@ -2,9 +2,9 @@
 
 [中文](README.md) | [English](README.en.md)
 
-`codex-skill-hub` is the central source and navigation repository for reusable Codex Skills. It keeps project governance, paper delivery, cross-project utilities (including logic-chain teaching), and real-time visual computing separate so every capability has one canonical source while users retain one concise place to find the correct workflow.
+`codex-skill-hub` is the central source and navigation repository for reusable Codex Skills. It keeps project governance, paper delivery, cross-project utilities (including logic-chain teaching), and visual computing separate so every capability has one canonical source while users retain one concise place to find the correct workflow.
 
-The repository directly maintains 38 active Skills: thirteen under `10-paper-build`, six under `20-project-build`, ten under `50-core-utils`, and nine under `60-visual-computing`. Version-registry infrastructure, external shortcuts, staging, and archives are not counted as active Skills.
+The repository directly maintains 39 active Skills: thirteen under `10-paper-build`, six under `20-project-build`, ten under `50-core-utils`, and ten under `60-visual-computing`. Version-registry infrastructure, external shortcuts, staging, and archives are not counted as active Skills.
 
 The [paper index](10-paper-build/README.en.md) groups its entries by purpose: workflow tools, research and evidence, figures and reports, and manuscript review. Grouping changes neither invocation names nor paper stages.
 
@@ -16,7 +16,7 @@ The [paper index](10-paper-build/README.en.md) groups its entries by purpose: wo
 Initial onboarding and ongoing governance → 20-project-build
 Research results to paper delivery         → 10-paper-build
 Cross-project maintenance and quality      → 50-core-utils
-Real-time web visual computing             → 60-visual-computing
+Web animation and 3D optical diagrams      → 60-visual-computing
 Learning and logic-chain teaching          → 50-core-utils/logic-chain-tutor
 External and compatibility entry points    → 30-papertrace / 40-skill-registry
 Unreviewed and historical material         → 98-inbox / 99-archive
@@ -41,13 +41,13 @@ The three documentation layers have distinct responsibilities:
 | `30-papertrace` | External navigation | Point to reader, teaching, and briefing Skills owned by PaperTrace | [PaperTrace entry](30-papertrace/README.en.md) |
 | `40-skill-registry` | Compatibility navigation | Point to the repository's one canonical Skill Registry source | [Registry entry](40-skill-registry/README.en.md) |
 | `50-core-utils` | Active source and infrastructure | Project-information maintenance, Skill discovery and review, handoff, Skill audits, training architecture, logic-chain teaching, and version governance | [Core utilities](50-core-utils/README.en.md) |
-| `60-visual-computing` | Active source | Real-time web graphics, GSAP interaction animation, rendering representation, performance, and verification | [Real-time visual computing](60-visual-computing/README.en.md) |
+| `60-visual-computing` | Active source | Real-time web graphics, GSAP animation, performance checks and Blender optical diagrams | [Visual computing](60-visual-computing/README.en.md) |
 | `98-inbox` | Unreviewed staging | Hold patches, plans, and candidate documents that have not been approved | [Staging rules](98-inbox/README.en.md) |
 | `99-archive` | Historical archive | Hold historical material excluded from current discovery and execution | [Archive rules](99-archive/README.en.md) |
 
 `.agents/` stores project Agent context and durable knowledge; `.codex/` stores project-local startup loading. Neither replaces the human overview or creates another root `AGENTS.md`.
 
-## 38 active Skills
+## 39 active Skills
 
 | Category | Skill | One-line responsibility |
 |---|---|---|
@@ -80,6 +80,7 @@ The three documentation layers have distinct responsibilities:
 | Core utility | `design-taste-frontend` | Taste v2: art direction, layout, imagery, motion, and visual checks for public-facing pages |
 | Core utility | `archify` | Turn descriptions or repository evidence into interactive standalone HTML diagrams and on-demand one-page explainers |
 | Core utility | `humanizer` | Reduce formulaic prose while preserving meaning and facts, with edits limited to authorized text |
+| Scientific 3D illustration | `blender-optics` | Build, check and render editable optical schematics in Blender |
 | Real-time visual computing | `celestial-body-formation-skill` | Build, improve, or audit real-time celestial visuals on the web |
 | Real-time visual computing | `gsap-core` | Use the GSAP core tween, easing, stagger, and responsive-animation APIs |
 | Real-time visual computing | `gsap-timeline` | Sequence multi-step animation and playback with GSAP timelines |
@@ -107,9 +108,18 @@ The three documentation layers have distinct responsibilities:
 | Design or improve a landing page, portfolio, brand site, or product showcase | Use [Taste Skill](50-core-utils/taste-skill/SKILL.md); dashboards and app screens are outside its default scope |
 | Explain a system, workflow, relationship, or code architecture interactively, or request a one-page explainer | Use [Archify](50-core-utils/archify/SKILL.md); the central snapshot grants neither global installation nor execution authority |
 | Remove redundant, inflated or formulaic prose | Use [Humanizer](50-core-utils/humanizer/SKILL.md); file edits need authorization and do not replace scientific review |
+| Turn an apparatus sketch or parts list into an editable 3D optical diagram | Use [blender-optics](60-visual-computing/blender-optics/SKILL.md), not for physical simulation |
 | Build real-time web graphics, or use GSAP for interaction, scroll, or framework animation | Use the graphics and animation entry in [60-visual-computing](60-visual-computing/README.en.md) |
 | Prepare a submission, delivery, or session transfer | Use submission audit and handoff separately; neither grants automatic commit authority |
 | Learn an unfamiliar concept, formula, or paper method | Use [logic-chain-tutor](50-core-utils/logic-chain-tutor/SKILL.md) in core utilities |
+
+## Showcase: Blender Optics
+
+| Synthetic beam path · Optical Bench | Component atlas · Scientific Light |
+|---|---|
+| ![Multi-branch optical schematic on a dark bench](60-visual-computing/blender-optics/examples/sample-01/optics/bench.png) | ![3D optical component atlas on a light background](60-visual-computing/blender-optics/examples/sample-01/atlas/light.png) |
+
+[Sample 1: both styles, full-size images, notes and editable scenes](60-visual-computing/blender-optics/examples/sample-01/index.md). Both scenes use native models. The beam path is synthetic and the atlas shows component appearance; neither establishes measurements, device connections or physical simulation results.
 
 ## Quick start
 

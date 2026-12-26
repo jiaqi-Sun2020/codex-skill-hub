@@ -1,0 +1,12 @@
+{
+  "style": "both",
+  "width": 3840,
+  "samples": 64,
+  "radius": 0.044,
+  "power": 1.95,
+  "arrows": true,
+  "colors": {"straight": "#fd3544", "folded": "#00bdaa"},
+  "materials": {"anodized": "#222d3e"},
+  "light": {"elevation": 63, "yaw": 11, "background": "#edeff3"},
+  "bench": {"elevation": 49, "yaw": -14, "background": "#283441"}
+}

@@ -14,7 +14,7 @@ bilingual README pair for human navigation, while each Skill's `SKILL.md`
 remains the formal execution contract. Thirteen paper-build Skills live in
 the four source groups under `10-paper-build/`, six project-build core Skills live in `20-project-build/`,
 ten reusable core Skills and the versioned skill registry live in
-`50-core-utils/`, and nine real-time visual-computing Skills live in
+`50-core-utils/`, and ten visual-computing Skills live in
 `60-visual-computing/`.
 The root is the public `jiaqi-Sun2020/codex-skill-hub` monorepo. Agent context
 remains in `.agents/` and project-scoped startup configuration remains in `.codex/`.
