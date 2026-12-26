@@ -7,6 +7,8 @@
 
 用 Blender 4.5 LTS 打开工程，在场景选择器切换 `light` / `bench`。请在包外副本上编辑。图鉴展示外观，不表示器件相连；光路是合成示意，不是测量结果。颜色、位置、角度与元件次序不是其他实验的默认值。
 
-光路工程保留[独立的合成约束](optics/study.constraints.json)绑定。从 Skill 根目录按[运行说明](../../references/runtime.md#run)调用 `verify` 时，同时传入 `--file examples/sample-01/optics/optics.blend --constraints examples/sample-01/optics/study.constraints.json`。图鉴不走光路验证。
+对照图鉴第一排和光路图：蓝色识别环对应半波片（HWP），绿色对应四分之一波片（QWP），金色对应偏振片，紫色对应滤光片，银灰色对应透镜。每件有一个侧环和两个端环。两种视图共享同一组器件；工程记录了环的安装位置、尺寸和支杆长度，供保存后回读。图鉴和光路分别使用 Cycles 24 和 16 样本渲染。
+
+光路工程绑定[独立的合成约束](optics/study.constraints.json)。从 Skill 根目录按[运行说明](../../references/runtime.md#run)调用 `verify` 时，同时传入 `--file examples/sample-01/optics/optics.blend --constraints examples/sample-01/optics/study.constraints.json`。来源检查仅覆盖声明的条件；识别环外观另行核对。图鉴不走光路验证，可用 [Studio 回归](../../tests/studio_regression.py) 检查两份公开工程。
 
 两份工程使用原生模型。光路工程内嵌 Blender 随附的 DejaVu Sans Mono 以保留 θ 字形；字体声明随工程保存在文本数据块中。PNG 保留原渲染像素，已去除源文件路径。

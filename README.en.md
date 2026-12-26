@@ -119,7 +119,7 @@ The three documentation layers have distinct responsibilities:
 |---|---|
 | ![Multi-branch optical schematic on a dark bench](60-visual-computing/blender-optics/examples/sample-01/optics/bench.png) | ![3D optical component atlas on a light background](60-visual-computing/blender-optics/examples/sample-01/atlas/light.png) |
 
-[Sample 1: both styles, full-size images, notes and editable scenes](60-visual-computing/blender-optics/examples/sample-01/index.md). Both scenes use native models. The beam path is synthetic and the atlas shows component appearance; neither establishes measurements, device connections or physical simulation results.
+[Sample 1: four full-size renders, two editable Blender files and verification steps](60-visual-computing/blender-optics/examples/sample-01/index.md). Both files use native Blender models. The atlas shows the identification rings on five component types; the synthetic setup shows where they sit and how they connect. Colors identify components, not measured optical properties or simulation results.
 
 ## Quick start
 

@@ -119,7 +119,7 @@
 |---|---|
 | ![深色平台上的多支路光路示意](60-visual-computing/blender-optics/examples/sample-01/optics/bench.png) | ![浅色背景下的三维光学元件图鉴](60-visual-computing/blender-optics/examples/sample-01/atlas/light.png) |
 
-[样例 1：浅色与深色原图、说明及可编辑工程](60-visual-computing/blender-optics/examples/sample-01/index.md)。两份工程均使用原生模型；光路是合成示意，图鉴展示元件外观，不表示实验测量、器件连接或物理仿真结果。
+[样例 1：四张高清图、两份可编辑工程与核对方法](60-visual-computing/blender-optics/examples/sample-01/index.md)。两份工程都使用 Blender 原生模型。图鉴展示五类元件的识别环，光路展示它们在合成装置中的位置和连接。颜色用于辨识，不表示实测光学性质或仿真结果。
 
 ## 快速开始
 

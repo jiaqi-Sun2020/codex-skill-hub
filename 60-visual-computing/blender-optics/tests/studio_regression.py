@@ -473,3 +473,39 @@ rejects(lambda:inspect(s,d),'Caption mismatch')
 del s['legend_notation']
 rejects(lambda:inspect(s,d),'Inconsistent legend notation')
 print('STUDIO custom ring, material override and mixed notation OK')
+
+# Exercise the distributed files too: a new build can pass while the examples drift.
+from semantics import read_source
+sample=Path(__file__).resolve().parents[1]/'examples'/'sample-01'
+source,digest=read_source(sample/'optics'/'study.constraints.json')
+for book in ('optics','atlas'):
+    bpy.ops.wm.open_mainfile(filepath=str(sample/book/(book+'.blend')),load_ui=False,use_scripts=False)
+    assert set(bpy.data.scenes.keys())=={'light','bench'}
+    for s in bpy.data.scenes:
+        bpy.context.window.scene=s
+        if book=='atlas':
+            assert not readback(s)['review']
+        else:
+            bundle=json.loads(s['optical_layout'])
+            assert bundle['constraints_sha256']==digest
+            layout=bundle['layout']
+            result=inspect(s,layout,source)
+            assert result['source_checks']['status']=='PASS' and result['finite_mesh']=='PASS'
+            assert review(s,layout)['status']=='CHECKED'
+    # The two scenes share hardware. Challenge one actual ring without saving.
+    rings=[o for o in s.objects if o.get('identifier_ring')]
+    assert len(rings)==15 and len({o.parent for o in rings})==5
+    ring=rings[0]
+    target=ring.parent['kind'] if book=='atlas' else ring.parent.name.removeprefix('Port.')
+    def ring_alerts():
+        return readback(s)['review'] if book=='atlas' else review(s,layout)['alerts']
+    seat=list(ring['ring_seat'])
+    del ring['ring_seat']
+    assert 'identifier ring: '+target in ring_alerts()
+    ring['ring_seat']=seat
+    start=ring.location.x
+    ring.location.x+=.1
+    assert 'identifier ring: '+target in ring_alerts()
+    ring.location.x=start
+    assert not ring_alerts()
+    print('SAMPLE 1',book,'both views, missing seat, displacement and restoration OK')
