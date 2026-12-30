@@ -4,7 +4,7 @@
 
 `codex-skill-hub` is the central source and navigation repository for reusable Codex Skills. It keeps project governance, paper delivery, cross-project utilities (including logic-chain teaching), and visual computing separate so every capability has one canonical source while users retain one concise place to find the correct workflow.
 
-The repository directly maintains 39 active Skills: thirteen under `10-paper-build`, six under `20-project-build`, ten under `50-core-utils`, and ten under `60-visual-computing`. Version-registry infrastructure, external shortcuts, staging, and archives are not counted as active Skills.
+The repository directly maintains 40 active Skills: thirteen under `10-paper-build`, six under `20-project-build`, eleven under `50-core-utils`, and ten under `60-visual-computing`. Version-registry infrastructure, external shortcuts, staging, and archives are not counted as active Skills.
 
 The [paper index](10-paper-build/README.en.md) groups its entries by purpose: workflow tools, research and evidence, figures and reports, and manuscript review. Grouping changes neither invocation names nor paper stages.
 
@@ -16,6 +16,7 @@ The [paper index](10-paper-build/README.en.md) groups its entries by purpose: wo
 Initial onboarding and ongoing governance → 20-project-build
 Research results to paper delivery         → 10-paper-build
 Cross-project maintenance and quality      → 50-core-utils
+Interactive UI from model responses       → 50-core-utils/openui
 Web animation and 3D optical diagrams      → 60-visual-computing
 Learning and logic-chain teaching          → 50-core-utils/logic-chain-tutor
 External and compatibility entry points    → 30-papertrace / 40-skill-registry
@@ -40,14 +41,14 @@ The three documentation layers have distinct responsibilities:
 | `20-project-build` | Active source | Initial onboarding, governance contracts, repeated research management, protocol audits, and submission audits | [Project-build framework](20-project-build/README.en.md) |
 | `30-papertrace` | External navigation | Point to reader, teaching, and briefing Skills owned by PaperTrace | [PaperTrace entry](30-papertrace/README.en.md) |
 | `40-skill-registry` | Compatibility navigation | Point to the repository's one canonical Skill Registry source | [Registry entry](40-skill-registry/README.en.md) |
-| `50-core-utils` | Active source and infrastructure | Project-information maintenance, Skill discovery and review, handoff, Skill audits, training architecture, logic-chain teaching, and version governance | [Core utilities](50-core-utils/README.en.md) |
+| `50-core-utils` | Active source and infrastructure | Project maintenance and handoff, Skill discovery and audits, training architecture, logic-chain teaching, web design, generative UI, and version governance | [Core utilities](50-core-utils/README.en.md) |
 | `60-visual-computing` | Active source | Real-time web graphics, GSAP animation, performance checks and Blender optical diagrams | [Visual computing](60-visual-computing/README.en.md) |
 | `98-inbox` | Unreviewed staging | Hold patches, plans, and candidate documents that have not been approved | [Staging rules](98-inbox/README.en.md) |
 | `99-archive` | Historical archive | Hold historical material excluded from current discovery and execution | [Archive rules](99-archive/README.en.md) |
 
 `.agents/` stores project Agent context and durable knowledge; `.codex/` stores project-local startup loading. Neither replaces the human overview or creates another root `AGENTS.md`.
 
-## 39 active Skills
+## 40 active Skills
 
 | Category | Skill | One-line responsibility |
 |---|---|---|
@@ -78,6 +79,7 @@ The three documentation layers have distinct responsibilities:
 | Core utility | `find-skills` | Find candidate Skills from local, curated, and public sources; inspect them before helping install with user approval |
 | Core utility | `logic-chain-tutor` | Bridge the specified gap through full derivations, beginner walkthroughs or guided practice |
 | Core utility | `design-taste-frontend` | Taste v2: art direction, layout, imagery, motion, and visual checks for public-facing pages |
+| Core utility | `openui` | Render model responses as interactive chat interfaces, dashboards, or messaging cards with OpenUI |
 | Core utility | `archify` | Turn descriptions or repository evidence into interactive standalone HTML diagrams and on-demand one-page explainers |
 | Core utility | `humanizer` | Reduce formulaic prose while preserving meaning and facts, with edits limited to authorized text |
 | Scientific 3D illustration | `blender-optics` | Build, check and render editable optical schematics in Blender |
@@ -106,6 +108,7 @@ The three documentation layers have distinct responsibilities:
 | Have multiple agents investigate and cross-check one question | Use [agent-team](50-core-utils/agent-team/SKILL.md) in a session that allows delegation; read-only by default |
 | Find, verify, or compare an external Skill | Use `find-skills` in [50-core-utils](50-core-utils/README.en.md); candidate installation still needs explicit authorization |
 | Design or improve a landing page, portfolio, brand site, or product showcase | Use [Taste Skill](50-core-utils/taste-skill/SKILL.md); dashboards and app screens are outside its default scope |
+| Add generative UI to a chat app, dashboard, or messaging bot | Use [OpenUI](50-core-utils/openui/SKILL.md); check [source and permissions](50-core-utils/openui/UPSTREAM.md) before setup or deployment |
 | Explain a system, workflow, relationship, or code architecture interactively, or request a one-page explainer | Use [Archify](50-core-utils/archify/SKILL.md); the central snapshot grants neither global installation nor execution authority |
 | Remove redundant, inflated or formulaic prose | Use [Humanizer](50-core-utils/humanizer/SKILL.md); file edits need authorization and do not replace scientific review |
 | Turn an apparatus sketch or parts list into an editable 3D optical diagram | Use [blender-optics](60-visual-computing/blender-optics/SKILL.md), not for physical simulation |
@@ -139,6 +142,52 @@ python -X utf8 -B ".\50-core-utils\neat-freak\scripts\manage_project_knowledge.p
 
 See each category README for category commands and tests. The corresponding `SKILL.md` remains authoritative for execution semantics.
 
+## Acknowledgements
+
+Thanks to the authors and maintainers below. This list covers recorded source imports, local adaptations, methodological influences and bundled tools, with each use identified. It does not make every project a runtime dependency or imply upstream endorsement.
+
+| Project | Introduction and use in this Hub |
+|---|---|
+| [Thesys OpenUI](https://github.com/thesysdev/openui) | Generative UI framework and the product behind the OpenUI Skill; [MIT](https://github.com/thesysdev/openui/blob/main/LICENSE). |
+| [Thesys OpenUI Skill](https://github.com/thesysdev/skills/tree/5e5ff43cb69752fbbd930f81325b678a87f93a63/skills/openui) | Pinned source of the `openui` entry and 24 references; this revision includes no separate license statement. |
+| [KKKKhazix / neat-freak](https://github.com/KKKKhazix/khazix-skills/blob/main/neat-freak/SKILL.md) | Knowledge organization and worktree consistency ideas used in the local Neat-Freak. |
+| [Matt Pocock / skills](https://github.com/mattpocock/skills) | Evidence-based handoffs and goal clarification from handoff and grill-me / grilling. |
+| [AI ROASTING / find-skills](https://github.com/airoasting/find-skills) | Imported and adapted Skill discovery, inspection and installation-scope controls. |
+| [Leonxlnx / taste-skill](https://github.com/Leonxlnx/taste-skill) | Imported web art direction, layout and visual review, with local authorization boundaries. |
+| [tt-a1i / Archify · Cocoon AI](https://github.com/tt-a1i/archify) | Imported interactive architecture diagrams and one-page explainers, retaining upstream notices. |
+| [Siqi Chen / Humanizer](https://github.com/blader/humanizer) | Imported prose editing and methods for reducing empty emphasis while preserving scientific meaning. |
+| [K-Dense / scientific-agent-skills](https://github.com/K-Dense-AI/scientific-agent-skills) | Literature-review source plus scientific brainstorming and critical-thinking methods. |
+| [Wen-Yu Chang / Research Hub](https://github.com/WenyuChiou/research-hub) | Pinned source of the literature triage matrix, adapted to the local paper workflow. |
+| [AIScientists-Dev / Academic Humanizer](https://github.com/AIScientists-Dev/academic-humanizer) | Methods for author voice, prose diagnosis and claim–evidence consistency. |
+| [daydayup-xq / CNS Paper Figure Gallery](https://github.com/daydayup-xq/cns-paper-figure-gallery) | Figure exemplar selection, hierarchy and color-role references; no paper artwork is copied. |
+| [Yuan1z0825 / nature-skills](https://github.com/Yuan1z0825/nature-skills) | Claim-led figures from nature-figure and consistency checks from nature-reviewer. |
+| [Haojae / scipilot-figure-skill](https://github.com/Haojae/scipilot-figure-skill) | Data-first visualization-advisor methods. |
+| [Connor / academic-paper-writing-skill](https://github.com/xcl2005/academic-paper-writing-skill) | Separating review from response drafting, locating concerns and defining closure. |
+| [Yiran Wang / paperjury-codex](https://github.com/Spark-To-Paper-Skills/paperjury-codex) | Challenging review misreadings, deduplicating concerns and defining closure conditions. |
+| [Stephen D. Turner / skill-peer-review-assistant](https://github.com/stephenturner/skill-peer-review-assistant) | Grounded strengths and explicit retrieval-coverage limits in mock review. |
+| [GeoGeekLab / scientific-storytelling-skill](https://github.com/GeoGeekLab/scientific-storytelling-skill) | Reverse outlining and question–answer alignment; teaching materials are not redistributed. |
+| [kangning-huang / science_narrative_skills](https://github.com/kangning-huang/science_narrative_skills) | An optional background, question and response lens for scientific narrative. |
+| [naplesblue / apple-design-skill](https://github.com/naplesblue/apple-design-skill) | Hierarchy, spacing and restrained colors for an optional academic figure style. |
+| [2TheFar / apple-inspired-design-skill](https://github.com/2TheFar/apple-inspired-design-skill) | Semantic colors, accessibility and rendered verification for the optional figure style. |
+| [Rougier, Droettboom & Bourne / Ten Simple Rules for Better Figures](https://doi.org/10.1371/journal.pcbi.1003833) | Retained CC0 reading on general scientific figure design. |
+| [VoltAgent / awesome-codex-subagents](https://github.com/VoltAgent/awesome-codex-subagents) | Role and responsibility design for agent-team. |
+| [Weizhena / Deep-Research-skills](https://github.com/Weizhena/Deep-Research-skills) | Batched investigation methods for agent-team. |
+| [SwarmResearch](https://github.com/SwarmResearch/SwarmResearch) | Exploration across multiple directions for agent-team. |
+| [Andrej Karpathy / llm-council](https://github.com/karpathy/llm-council) | Peer review and cross-checking methods for agent-team. |
+| [LangChain / Open Deep Research](https://github.com/langchain-ai/open_deep_research) | Concurrent research-management methods for agent-team. |
+| [OpenAI / Financial Research Agent](https://github.com/openai/openai-agents-python/tree/main/examples/financial_research_agent) | Bounded revision and verification methods for agent-team. |
+| [GreenSock / gsap-skills](https://github.com/greensock/gsap-skills) | Eight imported official animation Skill contracts; runtime licensing is separate. |
+| [Blender](https://www.blender.org/) | Modeling, scene readback and Cycles rendering for optical diagrams and component atlases. |
+| [Noto Fonts](https://github.com/googlei18n/noto-fonts) | Blender-bundled Noto Sans Math packed in public optical scenes, retaining its OFL notice. |
+| [PBRT](https://www.pbr-book.org/) | Rendering-method reference for the celestial visual Skill. |
+| [W3C / WGSL](https://www.w3.org/TR/WGSL/) | Shading-language specification reference for the celestial visual Skill. |
+| [Simple Icons](https://github.com/simple-icons/simple-icons) | Icon source bundled through Archify; individual brand terms remain in its notices. |
+| [JetBrains Mono](https://github.com/JetBrains/JetBrainsMono) | Embedded font in Archify standalone exports, retaining its OFL notice. |
+| [kepano / Pele](https://github.com/obsidianmd/pele) | Build-time SVG rendering of Mermaid charts in Archify explainers. |
+| [Ryo Mizuta Graphics / Optical Components Pack V1](https://ryomizutagraphics.gumroad.com/l/OpticalComponentsV1) | Optional mirror adapter source; the pack is not distributed here and public samples use native models. |
+
+Pinned versions, adaptation scopes and license notices are recorded in [paper provenance](10-paper-build/THIRD_PARTY_NOTICES.md), [core utility provenance](50-core-utils/README.en.md#sources-and-license), [visual computing provenance](60-visual-computing/README.en.md#sources-and-license), and [Archify third-party notices](50-core-utils/archify/THIRD_PARTY_NOTICES.md).
+
 ## External projects, provenance, and license
 
 Project-owned PaperTrace Skills are maintained in their [separate repository](https://github.com/jiaqi-Sun2020/PaperTrace/tree/main/skills). This repository provides navigation only and does not copy their current source. The one canonical Skill Registry source is [`50-core-utils/skill-registry/`](50-core-utils/skill-registry/README.md).
@@ -146,3 +195,5 @@ Project-owned PaperTrace Skills are maintained in their [separate repository](ht
 Each category README records the migration sources, open-source influences, and licenses directly relevant to that category. New influences must record the author or maintainer, project link, scope of influence, and license rather than leaving provenance only in commit history.
 
 Content created by `jiaqi-Sun2020` or otherwise eligible for relicensing is provided under the [MIT License](LICENSE). Third-party and derivative portions remain subject to their original licenses, copyright notices, and notice obligations; the root MIT License does not override those requirements.
+
+The upstream revision of the [OpenUI snapshot](50-core-utils/openui/UPSTREAM.md) includes no separate license statement. This is recorded separately from the MIT license in the OpenUI product repository.

@@ -22,7 +22,7 @@
 - Do not edit immutable material under `releases/`; publish a new version from central source when upgrading.
 - Do not treat the `.lnk` file as a portable cross-machine interface.
 - Project-owned forks must not be silently overwritten from central historical releases.
-- Registry is version-governance infrastructure and is not counted among the 39 active Skills.
+- Registry is version-governance infrastructure and is not counted as an active Skill.
 
 ## Verification entry
 

@@ -61,10 +61,12 @@ codex-skill-hub/
 - Keep only repository entry files at the root: the bilingual READMEs,
   `LICENSE`, `.gitignore`, and Git metadata.
 - Maintain the thirteen paper-build Skill sources under `10-paper-build/`, the six
-  project-build core Skill sources under `20-project-build/`, the ten reusable
+  project-build core Skill sources under `20-project-build/`, the eleven reusable
   core Skill sources under `50-core-utils/`, and the ten visual-computing
-  Skills under `60-visual-computing/`; these thirty-nine active Skills remain
-  canonical at their designated paths.
+  Skills under `60-visual-computing/`; these forty active Skills remain
+  canonical at their designated paths. OpenUI is a pinned source snapshot, not
+  a user-level installation. Preserve its provenance: the product repository is
+  MIT licensed; the independent Skills revision includes no separate license statement.
 - Paper Skill sources live under `10-paper-build/<group>/<skill>/`, using
   `workflow-tools`, `research-cycle`, `figures-and-reports`, or `manuscript-review`.
   The four source groups do not change invocation names or paper-workspace stages.

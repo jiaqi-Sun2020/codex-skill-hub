@@ -2,7 +2,9 @@
 
 [中文](README.md) | [English](README.en.md) | [返回根 README](../README.md)
 
-`50-core-utils/` 保存十个可跨项目复用的活动 Skill，以及一套不计入活动 Skill 的版本注册基础设施。这些组件不定义研究领域方法，也不替代 `20-project-build` 的项目治理所有权。
+`50-core-utils/` 保存十一个可跨项目复用的活动 Skill，以及一套不计入活动 Skill 的版本注册基础设施。这些组件不定义研究领域方法，也不替代 `20-project-build` 的项目治理所有权。
+
+OpenUI 以固定版本受管快照收录；产品仓库为 MIT，独立 Skill 快照未附单独许可声明。来源与边界见 [UPSTREAM.md](openui/UPSTREAM.md)。
 
 ## 整体框架
 
@@ -27,6 +29,9 @@ neat-freak：重复维护项目信息与加载一致性
 公开网页设计
   └─ design-taste-frontend（taste-skill）：艺术方向、实现与视觉检查
 
+生成式应用界面
+  └─ openui：将模型回复渲染为可交互组件
+
 交互式图解与解释
   └─ archify：系统、流程和关系的 HTML 图解与按需一页解释
 
@@ -46,6 +51,7 @@ neat-freak：重复维护项目信息与加载一致性
 | [`find-skills`](find-skills/SKILL.md) | 活动 Skill | 发现、检查并推荐外部 Skill；仅在用户明确同意后协助安装 | 自动安装候选、替代人工安全判断或把外部 Skill 纳入本 Hub |
 | [`logic-chain-tutor`](logic-chain-tutor/SKILL.md) | 活动 Skill | 从当前卡点建立前置知识、推导、例子和理解检查 | 替代研究执行、科学结论审核或擅自修改外部学习画像 |
 | [`design-taste-frontend`](taste-skill/SKILL.md) | 活动 Skill | Taste v2：公开网页艺术方向、版式、配图、动效和视觉检查 | 仪表盘、应用屏幕、通用设计标准或未经授权的素材下载与浏览器操作 |
+| [`openui`](openui/SKILL.md) | 活动 Skill | OpenUI Lang、组件库、聊天界面、仪表盘与交互消息接入 | 通用网页设计、默认运行 CLI、调用云服务或部署 |
 | [`archify`](archify/SKILL.md) | 活动 Skill | 由描述或代码证据生成交互式 HTML 图解及按需一页解释 | 科学事实认证、学术图件交付、自动全局安装或擅自修改全局规则 |
 | [`humanizer`](humanizer/SKILL.md) | 活动 Skill | 在保留事实和作者声音的前提下减少模板化表达 | 科学审稿、作者身份判定、绕过检测保证或未经授权改稿 |
 | [`skill-registry`](skill-registry/README.md) | 基础设施 | 维护可编辑源码、版本元数据、不可变发布快照和消费关系 | 计为活动 Skill 或覆盖项目拥有的 fork |
@@ -60,6 +66,7 @@ neat-freak：重复维护项目信息与加载一致性
 - 明确需要团队分析时，在允许原生委派的会话中读取 `agent-team/SKILL.md`。已可发现时可直接请求：“使用 $agent-team，20 个 Agent（含主协调者），仅依据所给材料比较两种方案，寻找反例并交一份只读报告。”中央源码不等于全局安装。
 - 学习陌生概念、符号、公式或论文方法：`logic-chain-tutor` 可独立讲解，无需项目框架或论文流水线。缺原文时可讲一般原理，涉及该文的判断等补充相关片段后再做。明确请求完整推导时，一次讲完并解释每一步；引导练习则只提示尚缺的一步。判断答案时同时检查结论与理由，不把未展示的推理判错或当作已掌握。
 - 设计或改进公开网页：读取 `taste-skill/SKILL.md`，调用名为 `design-taste-frontend`；准备、许可和固定版本见 [来源记录](taste-skill/UPSTREAM.md)。本仓库只保存中央源码，与 `find-skills` 一样不自动全局加载。
+- 希望模型回复直接呈现为控件、图表或卡片：读取 [OpenUI](openui/SKILL.md)。例如：“请用 OpenUI 分析如何把现有聊天应用的回复显示为可筛选的表格。只给接入方案，不安装依赖或调用云服务。”
 - 解释系统、流程、关系、状态或代码架构，或明确要求一页解释：读取 `archify/SKILL.md`；固定版本、运行边界及许可见 [来源记录](archify/UPSTREAM.md)。不替代论文分类的 `academic-figure-workflow`。
 - 需要检查、发布或同步 Registry 管理的版本：使用 `skill-registry` 工具。
 - 文本需要减少冗余或模板化表达：读取 `humanizer/SKILL.md`，调用名 `humanizer`；版本及写入边界见 [来源记录](humanizer/UPSTREAM.md)。仅收录中央源码，不自动全局安装。
@@ -79,6 +86,7 @@ neat-freak：重复维护项目信息与加载一致性
 - 训练架构只抽取稳定接口；具体数据、损失、形状和领域规则留在项目 Adapter。
 - Find Skills 区分检索、推荐、项目安装和用户全局安装。未明确安装范围时不默认全局安装。
 - Taste 的纯审核使用现有材料，未见的视觉效果标为未验。实际截图需要授权、Node 22+ 和浏览器；按本次报告定位输出，保留历史。截图不授权改页面。
+- OpenUI 收录为中央源码，不自动全局安装。向 Gateway 发送项目数据、配置密钥或部署需要相应授权。
 - Archify 生成页面、浏览器检查与联网各受实际权限约束。主动模式偏好、拒绝建议和项目授权均不批准修改全局规则。
 
 Humanizer 仅在明确授权的范围内写回；给路径、征求意见或请求候选只返回建议。其标点和措辞偏好不是通用科学标准；保留论文限定、数字、术语和引用，不将润色当作 `paper-audit` 的科学预审。
@@ -101,6 +109,8 @@ python -X utf8 -B ".\50-core-utils\skill-registry\tests\test_skill_registry.py"
 `agent-team` 为本地原创指令，借鉴 [VoltAgent](https://github.com/VoltAgent/awesome-codex-subagents) 的职责分工、[Weizhena](https://github.com/Weizhena/Deep-Research-skills) 的分批调查、[SwarmResearch](https://github.com/SwarmResearch/SwarmResearch) 的多方向探索、[Andrej Karpathy](https://github.com/karpathy/llm-council) 的互评、[LangChain](https://github.com/langchain-ai/open_deep_research) 的并发管理及 [OpenAI](https://github.com/openai/openai-agents-python/tree/main/examples/financial_research_agent) 的有限修订与复核思路。不包含上游代码、模板或运行依赖。
 
 [`Humanizer`](https://github.com/blader/humanizer) 由 Siqi Chen（blader）维护，MIT 许可，版本 `3.1.0`，固定提交 `8c307f367c91bd974002f10f2be2965d642c13df`。从用户提供的本地副本选取9个执行、说明、许可及离线校验文件，全部与固定提交比对；本地清理 README 行尾空格并适配文件写回规则，详见 [来源记录](humanizer/UPSTREAM.md)。保留插件 JSON 供原版校验器读取，不安装插件、全局 Skill 或导入外部论文材料。
+
+[Thesys OpenUI](https://github.com/thesysdev/openui) 是生成式 UI 框架，产品仓库采用 [MIT](https://github.com/thesysdev/openui/blob/main/LICENSE)。[OpenUI Skill](https://github.com/thesysdev/skills/tree/5e5ff43cb69752fbbd930f81325b678a87f93a63/skills/openui) 是本地入口与 24 份参考文档的固定来源，原文保持不变；该独立 Skills 版本未附单独许可声明，详见 [UPSTREAM.md](openui/UPSTREAM.md)。
 
 [`Archify`](https://github.com/tt-a1i/archify) 是 tt-a1i 维护、源自 Cocoon AI 的图解 Skill，固定提交 `81c6be8d87090670c45d08a8f97f9d29c5af0bec`（v3.2.0）。保留单个 `archify/` 目录的206个文件，本地适配持久化授权规则；采用 Apache-2.0，历史 MIT 授权、字体与图标的独立许可继续有效。许可证、NOTICE 和第三方声明均保留，详见 [UPSTREAM.md](archify/UPSTREAM.md)。未导入网站、仓库开发工具或全局集成。
 

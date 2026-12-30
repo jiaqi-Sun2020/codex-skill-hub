@@ -8,15 +8,21 @@
 ## Purpose
 
 `My_skills` is the owner-confirmed central navigation and source hub for local Codex
-skills. It separates thirty-nine directly maintained active Skills, versioned shared
+skills. It separates forty directly maintained active Skills, versioned shared
 skills, and project-owned forks. `.agents/AGENTS.md`
 is the single project entrypoint for `.agents/memory/MEMORY.md`; the trusted
 project-local `.codex/` Hook explicitly loads that entrypoint.
-The bilingual root READMEs document the thirty-nine Skills stored in this repository
+The bilingual root READMEs document the forty Skills stored in this repository
 and route readers to eight numbered categories. Each numbered category has a
 bilingual README pair for its human-facing framework, contents, boundaries, and
 maintenance entry points; individual `SKILL.md` files remain the formal execution
 contracts.
+
+OpenUI at `50-core-utils/openui/` retains its fixed upstream entry and 24 references.
+The product repository is MIT licensed; the fixed Skills revision includes no
+separate license statement. Preserve that distinction in its `UPSTREAM.md`.
+Source inclusion is not a user-level installation or authority to run its CLI
+or cloud calls. The Hub has forty Skills, including eleven core utilities.
 
 The bilingual `10-paper-build` READMEs define the paper lifecycle and optional
 literature and figure-evidence lanes for thirteen peer Skills. The bilingual `20-project-build`

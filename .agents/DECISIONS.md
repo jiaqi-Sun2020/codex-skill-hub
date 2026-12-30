@@ -271,6 +271,13 @@
   tests and guards worktree content, retaining separate Windows, Linux and secret
   scan results. Category README pairs remain maps rather than execution contracts.
 
+- OpenUI integration: the owner approved publishing the fixed snapshot and
+  bilingual README credits, replacing the earlier publication pause. The Hub
+  has forty Skills (eleven core). Keep the product MIT license distinct from
+  the independent Skills revision, which contains no separate license statement.
+  Source selection and scope remain in `50-core-utils/openui/UPSTREAM.md`.
+  Source inclusion grants no user-level installation or CLI/cloud execution.
+
 ## Open Questions
 
 - Should central utilities later be registered once at user scope for automatic

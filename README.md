@@ -4,7 +4,7 @@
 
 `codex-skill-hub` 是可复用 Codex Skill 的中央源码与导航仓库。它把项目治理、论文交付、跨项目工具（包括逻辑链教学）和视觉计算能力分开维护，使每项能力只有一个正式源码位置，同时让使用者能够从一个简洁入口找到正确流程。
 
-本仓库当前直接维护 39 个活动 Skill：`10-paper-build` 13 个、`20-project-build` 6 个、`50-core-utils` 10 个、`60-visual-computing` 10 个。版本注册基础设施、外部项目快捷入口、暂存区和归档区不计入活动 Skill。
+本仓库当前直接维护 40 个活动 Skill：`10-paper-build` 13 个、`20-project-build` 6 个、`50-core-utils` 11 个、`60-visual-computing` 10 个。版本注册基础设施、外部项目快捷入口、暂存区和归档区不计入活动 Skill。
 
 论文 Skill 按用途分为工作流工具、研究与证据、图件与报告、稿件与审稿四组；可从[论文分类索引](10-paper-build/README.md)直达各入口。分组不改变调用名或论文阶段。
 
@@ -16,6 +16,7 @@
 首次项目接入与持续治理   → 20-project-build
 研究成果到论文交付       → 10-paper-build
 跨项目维护与质量工具     → 50-core-utils
+模型回复生成交互界面     → 50-core-utils/openui
 网页动画与三维光路图     → 60-visual-computing
 学习与逻辑链教学         → 50-core-utils/logic-chain-tutor
 外部与兼容入口           → 30-papertrace / 40-skill-registry
@@ -40,14 +41,14 @@
 | `20-project-build` | 活动源码 | 项目首次接入、治理合同、持续研究管理、协议审核和提交审计 | [项目构建框架](20-project-build/README.md) |
 | `30-papertrace` | 外部导航 | 指向 PaperTrace 项目拥有的阅读、教学和资讯 Skill | [PaperTrace 入口](30-papertrace/README.md) |
 | `40-skill-registry` | 兼容导航 | 指向仓库内唯一 Skill Registry 源码 | [Registry 入口](40-skill-registry/README.md) |
-| `50-core-utils` | 活动源码与基础设施 | 项目信息维护、Skill 发现与审查、交接、Skill 审计、训练代码架构、逻辑链教学和版本治理 | [核心工具](50-core-utils/README.md) |
+| `50-core-utils` | 活动源码与基础设施 | 项目信息维护与交接、Skill 发现与审计、训练代码架构、逻辑链教学、网页设计、生成式界面与版本治理 | [核心工具](50-core-utils/README.md) |
 | `60-visual-computing` | 活动源码 | 网页实时图形、GSAP 交互动画、性能验证与 Blender 科研光路图 | [视觉计算](60-visual-computing/README.md) |
 | `98-inbox` | 未审核暂存 | 保存尚未批准应用的补丁、计划和候选文档 | [暂存规则](98-inbox/README.md) |
 | `99-archive` | 历史归档 | 保存不参与当前发现和运行的历史材料 | [归档规则](99-archive/README.md) |
 
 `.agents/` 保存项目 Agent 上下文与长期知识，`.codex/` 保存项目级启动加载。二者不是人类总览的替代品，也不会在根目录生成另一份 `AGENTS.md`。
 
-## 39 个活动 Skill
+## 40 个活动 Skill
 
 | 分类 | Skill | 一句话职责 |
 |---|---|---|
@@ -78,6 +79,7 @@
 | 核心工具 | `find-skills` | 从本机、受管目录与公开生态发现候选 Skill，先审查，再在用户许可时协助安装 |
 | 核心工具 | `logic-chain-tutor` | 从指定卡点补齐逻辑链，支持完整推导、初学者演示和引导练习 |
 | 核心工具 | `design-taste-frontend` | Taste v2：为公开网页提供艺术方向、版式、配图、动效与视觉检查 |
+| 核心工具 | `openui` | 用 OpenUI 将模型回复渲染为交互式聊天界面、仪表盘或消息卡片 |
 | 核心工具 | `archify` | 将描述或代码证据转为可交互的独立 HTML 图解及按需的一页解释 |
 | 核心工具 | `humanizer` | 在保留原意和事实的前提下减少模板化表达，按授权润色文本 |
 | 科研三维绘图 | `blender-optics` | 用 Blender 构建、核对和渲染可编辑的光路示意图 |
@@ -106,6 +108,7 @@
 | 需要多名 Agent 分工分析同一问题并交叉核验 | 在允许委派的会话中使用 [agent-team](50-core-utils/agent-team/SKILL.md)，默认只读 |
 | 需要寻找、核验或比较外部 Skill | 使用 [50-core-utils](50-core-utils/README.md) 中的 `find-skills`；安装候选仍须先取得明确授权 |
 | 设计或改进落地页、作品集、品牌或产品展示页 | 使用 [Taste Skill](50-core-utils/taste-skill/SKILL.md)；仪表盘和应用屏幕不属于其默认范围 |
+| 为聊天应用、仪表盘或消息机器人接入生成式界面 | 使用 [OpenUI](50-core-utils/openui/SKILL.md)；配置或部署前核对[来源与授权](50-core-utils/openui/UPSTREAM.md) |
 | 将系统、流程、关系或代码架构解释为交互图，或明确要求一页解释 | 使用 [Archify](50-core-utils/archify/SKILL.md)；中央快照不等于全局安装或运行授权 |
 | 去除文本中的冗余、空泛拔高或模板化表达 | 使用 [Humanizer](50-core-utils/humanizer/SKILL.md)；文件改写需授权，不替代科学审稿 |
 | 从装置草图或元件清单生成可编辑的三维光路图 | 使用 [blender-optics](60-visual-computing/blender-optics/SKILL.md)，不用于光学物理仿真 |
@@ -139,6 +142,52 @@ python -X utf8 -B ".\50-core-utils\neat-freak\scripts\manage_project_knowledge.p
 
 分类级命令和测试见相应分类 README；具体执行语义以各 Skill 的 `SKILL.md` 为准。
 
+## 致谢
+
+感谢以下项目的作者与维护者。这里汇总已记录的源码引入、局部改编、方法借鉴和随附工具；具体用途逐项标注。致谢不表示全部项目都是运行依赖，也不表示上游为本项目背书。
+
+| 项目 | 简介与本仓库用途 |
+|---|---|
+| [Thesys OpenUI](https://github.com/thesysdev/openui) | 生成式 UI 框架，OpenUI Skill 对应的产品；[MIT](https://github.com/thesysdev/openui/blob/main/LICENSE)。 |
+| [Thesys OpenUI Skill](https://github.com/thesysdev/skills/tree/5e5ff43cb69752fbbd930f81325b678a87f93a63/skills/openui) | `openui` 入口与 24 份参考的固定来源；该版本未附单独许可声明。 |
+| [KKKKhazix / neat-freak](https://github.com/KKKKhazix/khazix-skills/blob/main/neat-freak/SKILL.md) | 借鉴知识整理与工作区一致性思路，用于本地 Neat-Freak。 |
+| [Matt Pocock / skills](https://github.com/mattpocock/skills) | 借鉴 handoff 的证据交接，以及 grill-me / grilling 的目标澄清。 |
+| [AI ROASTING / find-skills](https://github.com/airoasting/find-skills) | 引入并适配外部 Skill 的发现、审查与安装范围控制。 |
+| [Leonxlnx / taste-skill](https://github.com/Leonxlnx/taste-skill) | 引入网页艺术方向、布局和视觉检查，适配本地授权边界。 |
+| [tt-a1i / Archify · Cocoon AI](https://github.com/tt-a1i/archify) | 引入交互式架构图与一页解释，保留上游来源和通知。 |
+| [Siqi Chen / Humanizer](https://github.com/blader/humanizer) | 引入文本润色，并借鉴去除空泛表达和保留科学含义的方法。 |
+| [K-Dense / scientific-agent-skills](https://github.com/K-Dense-AI/scientific-agent-skills) | 文献综述源码，以及科学构思和批判性思考的方法来源。 |
+| [Wen-Yu Chang / Research Hub](https://github.com/WenyuChiou/research-hub) | 文献筛选矩阵的固定来源，本地适配论文工作流。 |
+| [AIScientists-Dev / Academic Humanizer](https://github.com/AIScientists-Dev/academic-humanizer) | 借鉴作者语气、表达诊断和主张与证据一致性检查。 |
+| [daydayup-xq / CNS Paper Figure Gallery](https://github.com/daydayup-xq/cns-paper-figure-gallery) | 科研图件选例、层级与配色角色参考；不复制论文原图。 |
+| [Yuan1z0825 / nature-skills](https://github.com/Yuan1z0825/nature-skills) | 借鉴 nature-figure 的论点驱动图件与 nature-reviewer 的一致性检查。 |
+| [Haojae / scipilot-figure-skill](https://github.com/Haojae/scipilot-figure-skill) | 借鉴数据先行的可视化顾问思路。 |
+| [Connor / academic-paper-writing-skill](https://github.com/xcl2005/academic-paper-writing-skill) | 模拟审稿中区分评审与回复、定位问题和定义闭环。 |
+| [Yiran Wang / paperjury-codex](https://github.com/Spark-To-Paper-Skills/paperjury-codex) | 借鉴审稿误读反证、问题去重与关闭条件。 |
+| [Stephen D. Turner / skill-peer-review-assistant](https://github.com/stephenturner/skill-peer-review-assistant) | 借鉴有证据的优点陈述与检索覆盖边界。 |
+| [GeoGeekLab / scientific-storytelling-skill](https://github.com/GeoGeekLab/scientific-storytelling-skill) | 借鉴反向提纲和问题—答案对齐；不转载其教学材料。 |
+| [kangning-huang / science_narrative_skills](https://github.com/kangning-huang/science_narrative_skills) | 借鉴可选的背景、问题与回应叙事视角。 |
+| [naplesblue / apple-design-skill](https://github.com/naplesblue/apple-design-skill) | 可选学术图件风格的层级、留白与克制配色参考。 |
+| [2TheFar / apple-inspired-design-skill](https://github.com/2TheFar/apple-inspired-design-skill) | 可选图件风格的语义色、可访问性与实渲核验参考。 |
+| [Rougier, Droettboom & Bourne / Ten Simple Rules for Better Figures](https://doi.org/10.1371/journal.pcbi.1003833) | 保留 CC0 通用科研作图阅读材料。 |
+| [VoltAgent / awesome-codex-subagents](https://github.com/VoltAgent/awesome-codex-subagents) | agent-team 的角色职责划分参考。 |
+| [Weizhena / Deep-Research-skills](https://github.com/Weizhena/Deep-Research-skills) | agent-team 的分批调查参考。 |
+| [SwarmResearch](https://github.com/SwarmResearch/SwarmResearch) | agent-team 的多方向探索参考。 |
+| [Andrej Karpathy / llm-council](https://github.com/karpathy/llm-council) | agent-team 的互评与交叉核对参考。 |
+| [LangChain / Open Deep Research](https://github.com/langchain-ai/open_deep_research) | agent-team 的并发研究管理参考。 |
+| [OpenAI / Financial Research Agent](https://github.com/openai/openai-agents-python/tree/main/examples/financial_research_agent) | agent-team 的有限修订与复核参考。 |
+| [GreenSock / gsap-skills](https://github.com/greensock/gsap-skills) | 引入八个官方动画 Skill 契约，运行库许可另计。 |
+| [Blender](https://www.blender.org/) | 光路与元件图鉴的建模、工程回读和 Cycles 渲染工具。 |
+| [Noto Fonts](https://github.com/googlei18n/noto-fonts) | 公开光路工程内嵌的 Blender 随附 Noto Sans Math；保留 OFL 通知。 |
+| [PBRT](https://www.pbr-book.org/) | 天体视觉 Skill 的渲染方法参考。 |
+| [W3C / WGSL](https://www.w3.org/TR/WGSL/) | 天体视觉 Skill 的着色语言规范参考。 |
+| [Simple Icons](https://github.com/simple-icons/simple-icons) | Archify 图标来源；各品牌标记的条款见其第三方声明。 |
+| [JetBrains Mono](https://github.com/JetBrains/JetBrainsMono) | Archify 独立导出中的内嵌字体，保留 OFL 通知。 |
+| [kepano / Pele](https://github.com/obsidianmd/pele) | Archify 一页解释中 Mermaid 图表的构建期 SVG 渲染。 |
+| [Ryo Mizuta Graphics / Optical Components Pack V1](https://ryomizutagraphics.gumroad.com/l/OpticalComponentsV1) | 可选镜体适配来源；元件包不随本仓库分发，公开样例使用原生模型。 |
+
+完整的固定版本、改动范围与许可通知见[论文来源](10-paper-build/THIRD_PARTY_NOTICES.md)、[核心工具来源](50-core-utils/README.md#来源与许可)、[视觉计算来源](60-visual-computing/README.md#来源与许可)及 [Archify 第三方声明](50-core-utils/archify/THIRD_PARTY_NOTICES.md)。
+
 ## 外部项目、来源与许可
 
 PaperTrace 的项目专属 Skill 由其[独立仓库](https://github.com/jiaqi-Sun2020/PaperTrace/tree/main/skills)维护，本仓库只提供导航，不复制其当前源码。Skill Registry 的唯一源码位于 [`50-core-utils/skill-registry/`](50-core-utils/skill-registry/README.md)。
@@ -146,3 +195,5 @@ PaperTrace 的项目专属 Skill 由其[独立仓库](https://github.com/jiaqi-S
 各分类 README 记录与该分类直接相关的迁移来源、开源借鉴和许可证。新增借鉴时，应记录作者或维护者、项目链接、借鉴范围和许可证，不得只在提交信息中留下来源。
 
 本仓库中由 `jiaqi-Sun2020` 原创或有权再许可的内容采用 [MIT License](LICENSE)。第三方来源或衍生部分继续遵守其原始许可证、版权声明和通知要求；根 MIT License 不覆盖或取消这些义务。
+
+[OpenUI 快照](50-core-utils/openui/UPSTREAM.md)的上游提交未附单独许可声明；OpenUI 产品仓库的 MIT 与此快照的许可状态分别记录。

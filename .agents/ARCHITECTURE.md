@@ -58,6 +58,7 @@ My_skills/
 |   |-- handoff/
 |   |-- humanizer/
 |   |-- neat-freak/
+|   |-- openui/
 |   |-- skill-audit-refactor/
 |   |-- skill-registry/
 |   |-- logic-chain-tutor/
@@ -213,7 +214,7 @@ My_skills/
 ## Boundary Notes
 
 - The root README pair owns repository-wide purpose, category routing, and the
-  compact thirty-nine-Skill index. Every numbered category README pair owns only the
+  compact forty-Skill index. Every numbered category README pair owns only the
   human-facing map and boundaries for that category; `SKILL.md` files own formal
   execution contracts.
 - `20-project-build/` owns the six direct project-build Skill sources: Protocol
@@ -222,8 +223,11 @@ My_skills/
   Its bilingual README pair is a local technical map of those components, their
   four contract categories, independent state axes, and lifecycle routing; the
   root README pair remains the repository-wide overview.
-- `50-core-utils/` owns the ten reusable core Skills plus the non-Skill
+- `50-core-utils/` owns the eleven reusable core Skills plus the non-Skill
   `skill-registry` infrastructure and `.pipeline-interface-backups/` rollback directory.
+  OpenUI is a fixed upstream snapshot with 24 references; see its `UPSTREAM.md`.
+  The MIT product and the Skills revision without a separate license statement
+  retain distinct provenance. Source inclusion grants no global installation or CLI execution.
   `agent-team` coordinates native investigation, challenge, verification and draft
   review for one evidence-linked report. It neither replaces specialist review
   nor grants network, write or execution authority.
