@@ -12,14 +12,17 @@ root `README.md` and `README.en.md` are the canonical Chinese and English
 repository overviews and inventories. Every numbered category has its own
 bilingual README pair for human navigation, while each Skill's `SKILL.md`
 remains the formal execution contract. Thirteen paper-build Skills live in
-the four source groups under `10-paper-build/`, six project-build core Skills live in `20-project-build/`,
+the four source groups under `10-paper-build/`, seven project-build Skills live in `20-project-build/`,
 eleven reusable core Skills and the versioned skill registry live in
 `50-core-utils/`, and ten visual-computing Skills live in
 `60-visual-computing/`.
-The total is forty. OpenUI is a fixed source snapshot, not a user-level installation.
+The total is forty-one. OpenUI is a fixed source snapshot, not a user-level installation.
 See `50-core-utils/openui/UPSTREAM.md` for its distinct product and Skill license statements.
 The root is the public `jiaqi-Sun2020/codex-skill-hub` monorepo. Agent context
 remains in `.agents/` and project-scoped startup configuration remains in `.codex/`.
+
+`research-direction-audit` provides independent read-only research-priority advice
+or returns it to Management at round close. It does not execute research or approve claims.
 
 `paper-project-initializer` owns minimal paper entry discovery, preview,
 create-only publication and same-plan recovery. It reuses the sole goal protocol

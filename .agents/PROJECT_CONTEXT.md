@@ -8,11 +8,11 @@
 ## Purpose
 
 `My_skills` is the owner-confirmed central navigation and source hub for local Codex
-skills. It separates forty directly maintained active Skills, versioned shared
+skills. It separates forty-one directly maintained active Skills, versioned shared
 skills, and project-owned forks. `.agents/AGENTS.md`
 is the single project entrypoint for `.agents/memory/MEMORY.md`; the trusted
 project-local `.codex/` Hook explicitly loads that entrypoint.
-The bilingual root READMEs document the forty Skills stored in this repository
+The bilingual root READMEs document the forty-one Skills stored in this repository
 and route readers to eight numbered categories. Each numbered category has a
 bilingual README pair for its human-facing framework, contents, boundaries, and
 maintenance entry points; individual `SKILL.md` files remain the formal execution
@@ -22,11 +22,11 @@ OpenUI at `50-core-utils/openui/` retains its fixed upstream entry and 24 refere
 The product repository is MIT licensed; the fixed Skills revision includes no
 separate license statement. Preserve that distinction in its `UPSTREAM.md`.
 Source inclusion is not a user-level installation or authority to run its CLI
-or cloud calls. The Hub has forty Skills, including eleven core utilities.
+or cloud calls. The Hub has forty-one Skills, including eleven core utilities.
 
 The bilingual `10-paper-build` READMEs define the paper lifecycle and optional
 literature and figure-evidence lanes for thirteen peer Skills. The bilingual `20-project-build`
-READMEs define one-time onboarding and repeated research management for six
+READMEs define one-time onboarding and repeated research management for seven
 project-build Skills, including SCI/STAT/ENG/GOV contract responsibilities and
 independent state axes, without duplicating the repository overview.
 ## Analysis Coverage
@@ -92,19 +92,16 @@ independent state axes, without duplicating the repository overview.
 - `50-core-utils/archify/UPSTREAM.md`: fixed upstream base, local adaptations, licensing, and scope record.
 - `50-core-utils/humanizer/SKILL.md`: fixed third-party prose-editing Skill.
 - `50-core-utils/humanizer/UPSTREAM.md`: fixed upstream base, local adaptations, licensing, and scope record.
+- `20-project-build/research-direction-audit/SKILL.md`: independent research-priority advice.
 - Shortcut files are convenience navigation only and are not canonical source;
   their tracked category READMEs describe the boundary without relying on a
   machine-specific target path.
 
 ## Current Facts
 
-- The sixteen direct project-build and reusable core Skills span two category directories:
-  `experiment-protocol-audit`, `project-agent-generator-skill`,
-  `project-submission-audit`, `research-management-pipeline`, `research-project-pipeline`, and
-  `research-workspace-governance` are maintained under `20-project-build/`;
-  `agent-team`, `archify`, `design-taste-frontend`, `find-skills`, `handoff`, `humanizer`,
-  `logic-chain-tutor`, `neat-freak`, `skill-audit-refactor`, and `training-code-architecture` are maintained under
-  `50-core-utils/`.
+- Eighteen project-build and reusable core Skills span two categories: seven in
+  `20-project-build/` and eleven in `50-core-utils/`. Their category README pairs
+  own the canonical invocation-name inventories; Skill Registry is infrastructure.
 - `research-workspace-governance` owns domain-neutral governance of asset roles,
   locations, contract instances, status, evidence, amendments, invalidation, migration,
   retention, deletion approval, and traceability. Its validators check record shape,
@@ -122,6 +119,11 @@ independent state axes, without duplicating the repository overview.
   outside the Pipeline.
   Its preview cites the project's current rule and one accepted comparable task,
   or states that no precedent exists; conflicting routes need an owner decision.
+- `research-direction-audit` is standalone read-only advice on research priorities,
+  blockers, alternatives and stopping conditions. Management routes it at round close,
+  including preapproved next rounds; routine notes and pure explanation keep their
+  short paths. Evidence-backed material drift holds only the affected next step
+  for the owner, without stopping live work or granting execution or claim authority.
 - `research-management-pipeline` is the repeated post-onboarding research-lifecycle
   router. It selects the shortest applicable diary, tracked-question or formal
   governance route; simple notes need no registry unless project rules require it.

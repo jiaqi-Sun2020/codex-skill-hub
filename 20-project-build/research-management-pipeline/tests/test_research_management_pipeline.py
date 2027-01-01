@@ -6,6 +6,36 @@ import unittest
 
 
 class ResearchManagementIntegrationTests(unittest.TestCase):
+    def test_direction_handoff_reaches_one_skill_from_the_after_round_section(self):
+        root = Path(__file__).resolve().parents[1]
+        lifecycle = root / "references" / "lifecycle-interface.md"
+        entry = (root / "SKILL.md").read_text(encoding="utf-8")
+        routes = re.findall(r"\]\(([^)#]+)#research-direction\)", entry)
+        self.assertEqual([(root / p).resolve() for p in routes], [lifecycle])
+        text = lifecycle.read_text(encoding="utf-8")
+        section = text.split("## After a research round\n", 1)[1].split("\n## ", 1)[0]
+        self.assertEqual(section.count("\n### Research direction\n"), 1)
+        direction = section.split("\n### Research direction\n")[1].split("\n### ", 1)[0]
+        links = re.findall(r"\]\(([^)]+/SKILL\.md)\)", direction)
+        target = root.parent / "research-direction-audit" / "SKILL.md"
+        self.assertEqual([(lifecycle.parent / p).resolve() for p in links], [target])
+        self.assertTrue(target.is_file())
+
+    def test_direction_audit_resources_are_self_contained(self):
+        root = Path(__file__).resolve().parents[2] / "research-direction-audit"
+        entry = root / "SKILL.md"
+        refs = {root / "references" / name for name in
+                ("decision-method.md", "acceptance-cases.md")}
+        for page in [entry, *sorted(refs)]:
+            links = re.findall(r"\]\(([^)#]+\.md)\)", page.read_text(encoding="utf-8"))
+            targets = {(page.parent / p).resolve() for p in links}
+            if page == entry:
+                self.assertTrue(refs <= targets)
+            for path in targets:
+                self.assertTrue(path.is_relative_to(root) and path.is_file(), path)
+        self.assertTrue((root / "agents" / "openai.yaml").is_file())
+        self.assertFalse((root / "scripts").exists())
+
     def test_log_and_evidence_routes_resolve_before_formal_workflow(self):
         # Navigation only: a Markdown link cannot test an agent's decision or a write.
         root = Path(__file__).resolve().parents[1]

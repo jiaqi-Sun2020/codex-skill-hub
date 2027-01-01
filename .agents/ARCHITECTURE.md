@@ -41,6 +41,7 @@ My_skills/
 |   |-- README.md / README.en.md
 |   |-- project-agent-generator-skill/
 |   |-- project-submission-audit/
+|   |-- research-direction-audit/
 |   |-- research-management-pipeline/
 |   |-- research-project-pipeline/
 |   `-- research-workspace-governance/
@@ -136,6 +137,7 @@ My_skills/
 - `20-project-build/experiment-protocol-audit/SKILL.md`
 - `20-project-build/project-agent-generator-skill/SKILL.md`
 - `20-project-build/project-submission-audit/SKILL.md`
+- `20-project-build/research-direction-audit/SKILL.md`
 - `20-project-build/research-management-pipeline/SKILL.md`
 - `20-project-build/research-project-pipeline/SKILL.md`
 - `20-project-build/research-workspace-governance/SKILL.md`
@@ -214,15 +216,17 @@ My_skills/
 ## Boundary Notes
 
 - The root README pair owns repository-wide purpose, category routing, and the
-  compact forty-Skill index. Every numbered category README pair owns only the
+  compact forty-one-Skill index. Every numbered category README pair owns only the
   human-facing map and boundaries for that category; `SKILL.md` files own formal
   execution contracts.
-- `20-project-build/` owns the six direct project-build Skill sources: Protocol
-  Audit, Generator, Submission Audit, Management Pipeline, Onboarding Pipeline,
-  and Workspace Governance.
+- `20-project-build/` owns seven direct project-build Skill sources: Protocol
+  Audit, Generator, Submission Audit, Direction Audit, Management Pipeline,
+  Onboarding Pipeline, and Workspace Governance.
   Its bilingual README pair is a local technical map of those components, their
   four contract categories, independent state axes, and lifecycle routing; the
-  root README pair remains the repository-wide overview.
+  root README pair remains the repository-wide overview. Direction Audit is
+  independent read-only advice on objectives, blockers, alternatives and stopping;
+  Management routes it at round close. It adds no execution or claim-approval authority.
 - `50-core-utils/` owns the eleven reusable core Skills plus the non-Skill
   `skill-registry` infrastructure and `.pipeline-interface-backups/` rollback directory.
   OpenUI is a fixed upstream snapshot with 24 references; see its `UPSTREAM.md`.

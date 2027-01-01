@@ -4,7 +4,7 @@
 
 `codex-skill-hub` 是可复用 Codex Skill 的中央源码与导航仓库。它把项目治理、论文交付、跨项目工具（包括逻辑链教学）和视觉计算能力分开维护，使每项能力只有一个正式源码位置，同时让使用者能够从一个简洁入口找到正确流程。
 
-本仓库当前直接维护 40 个活动 Skill：`10-paper-build` 13 个、`20-project-build` 6 个、`50-core-utils` 11 个、`60-visual-computing` 10 个。版本注册基础设施、外部项目快捷入口、暂存区和归档区不计入活动 Skill。
+本仓库当前直接维护 41 个活动 Skill：`10-paper-build` 13 个、`20-project-build` 7 个、`50-core-utils` 11 个、`60-visual-computing` 10 个。版本注册基础设施、外部项目快捷入口、暂存区和归档区不计入活动 Skill。
 
 论文 Skill 按用途分为工作流工具、研究与证据、图件与报告、稿件与审稿四组；可从[论文分类索引](10-paper-build/README.md)直达各入口。分组不改变调用名或论文阶段。
 
@@ -48,7 +48,7 @@
 
 `.agents/` 保存项目 Agent 上下文与长期知识，`.codex/` 保存项目级启动加载。二者不是人类总览的替代品，也不会在根目录生成另一份 `AGENTS.md`。
 
-## 40 个活动 Skill
+## 41 个活动 Skill
 
 | 分类 | Skill | 一句话职责 |
 |---|---|---|
@@ -69,6 +69,7 @@
 | 项目构建 | `research-project-pipeline` | 一次性编排项目发现、接入、验证和交接 |
 | 项目构建 | `research-workspace-governance` | 管理研究合同、状态、证据、迁移和追踪关系 |
 | 项目构建 | `research-management-pipeline` | 接入后汇总状态、路由最小下一动作，并按请求维护研究随记与问题日志 |
+| 项目构建 | `research-direction-audit` | 校准研究主线，诊断阻塞，比较继续、转向、暂缓或结束的依据 |
 | 项目构建 | `experiment-protocol-audit` | 只读审核显式 Profile、Protocol、清单和运行证据 |
 | 项目构建 | `project-submission-audit` | 在提交或交付前只读审核实际变更面 |
 | 核心工具 | `neat-freak` | 重复维护 README、Agent 文档和长期知识的一致性 |
@@ -100,6 +101,7 @@
 | 初始化或检查论文项目入口 | 使用 [paper-project-initializer](10-paper-build/workflow-tools/paper-project-initializer/SKILL.md)；Agent／记忆／Hook 需专项授权 |
 | 新研究项目或尚未接入的遗留项目 | 从 [20-project-build](20-project-build/README.md) 的一次性接入流程开始 |
 | 已接入项目的合同、证据或状态发生变化 | 使用项目构建框架中的重复研究管理流程 |
+| 实验后决定是否值得继续追查异常 | 独立使用 [研究主线校准](20-project-build/research-direction-audit/SKILL.md)，或从持续研究管理进入 |
 | 寻找研究背景或比较已有文献 | 使用 [10-paper-build](10-paper-build/README.md) 的文献发现或矩阵入口 |
 | 把已有研究成果整理成论文 | 从 [10-paper-build](10-paper-build/README.md) 当前最早缺失的阶段进入 |
 | 更新已初始化项目的 README、`.agents` 或长期知识 | 使用 [50-core-utils](50-core-utils/README.md) 中的持续维护工具 |
@@ -158,6 +160,7 @@ python -X utf8 -B ".\50-core-utils\neat-freak\scripts\manage_project_knowledge.p
 | [Siqi Chen / Humanizer](https://github.com/blader/humanizer) | 引入文本润色，并借鉴去除空泛表达和保留科学含义的方法。 |
 | [K-Dense / scientific-agent-skills](https://github.com/K-Dense-AI/scientific-agent-skills) | 文献综述源码，以及科学构思和批判性思考的方法来源。 |
 | [Wen-Yu Chang / Research Hub](https://github.com/WenyuChiou/research-hub) | 文献筛选矩阵的固定来源，本地适配论文工作流。 |
+| [研究主线校准的方法来源](20-project-build/README.md#研究主线校准的方法来源) | 研究层次切换、竞争解释与停止条件的设计参考，未引入第三方运行器。 |
 | [AIScientists-Dev / Academic Humanizer](https://github.com/AIScientists-Dev/academic-humanizer) | 借鉴作者语气、表达诊断和主张与证据一致性检查。 |
 | [daydayup-xq / CNS Paper Figure Gallery](https://github.com/daydayup-xq/cns-paper-figure-gallery) | 科研图件选例、层级与配色角色参考；不复制论文原图。 |
 | [Yuan1z0825 / nature-skills](https://github.com/Yuan1z0825/nature-skills) | 借鉴 nature-figure 的论点驱动图件与 nature-reviewer 的一致性检查。 |

@@ -27,7 +27,7 @@ INLINE = re.compile(
     r"(?<!`)\1(?!`)"
     r"|<!--|\n"
 )
-ACTIVE_COUNT = 40
+ACTIVE_COUNT = 41
 
 
 def load_pipeline():

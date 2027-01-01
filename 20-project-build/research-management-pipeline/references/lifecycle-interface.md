@@ -34,8 +34,9 @@ gap, not a counterexample; keep genuine contrary evidence visible.
 **Return to that item.** Carry the original question or claim, its locator and
 the evidence source/version by reference where possible. In chat or an
 authorized update to existing work notes, say what the evidence supports,
-limits, contradicts or leaves unanswered under which conditions. State the
-remaining gap and one smallest next action (or stop). Keep evidence types distinct.
+limits, contradicts or leaves unanswered under which conditions. When choosing
+further research, check direction below before returning the remaining gap
+and one smallest next action (or stop). Keep evidence types distinct.
 This is not a new status, report or required diary form.
 
 For a manuscript gap, check existing evidence first. Request only the missing
@@ -44,6 +45,27 @@ with its decision criterion. Return to the original claim in the current
 draft (use the paper's after-analysis route if present), not a new intake. This
 does not authorize reruns, edits or author approval. Formal work still goes
 through the project's agreed executor and approval process.
+
+### Research direction
+
+At round close or when asked “what next?”, use
+[research-direction-audit](../../research-direction-audit/SKILL.md) to compare
+the matched finding with the original goal before recommending or routing
+another round, even if preapproved. Start light; use the full review for
+consequential choices. Reuse the check for the same decision on unchanged
+evidence and terms. Reassess changed costs or expected gains without
+treating the check as reapproval.
+
+Skip diary/RQ recording alone, pure explanation, progress queries and routine
+steps within one experiment (e.g. the next seed). If new evidence challenges
+a prerequisite mid-round, revisit the affected decision before routing that step.
+
+Return the advice to the same question. For evidenced material drift hold
+only the affected next step: the owner's decision is the one next action.
+Ordinary objections are advice. Do not repeatedly block an informed choice
+on unchanged evidence, override formal gates or stop live work. If the Skill
+is unavailable, disclose the gap, compare the proposed step to the goal
+and ask the owner about material conflicts; do not claim a completed audit.
 
 ### Research log
 

@@ -4,7 +4,7 @@
 
 `codex-skill-hub` is the central source and navigation repository for reusable Codex Skills. It keeps project governance, paper delivery, cross-project utilities (including logic-chain teaching), and visual computing separate so every capability has one canonical source while users retain one concise place to find the correct workflow.
 
-The repository directly maintains 40 active Skills: thirteen under `10-paper-build`, six under `20-project-build`, eleven under `50-core-utils`, and ten under `60-visual-computing`. Version-registry infrastructure, external shortcuts, staging, and archives are not counted as active Skills.
+The repository directly maintains 41 active Skills: thirteen under `10-paper-build`, seven under `20-project-build`, eleven under `50-core-utils`, and ten under `60-visual-computing`. Version-registry infrastructure, external shortcuts, staging, and archives are not counted as active Skills.
 
 The [paper index](10-paper-build/README.en.md) groups its entries by purpose: workflow tools, research and evidence, figures and reports, and manuscript review. Grouping changes neither invocation names nor paper stages.
 
@@ -48,7 +48,7 @@ The three documentation layers have distinct responsibilities:
 
 `.agents/` stores project Agent context and durable knowledge; `.codex/` stores project-local startup loading. Neither replaces the human overview or creates another root `AGENTS.md`.
 
-## 40 active Skills
+## 41 active Skills
 
 | Category | Skill | One-line responsibility |
 |---|---|---|
@@ -69,6 +69,7 @@ The three documentation layers have distinct responsibilities:
 | Project build | `research-project-pipeline` | Orchestrate project discovery, onboarding, verification, and handoff once |
 | Project build | `research-workspace-governance` | Manage research contracts, state, evidence, migration, and traceability |
 | Project build | `research-management-pipeline` | Summarize state, route the smallest next action and maintain research notes or question logs on request |
+| Project build | `research-direction-audit` | Check priorities against research goals, diagnose blockers and assess whether to continue, redirect, defer or close |
 | Project build | `experiment-protocol-audit` | Read-only audit explicit Profiles, Protocols, manifests, and runtime evidence |
 | Project build | `project-submission-audit` | Read-only audit the actual change surface before submission or delivery |
 | Core utility | `neat-freak` | Repeatedly reconcile README, Agent documents, and durable project knowledge |
@@ -100,6 +101,7 @@ The three documentation layers have distinct responsibilities:
 | Initialize or check a paper-project entry | Use [paper-project-initializer](10-paper-build/workflow-tools/paper-project-initializer/SKILL.md); Agent/memory/Hook need scoped approval |
 | New research project or a legacy project not yet onboarded | Start with the one-time onboarding flow in [20-project-build](20-project-build/README.en.md) |
 | Contracts, evidence, or state changed in an onboarded project | Use the repeated research-management flow in the project-build framework |
+| Decide whether a post-experiment anomaly is worth pursuing | Use [Research Direction Audit](20-project-build/research-direction-audit/SKILL.md) directly or through repeated research management |
 | Discover research context or compare known papers | Use the literature-review or matrix entry in [10-paper-build](10-paper-build/README.en.md) |
 | Turn existing research into a paper | Enter [10-paper-build](10-paper-build/README.en.md) at the earliest missing stage |
 | Update README, `.agents`, or durable knowledge in an initialized project | Use the repeated maintenance tools in [50-core-utils](50-core-utils/README.en.md) |
@@ -158,6 +160,7 @@ Thanks to the authors and maintainers below. This list covers recorded source im
 | [Siqi Chen / Humanizer](https://github.com/blader/humanizer) | Imported prose editing and methods for reducing empty emphasis while preserving scientific meaning. |
 | [K-Dense / scientific-agent-skills](https://github.com/K-Dense-AI/scientific-agent-skills) | Literature-review source plus scientific brainstorming and critical-thinking methods. |
 | [Wen-Yu Chang / Research Hub](https://github.com/WenyuChiou/research-hub) | Pinned source of the literature triage matrix, adapted to the local paper workflow. |
+| [Research direction methodology](20-project-build/README.en.md#research-direction-methodology) | Design references for switching perspectives, rival explanations and stopping conditions; no third-party runner imported. |
 | [AIScientists-Dev / Academic Humanizer](https://github.com/AIScientists-Dev/academic-humanizer) | Methods for author voice, prose diagnosis and claim–evidence consistency. |
 | [daydayup-xq / CNS Paper Figure Gallery](https://github.com/daydayup-xq/cns-paper-figure-gallery) | Figure exemplar selection, hierarchy and color-role references; no paper artwork is copied. |
 | [Yuan1z0825 / nature-skills](https://github.com/Yuan1z0825/nature-skills) | Claim-led figures from nature-figure and consistency checks from nature-reviewer. |

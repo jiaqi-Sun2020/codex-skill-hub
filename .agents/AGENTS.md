@@ -60,10 +60,10 @@ codex-skill-hub/
   README pair's repository-wide overview role.
 - Keep only repository entry files at the root: the bilingual READMEs,
   `LICENSE`, `.gitignore`, and Git metadata.
-- Maintain the thirteen paper-build Skill sources under `10-paper-build/`, the six
-  project-build core Skill sources under `20-project-build/`, the eleven reusable
+- Maintain the thirteen paper-build Skill sources under `10-paper-build/`, the seven
+  project-build Skill sources under `20-project-build/`, the eleven reusable
   core Skill sources under `50-core-utils/`, and the ten visual-computing
-  Skills under `60-visual-computing/`; these forty active Skills remain
+  Skills under `60-visual-computing/`; these forty-one active Skills remain
   canonical at their designated paths. OpenUI is a pinned source snapshot, not
   a user-level installation. Preserve its provenance: the product repository is
   MIT licensed; the independent Skills revision includes no separate license statement.
@@ -86,6 +86,9 @@ codex-skill-hub/
 - `project-agent-generator-skill` creates a missing Agent framework once; routine context maintenance belongs to `neat-freak`, while `--force` is legacy recovery only.
 - `research-project-pipeline` coordinates one-time onboarding and may boundary-check a project-contained loading manifest, but only `neat-freak` audits its policy content.
 - `research-management-pipeline` is the repeated post-onboarding lifecycle router. It reads Governance results and selects the smallest next action; it does not execute research, create Agent scaffolding, choose methods, or grant authorization.
+- `research-direction-audit` provides independent read-only research-priority advice,
+  standalone or at Management round close. Material drift holds only the affected
+  next step for the owner; it never stops live work, writes records or grants authority.
 - `research-workspace-governance` owns domain-neutral assets, locations, contracts, statuses, evidence, amendments, invalidation, migration, deletion boundaries, and traceability records; it does not perform domain science.
 - `neat-freak` owns routine project-information maintenance, independently audits declared policy reachability, and may repair only existing marked Bootstrap wiring with explicit authorization.
 - `project-submission-audit` performs the final read-only audit of the exact change surface before a commit, PR, release, delivery, or handoff; its decision never establishes scientific validity.

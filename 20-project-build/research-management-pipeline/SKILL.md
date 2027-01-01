@@ -1,6 +1,6 @@
 ---
 name: research-management-pipeline
-description: Coordinate a research project's post-onboarding lifecycle through explicit SCI, STAT, ENG, and GOV contracts, evidence gaps, amendments, independent claim review, and delivery routing. Use for repeated research management, including hand-written experiment notes, timestamped progress updates, and tracked research questions; do not use it to create Agent scaffolding, execute experiments or adapters, choose a domain method, or grant authority.
+description: Coordinate a research project's post-onboarding lifecycle through explicit SCI, STAT, ENG, and GOV contracts, evidence gaps, amendments, independent claim review, and delivery routing. Use for repeated research management, including post-round priorities, hand-written experiment notes, timestamped progress updates, and tracked research questions; do not use it to create Agent scaffolding, execute experiments or adapters, choose a domain method, or grant authority.
 ---
 
 # Research Management Pipeline
@@ -40,6 +40,10 @@ Discussion alone stays in chat.
 - **Result explanation:** for “what does this mean?” or “can I cite it?” use
   the [after-round handoff](references/lifecycle-interface.md#after-a-research-round).
   Explain existing findings within scope; do not change a claim's status.
+- **Research priorities:** use the same handoff to check direction at each
+  research round's close, even if the next round is already scheduled.
+  Advice stays in chat. Adopting a change or requesting execution remains
+  a formal decision.
 - **Formal decision:** use the workflow below for evidence admission, scientific
   decisions, execution requests, approvals and governance changes, even when
   bundled with a note. Never use logging to bypass a required gate.
@@ -59,7 +63,9 @@ Discussion alone stays in chat.
    only state axes relevant to the decision, while keeping definition,
    implementation, verification, work, evidence, claim, and authorization
    independent.
-4. **Route the next action.** Route domain rules and normalized evidence to the
+4. **Route the next action.** Apply or reuse the
+   [direction check](references/lifecycle-interface.md#research-direction)
+   before the next round. Route domain rules and normalized evidence to the
    Protocol Audit, expert-only judgments to a named reviewer, implementation to
    project code or an authorized operator, knowledge changes to Neat-Freak, and
    final delivery changes to Submission Audit. Never execute a command merely

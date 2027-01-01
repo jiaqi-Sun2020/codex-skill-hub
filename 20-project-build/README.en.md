@@ -2,7 +2,7 @@
 
 [中文](README.md) | [English](README.en.md) | [Back to the root README](../README.en.md)
 
-**20-project-build/** contains six central Skills for research-project onboarding,
+**20-project-build/** contains seven central Skills for research-project onboarding,
 governance, repeated management, and delivery checks. This document is the
 technical architecture entry point for this directory; see the root
 [README](../README.en.md) for the repository-wide Skill overview, installation,
@@ -48,6 +48,8 @@ authority.
 
 For a result question, explain current analysis matching the source, version and scope; leave gaps open. Where project rules permit, explicitly authorized routine progress can go directly into one safe existing diary section without a registry or RQ. If the target or authority is unclear, propose the text in chat only.
 
+**Is this branch worth pursuing?** When choosing the next investigation after each round, Management traces the finding to the original question and uses `research-direction-audit` for a brief comparison against the objective. Consequential choices get a full review. Material drift holds only the affected next step for the owner. Or ask directly: “Use `$research-direction-audit` to compare chasing this anomaly with returning to the main objective. Give one recommendation and a stopping condition.” Supply the goal, findings and constraints; gaps limit the advice. No registry, automatic execution or log writes.
+
 The diagram covers **formal decisions**. Evidence admission, claim decisions and governance changes require Governance validation. Pause the affected decision if required components or records are missing.
 
 ```text
@@ -60,6 +62,8 @@ research-workspace-governance read-only validation
 Summarize SCI / STAT / ENG / GOV contracts
   ↓
 Summarize seven independent state axes and amendment invalidation impact
+  ↓
+For a research choice: compare the finding with the objective
   ↓
 Choose one smallest next action
   ├─ experiment-protocol-audit / domain expert
@@ -115,6 +119,7 @@ and [engineering operations](research-management-pipeline/references/engineering
 | New project or legacy project not yet onboarded | `research-project-pipeline` |
 | One safe Agent document bundle exists but managed startup loading is incomplete | The Onboarding Pipeline's `bootstrap-only` branch |
 | Contracts, methods, evidence, or environment changed after onboarding | `research-management-pipeline` |
+| Diagnose a research blocker, compare alternatives or decide when to stop | `research-direction-audit` |
 | Explicit domain protocol and normalized evidence need independent review | `experiment-protocol-audit` |
 | Preparing a commit, PR, release, delivery, or handoff | `project-submission-audit`, followed by `handoff` when needed |
 | An engineering failure needs an evidence-bound repair and verification | `research-management-pipeline` routes, Governance validates records, and an authorized operator implements |
@@ -131,6 +136,8 @@ and [engineering operations](research-management-pipeline/references/engineering
 │   └── ongoing: contract registry, asset boundaries, state, amendments, invalidation impact, trace matrix
 ├── research-management-pipeline
 │   └── post-onboarding: read governance results and route one smallest next action
+├── research-direction-audit
+│   └── standalone or after a round: assess whether to pursue a branch
 ├── experiment-protocol-audit
 │   └── independent read-only check of explicit Profile, Protocol, manifests, and runtime evidence
 └── project-submission-audit
@@ -143,6 +150,7 @@ and [engineering operations](research-management-pipeline/references/engineering
 | [Onboarding Pipeline](research-project-pipeline/SKILL.md) | One-time discovery, design, review, and controlled onboarding coordination | Repeatedly manage research, execute research, or define a domain method |
 | [Workspace Governance](research-workspace-governance/SKILL.md) | Contracts, locations, assets, amendments, state, authorization references, and derived traceability | Execute contract text, infer a scientific conclusion, or replace domain review |
 | [Management Pipeline](research-management-pipeline/SKILL.md) | Route post-onboarding facts, gaps, and gates into one smallest next action | Execute research, Adapters, Agent generation, method selection, or authorization |
+| [Direction Audit](research-direction-audit/SKILL.md) | Assess research priorities and stopping conditions against objectives, evidence and opportunity cost | Change goals, interrupt jobs, approve claims or authorize work |
 | [Protocol Audit](experiment-protocol-audit/SKILL.md) | Independently check explicit machine-readable protocol and evidence consistency | Run experiments, Adapters, or project commands |
 | [Submission Audit](project-submission-audit/SKILL.md) | Return PASS, BLOCKED, or INCOMPLETE for one exact change surface | Commit, push, publish, or establish scientific validity |
 
@@ -229,6 +237,7 @@ Onboarded project
 └── Research Management Pipeline
     ├── Governance: contract coverage, state, amendments, invalidation impact
     ├── Protocol Audit / domain expert: protocol, evidence, and claim semantics
+    ├── Direction Audit: weigh priorities before selecting the next investigation
     ├── project code or authorized operator: actual research work
     └── Neat-Freak: project-knowledge changes
 
@@ -338,3 +347,14 @@ for the interface details.
   protocol semantics, evidence interpretation, and Claim Review.
 - Before submission, use Submission Audit against actual staged, unstaged, and
   untracked changes. Only the user authorizes commit, push, or publication.
+
+## Research direction methodology
+
+These pinned versions informed the design. The rules were written independently; no upstream text, code or assets were copied.
+
+- [Anthropic / Scientific Problem Selection](https://github.com/anthropics/life-sciences/blob/1d57d6e000365c9b15a8b8934a0d8fbe2f55b0de/scientific-problem-selection/references/05-decision-tree.md): switch between execution and strategic review. License unverified.
+- [Dong Dai / PiPilot](https://github.com/daidong/PiPilot/blob/3b8afefe34ef5a3435a972048885052adef94e63/lib/skills/builtin/research-strategy/SKILL.md): strongest objection and alternatives. MIT.
+- wanshuiyin / ARIS: [results and claims](https://github.com/wanshuiyin/Auto-claude-code-research-in-sleep/blob/a8fa389fc7a5b92c9c65cb59401f3baa89ee60a0/skills/skills-codex/result-to-claim/SKILL.md) and [minimal tests of rival explanations](https://github.com/wanshuiyin/Auto-claude-code-research-in-sleep/blob/a8fa389fc7a5b92c9c65cb59401f3baa89ee60a0/skills/analyze-results/SKILL.md). MIT.
+- [Brian Weisberg / Experiment Decision Review](https://github.com/weisberg/agile_agentic_analytics/blob/4a4665d97b83b8f31c3965df4f4cd7055a0cd650/plugins/experimentation/skills/experiment-decision-review/SKILL.md): distinguish statistical findings, practical value and constraints. MIT.
+- [Vijayavallabh / Empirical ML Research](https://github.com/Vijayavallabh/empirical-ml-research/blob/d0917b70fdccd6dae5fa01b3b69bffcc330b1403/skills/ml-result-iteration/SKILL.md): retain the incumbent when warranted. MIT.
+- [Andrej Karpathy / autoresearch](https://github.com/karpathy/autoresearch/blob/228791fb499afffb54b46200aca536f79142f117/program.md): prefer simplicity at equal adequacy; no autonomous loop. License unverified.

@@ -1,0 +1,4 @@
+interface:
+  display_name: "研究主线校准与实验阻塞诊断"
+  short_description: "评估局部异常的全局价值，比较替代路线，在重大偏航时提请人工裁决"
+  default_prompt: "请用 $research-direction-audit 判断当前支线是否值得继续，给出最小下一步与停止条件，只分析不执行。"

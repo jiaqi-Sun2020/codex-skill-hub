@@ -278,6 +278,14 @@
   Source selection and scope remain in `50-core-utils/openui/UPSTREAM.md`.
   Source inclusion grants no user-level installation or CLI/cloud execution.
 
+- Add `research-direction-audit` as the seventh project-build Skill and the
+  forty-first active Skill. It provides independent read-only advice on objectives,
+  blockers, alternatives and stopping, with a Management round-close handoff.
+  Existing diary, progress and explanation routes stay short. Material drift
+  holds only the affected next step for the owner; testing a disputed premise
+  remains eligible. No running-work cancellation, research execution, record writes
+  or claim approval is added. Synthetic contrasts are not independent blind tests.
+
 ## Open Questions
 
 - Should central utilities later be registered once at user scope for automatic

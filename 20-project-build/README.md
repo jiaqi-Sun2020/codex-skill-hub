@@ -2,7 +2,7 @@
 
 [中文](README.md) | [English](README.en.md) | [返回根 README](../README.md)
 
-**20-project-build/** 收录六个面向研究项目接入、治理、持续管理和交付检查
+**20-project-build/** 收录七个面向研究项目接入、治理、持续管理和交付检查
 的中央 Skill。本文档是该目录的技术架构入口；仓库级 Skill 总览、安装和其他
 类别请见根 [README](../README.md)。
 
@@ -42,6 +42,8 @@ Agent 框架时不重新生成。接入通过只说明接入合同满足，不�
 
 只问结果含义时，可直接解释来源、版本和适用范围相符的现有分析，缺证处保留未知。项目规则允许时，明确授权的日常进展可直接追加到唯一安全的已有随记区，不必建注册表或 RQ；目标不明或未获授权时只在聊天中给出候选。
 
+**这条支线还值得追吗？** 每轮有新发现并准备选择研究下一步时，Management 先把证据对回原问题，再用 `research-direction-audit` 简短比较局部收益与主目标。关键节点展开完整审核；重大偏航只暂停相关下一步，等负责人裁决。也可独立问：“用 `$research-direction-audit` 比较继续查异常和返回主线，给我一个建议和停止条件。”只需提供目标、发现和约束；缺证就说明判断边界，不要求注册表，不自动执行或写日志。
+
 下图是**正式决策**路径。证据准入、主张判断或治理变更需要 Governance 验证，缺少必需组件或记录时暂停相应决定。
 
 ```text
@@ -54,6 +56,8 @@ research-workspace-governance 只读验证
 汇总 SCI / STAT / ENG / GOV 合同
   ↓
 汇总七条独立状态轴与 amendment 失效范围
+  ↓
+若需选择研究方向：校准本轮发现与主目标
   ↓
 选择一个最小下一动作
   ├─ experiment-protocol-audit / 领域专家
@@ -107,6 +111,7 @@ Git/Actions 规则见
 | 新项目或尚未完成接入的遗留项目 | `research-project-pipeline` |
 | 已有唯一安全 Agent 文档包，只缺受管启动加载 | Onboarding Pipeline 的 `bootstrap-only` 分支 |
 | 已接入，合同、方法、证据或环境发生变化 | `research-management-pipeline` |
+| 评估研究阻塞、比较替代路线或决定何时停止 | `research-direction-audit` |
 | 需要独立核验显式领域协议和规范化证据 | `experiment-protocol-audit` |
 | 准备 commit、PR、release、交付或交接 | `project-submission-audit`，按需再使用 `handoff` |
 | 工程故障需要证据化修复与验证 | `research-management-pipeline` 路由，Governance 验证记录，获授权 operator 实施 |
@@ -123,6 +128,8 @@ Git/Actions 规则见
 │   └── 持续：合同注册表、资产边界、状态、修订、失效影响与追踪矩阵
 ├── research-management-pipeline
 │   └── 接入后重复：读取治理结果，选择并路由一个最小下一动作
+├── research-direction-audit
+│   └── 独立或按轮调用：判断当前支线是否值得继续
 ├── experiment-protocol-audit
 │   └── 独立只读：核验显式 Profile、Protocol、清单与运行证据
 └── project-submission-audit
@@ -135,6 +142,7 @@ Git/Actions 规则见
 | [Onboarding Pipeline](research-project-pipeline/SKILL.md) | 一次性发现、设计、审核和协调受控接入 | 重复管理研究生命周期、执行研究或定义领域方法 |
 | [Workspace Governance](research-workspace-governance/SKILL.md) | 合同、位置、资产、修订、状态、授权引用和派生追踪 | 执行合同中的命令、推断科学结论或替代领域评审 |
 | [Management Pipeline](research-management-pipeline/SKILL.md) | 接入后把事实、缺口和门禁路由为一个最小下一动作 | 执行研究、Adapter、Agent 生成、方法选择或授权 |
+| [Direction Audit](research-direction-audit/SKILL.md) | 从目标、证据、机会成本判断研究优先级和停止条件 | 改目标、停机、批准主张或授予执行权限 |
 | [Protocol Audit](experiment-protocol-audit/SKILL.md) | 用显式机器可读输入独立核验协议与证据一致性 | 运行实验、Adapter 或项目命令 |
 | [Submission Audit](project-submission-audit/SKILL.md) | 对精确变更面给出 PASS、BLOCKED 或 INCOMPLETE | commit、push、发布或建立科学有效性 |
 
@@ -216,6 +224,7 @@ authorization_state    可追溯决定所声明的授权状态
 └── Research Management Pipeline
     ├── Governance：合同覆盖、状态、修订和失效影响
     ├── Protocol Audit / 领域专家：协议、证据及主张语义
+    ├── Direction Audit：选择研究下一步前评估优先级
     ├── 项目代码或获授权操作员：实际研究工作
     └── Neat-Freak：项目知识变化
 
@@ -310,3 +319,14 @@ python -X utf8 -B $repairValidator bundle $projectRoot --record '.agents/governa
   具名专家负责。
 - 提交前：由 Submission Audit 审查实际 staged、unstaged 和 untracked 变更面；
   只有用户可授权 commit、push 或发布。
+
+## 研究主线校准的方法来源
+
+以下固定版本仅作方法比较，规则独立编写，未复制上游文本、代码或资源。
+
+- [Anthropic / Scientific Problem Selection](https://github.com/anthropics/life-sciences/blob/1d57d6e000365c9b15a8b8934a0d8fbe2f55b0de/scientific-problem-selection/references/05-decision-tree.md)：在执行与方向判断之间切换。许可未核定。
+- [Dong Dai / PiPilot](https://github.com/daidong/PiPilot/blob/3b8afefe34ef5a3435a972048885052adef94e63/lib/skills/builtin/research-strategy/SKILL.md)：最强异议和替代路线。MIT。
+- wanshuiyin / ARIS：[结果与主张](https://github.com/wanshuiyin/Auto-claude-code-research-in-sleep/blob/a8fa389fc7a5b92c9c65cb59401f3baa89ee60a0/skills/skills-codex/result-to-claim/SKILL.md)、[竞争解释与最小判别检查](https://github.com/wanshuiyin/Auto-claude-code-research-in-sleep/blob/a8fa389fc7a5b92c9c65cb59401f3baa89ee60a0/skills/analyze-results/SKILL.md)。MIT。
+- [Brian Weisberg / Experiment Decision Review](https://github.com/weisberg/agile_agentic_analytics/blob/4a4665d97b83b8f31c3965df4f4cd7055a0cd650/plugins/experimentation/skills/experiment-decision-review/SKILL.md)：区分统计结果、实际价值与约束。MIT。
+- [Vijayavallabh / Empirical ML Research](https://github.com/Vijayavallabh/empirical-ml-research/blob/d0917b70fdccd6dae5fa01b3b69bffcc330b1403/skills/ml-result-iteration/SKILL.md)：允许保留现有方案。MIT。
+- [Andrej Karpathy / autoresearch](https://github.com/karpathy/autoresearch/blob/228791fb499afffb54b46200aca536f79142f117/program.md)：同等条件优先简单方案，不沿用自动实验循环。许可未核定。

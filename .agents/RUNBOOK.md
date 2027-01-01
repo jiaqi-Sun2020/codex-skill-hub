@@ -13,7 +13,7 @@
 | `Get-ChildItem ".\50-core-utils\skill-registry\sources\reader-learner\tests" -Filter "test_*.py" \| Sort-Object Name \| ForEach-Object { python -X utf8 -B $_.FullName; if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE } }` | run from repository root; direct Reader-Learner source smoke tests | verified |
 | `python -X utf8 -B -m unittest discover -s ".\20-project-build\project-agent-generator-skill\tests" -p "test_*.py"` | run from repository root; includes Hook event, encoding, size, link/junction, and drift coverage | verified |
 | `git diff --check` | run from repository root; whitespace and conflict-marker check | verified |
-| `python -X utf8 -B "$env:CODEX_HOME\skills\.system\skill-creator\scripts\quick_validate.py" ".\50-core-utils\neat-freak"` | run from repository root; repeat for all 40 directly maintained Skills | verified |
+| `python -X utf8 -B "$env:CODEX_HOME\skills\.system\skill-creator\scripts\quick_validate.py" ".\50-core-utils\neat-freak"` | run from repository root; repeat for all 41 directly maintained Skills | verified |
 | `python -X utf8 -B ".\60-visual-computing\blender-optics\tests\semantics_test.py"` | run from repository root; Blender-independent source-coverage regression, also run by Windows and Linux CI | verified |
 | `python -X utf8 -B ".\50-core-utils\humanizer\scripts\validate-package.py"` | run from repository root; Humanizer's read-only offline package validation | verified |
 | `Get-ChildItem ".\50-core-utils\taste-skill" -Recurse -File \| Where-Object { $_.Extension -in @('.mjs', '.js') } \| ForEach-Object { node --check $_.FullName; if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE } }` | run from repository root; imported Taste Skill JavaScript syntax check | verified |
@@ -31,7 +31,7 @@
 | `python -X utf8 -B ".\tests\test_manage_project_knowledge.py"` and `python -X utf8 -B ".\tests\test_audit_memory_index.py"` | run from `50-core-utils/neat-freak`; 29 tests verified | verified |
 | `python -X utf8 -B ".\tests\test_research_pipeline.py"` | run from `20-project-build/research-project-pipeline`; 49 tests verified | verified |
 | `python -X utf8 -B ".\tests\test_audit_experiment_protocol.py"` | run from `20-project-build/experiment-protocol-audit`; 19 tests verified | verified |
-| `python -X utf8 -B ".\tests\test_research_management_pipeline.py"` | run from `20-project-build/research-management-pipeline`; shortest-route and research-log contracts | verified |
+| `python -X utf8 -B ".\tests\test_research_management_pipeline.py"` | run from `20-project-build/research-management-pipeline`; shortest-route, research-direction handoff and research-log contracts | verified |
 | `python -X utf8 -B ".\tests\test_inventory_workspace.py"` | run from `20-project-build/research-workspace-governance`; 22 tests verified | verified |
 | `python -X utf8 -B ".\tests\test_equivalence_records.py"` | run from `20-project-build/research-workspace-governance`; 14 tests verified | verified |
 | `python -X utf8 -B ".\tests\test_contract_registry.py"` | run from `20-project-build/research-workspace-governance`; evidence, decision, state and amendment-impact boundaries | verified |
@@ -45,7 +45,7 @@
 2. Fetch and inspect the root Git worktree before editing or committing; the registry is integrated monorepo content.
    Review OpenUI provenance in its `UPSTREAM.md`: the product is MIT licensed,
    while the separate pinned Skills revision contains no individual license statement.
-   Preserve the fixed source and accurate notices; validate all 40 active Skills.
+   Preserve the fixed source and accurate notices; validate all 41 active Skills.
 3. For nested execution roots, validate a reviewed policy topology with both the
    pipeline and `neat-freak bootstrap-audit`; retain an owner-approved isolation
    as conditional rather than treating it as policy reachability.
@@ -54,6 +54,9 @@
    semantics or interpret the result; `claim_ceiling`, evidence, work completion,
    and authorization remain independent axes.
 5. Run the smallest relevant syntax or unit-test command first.
+   Direction Audit checks advice and routing only: run the Management tests and
+   existing repository navigation tests. Synthetic cases are calibration examples,
+   not proof of autonomous behavior, scientific validity or independent blind review.
 6. For paper-build changes, validate all thirteen Skill directories across the four source groups under `10-paper-build/`,
    compile their Python scripts, and smoke-test documented CLI entry points.
 7. Escalate to full builds, training, migrations, deployment, or network calls only with user approval.
